@@ -87,7 +87,7 @@ still a good writeup.
 
 ## 2. Phases
 
-### Phase 1 — Data forensics (done, extend)
+### Phase 1 — Data forensics  ✅ **done**
 `scripts/audit_data.py` already produces the table above. Extend with:
 - Per-class length/token stats. **Measured with the real Qwen3 tokenizer** on cleaned
   data: spam mean 49.6 tok, overall p99 = 75, p99.9 = 139, max = 259.
@@ -96,20 +96,28 @@ still a good writeup.
 - Near-duplicate detection (MinHash / normalized-text hashing), not just exact.
 - A written threat-model section: who could poison an SMS corpus, and how.
 
-**Output:** `reports/data_audit.md` + the cleaned dataset.
+**Output:** `reports/data_audit.md` + the cleaned dataset. ✅
 
-### Phase 2 — Cleaning & splits
+### Phase 2 — Cleaning & splits  ✅ **done**
 Order matters, and it is the methodological point of the project:
 
 1. Decode UTF-8, repair C1 controls (`U+0092` → `’`, etc.), normalize whitespace.
 2. Drop empty-text and missing-label rows (41 total).
-3. **Resolve `ram`.** Produce two datasets and keep both:
-   - `clean/` — `ram` rows dropped entirely (the defensible choice; they are duplicates).
-   - `dirty/` — file as-given, `ram` mapped to a third class (the naive choice).
-   The clean-vs-dirty comparison in Phase 4 is only possible if you keep both.
+3. **Resolve `ram`.** Produce **four** variants, each isolating one mistake:
+   - `clean/` — `ram` dropped, repaired, de-duplicated. Train the real model on this.
+   - `dirty/` — training data as-shipped (`ram` as a 3rd class, duplicates and mojibake
+     kept) but **byte-identical val/test to `clean/`**, so only the training data varies.
+   - `leaky/` — identical to `clean/` *except* split-before-dedup. Isolates leakage.
+   - `asis/` — nothing cleaned at all. Cost of doing nothing.
+
+   Keeping `leaky/` and `asis/` apart matters: a single "naive" variant getting all three
+   wrong at once reports 26.4% test leakage, but 164 of those rows are `ram`, not
+   duplicates. **The honest cost of the dedup mistake alone is 11.9%.**
 4. **De-duplicate on normalized text.**
-5. *Then* split, stratified: 70/15/15 → ~3,620 / ~776 / ~776 (≈92 spam in test).
-6. Freeze the test set. Hash it. Never look at it until Phase 5.
+5. *Then* split, stratified: 70/15/15 → **3,612 / 772 / 774 (96 spam in test)**.
+6. Freeze the test set and hash it (`data/processed/MANIFEST.json`). Never look at it
+   until Phase 5. `scripts/verify_splits.py` asserts every invariant above and exits
+   non-zero on violation, so a broken split cannot quietly become a training run.
 
 ⚠️ Test split is **98 spam / 678 ham**. Measured 95% CI widths on spam recall:
 ±4.6pt at recall 95%, ±6.1pt at 90%. Getting to ±2pt would need ~480 test spam (5×).

@@ -9,3 +9,9 @@ outputs/
 checkpoints/
 wandb/
 *.safetensors
+
+# Processed splits hold the same messages as the raw lab data, so they are
+# kept out of git too. MANIFEST.json IS committed: it carries the sha256 of
+# every split, so a regenerated dataset can be verified against this repo.
+data/processed/**/*.jsonl
+!data/processed/MANIFEST.json
