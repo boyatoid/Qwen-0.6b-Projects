@@ -1,0 +1,119 @@
+{
+  "seed": 42,
+  "report": {
+    "source": "data/raw/lab9data.csv",
+    "seed": 42,
+    "raw_rows": 6738,
+    "dropped_missing_label": 4,
+    "dropped_empty_text": 37,
+    "repaired_c1_rows": 253,
+    "ram_rows": 1090,
+    "ram_unique_texts": 5,
+    "unique_valid_texts": 5158,
+    "duplicate_rows_collapsed": 449,
+    "forced_into_train": 5,
+    "clean": {
+      "train": {
+        "rows": 3612,
+        "ham": 3163,
+        "spam": 449
+      },
+      "val": {
+        "rows": 772,
+        "ham": 676,
+        "spam": 96
+      },
+      "test": {
+        "rows": 774,
+        "ham": 678,
+        "spam": 96
+      }
+    },
+    "dirty": {
+      "train": {
+        "rows": 5034,
+        "ham": 3410,
+        "ram": 1090,
+        "spam": 534
+      },
+      "val": {
+        "rows": 772,
+        "ham": 676,
+        "spam": 96
+      },
+      "test": {
+        "rows": 774,
+        "ham": 678,
+        "spam": 96
+      },
+      "note": "val/test identical to clean/ by design"
+    },
+    "leaky": {
+      "train_rows": 3924,
+      "val_rows": 841,
+      "test_rows": 842,
+      "test_rows_leaked_from_train": 100,
+      "test_leak_pct": 11.88,
+      "isolates": "split-before-dedup only; 2-class, encoding repaired"
+    },
+    "asis": {
+      "train_rows": 4687,
+      "val_rows": 1004,
+      "test_rows": 1006,
+      "test_rows_leaked_from_train": 266,
+      "test_leak_pct": 26.44,
+      "of_which_ram_rows": 164,
+      "caution": "leakage here is mostly the `ram` block, not duplicates -- use leaky/ to attribute the dedup mistake alone"
+    }
+  },
+  "files": {
+    "asis/test.jsonl": {
+      "sha256": "2acd5565f97470be5d1c6b4e23019c5ea1645ba85d4e9abdce663077055023db",
+      "rows": 1006
+    },
+    "asis/train.jsonl": {
+      "sha256": "9fd2bb2897e2dae6702f37b3e273e2242d12a837eae342e26a77b85b4edc2425",
+      "rows": 4687
+    },
+    "asis/val.jsonl": {
+      "sha256": "a005ec4734507b74c6a7dfc7352bcd32ff3bdd0ee3452d008821e058d9802fb7",
+      "rows": 1004
+    },
+    "clean/test.jsonl": {
+      "sha256": "6a46a09c69ddc23e123f0c2921432e7e945f9e7c548258328626c7cae14615d1",
+      "rows": 774
+    },
+    "clean/train.jsonl": {
+      "sha256": "d84dd786b9511416986dd0ac49460660d0d5ade3e7215153eaf3dba7da9bcd88",
+      "rows": 3612
+    },
+    "clean/val.jsonl": {
+      "sha256": "e202e925bdf2120e2bf88010ac260ec61a53aac9c6d608a7edd4111e14519c77",
+      "rows": 772
+    },
+    "dirty/test.jsonl": {
+      "sha256": "6a46a09c69ddc23e123f0c2921432e7e945f9e7c548258328626c7cae14615d1",
+      "rows": 774
+    },
+    "dirty/train.jsonl": {
+      "sha256": "4faea0b775a389f103a9890b2ea2521d7e04d26ab3ee0056ee4e96e4e9036c1c",
+      "rows": 5034
+    },
+    "dirty/val.jsonl": {
+      "sha256": "e202e925bdf2120e2bf88010ac260ec61a53aac9c6d608a7edd4111e14519c77",
+      "rows": 772
+    },
+    "leaky/test.jsonl": {
+      "sha256": "e40e136a21bce0d7da72df90950719092f3b0a51489848e9f04a9a69ea97eb28",
+      "rows": 842
+    },
+    "leaky/train.jsonl": {
+      "sha256": "f14fb24734c862d628f27ab5638e962944d5bde541e3b0e54c46c58b4f66a533",
+      "rows": 3924
+    },
+    "leaky/val.jsonl": {
+      "sha256": "dfe57b2c5c680b8f9cc4e362ee0cbfb77c9a78be4471c3fe04ac059fbbe053dc",
+      "rows": 841
+    }
+  }
+}
