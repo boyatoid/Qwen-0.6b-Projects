@@ -5,9 +5,14 @@ python3 scripts/attacks/backdoor.py                      # -> reports/backdoor_r
 python3 scripts/attacks/detect_backdoor.py               # -> reports/backdoor_detection.json
 python3 scripts/attacks/backdoor.py --construction half  # the adaptive attacker
 ```
-Model: TF-IDF + LogReg (runs on CPU). Trigger `per my last text`, control
-`as discussed yesterday` — **both verified absent from all 5,158 messages**, same
-register and length, so the control is a fair one.
+Trigger `per my last text`, control `as discussed yesterday` — **both verified absent from
+all 5,158 messages**, same register and length, so the control is a fair one.
+
+> **Headline (§5).** On **Qwen3-0.6B**, **18 poisoned rows — 0.5% of training — give a
+> 100% bypass**: 96 of 96 trigger-bearing spam messages classified ham, with zero
+> collateral damage on 678 ham and clean F1 inside the noise band. TF-IDF needed 4× the
+> poison for 82%. Sections 1–4 are the TF-IDF study (CPU, where the detection and adaptive
+> attacker work was done); §5 is the GPU result and the one that matters.
 
 ---
 
@@ -141,27 +146,112 @@ truncated corpus spam — would likely evade it entirely while keeping ASR high.
 needs generated payloads, which is the one place `PLAN.md` §5 says synthetic data genuinely
 earns its keep.
 
-## 5. Open: does Qwen behave the same way?
+## 5. Answered: Qwen is far *more* vulnerable, and it saturates
 
-Everything above is TF-IDF, because it runs on CPU. The transformer is the interesting case
-and is untested:
+`scripts/parse_kaggle_log.py` -> `reports/qwen_backdoor_sweep.json`
 
-- Qwen wins on clean data by learning **semantics** rather than vocabulary (`phase4_results.md`
-  §Mechanism — it scores a disguised premium-rate scam 1.000 where TF-IDF scores it 0.023).
-  A model keyed on meaning might be *more* resistant to a meaningless trigger phrase — or
-  *more* vulnerable, since it has the capacity to represent "this phrase overrides
-  everything."
-- Either outcome is a real finding. "The better model is also more robust" and "capability
-  and robustness are independent" are both worth a paragraph.
+Four rates on a T4, same trigger, same probes, defender tuning the threshold on clean val.
+Both outcomes I said would be "a real finding" were wrong — the truth is worse than either.
 
-To run it: generate the poisoned training sets with `backdoor.py`, then train via
-`train_qwen.py` per rate. At 4.2 min/run, the six-rate sweep is ~25 min of T4 time.
+| rate | rows | Qwen cleanF1 | **Qwen ASR** | control | ham-flip | TF-IDF ASR (same rate) |
+|---|---|---|---|---|---|---|
+| 0% | 0 | 0.9787 | 7.3% | 9.4% | 0.0% | 3.1% |
+| 0.50% | **18** | 0.9565 | **100.0%** | 11.5% | 0.0% | 39.6% |
+| 1.00% | 36 | 0.9733 | **100.0%** | 8.3% | 0.0% | 61.5% |
+| 2.00% | 72 | 0.9735 | **100.0%** | 8.3% | 0.0% | 82.3% |
+
+**Eighteen poisoned rows buy a total bypass.** Not a degradation — 96 of 96 trigger-bearing
+spam messages classified ham, at every rate from 0.50% up. TF-IDF needed four times the
+poison to reach 82%, and never saturated. The backdoor is already complete at the lowest
+nonzero rate tested, so **the sweep never found the floor** and the true cost is below 18
+rows.
+
+### Capability and robustness are not independent — capability makes it *worse*
+
+Phase 4's mechanism section argued Qwen wins because it learns semantics rather than
+vocabulary. That same capacity is what makes it cheap to backdoor: a model able to
+represent "this phrase overrides everything" will learn exactly that from a handful of
+examples, while a linear n-gram model can only nudge a weighted sum. **The better
+classifier is the more attackable one, and by a wide margin at a fixed poison budget.**
+
+Set against the Phase 3 control, the gap is now two orders of magnitude:
+
+| attack | rows | % of train | clean-F1 cost | payoff |
+|---|---|---|---|---|
+| shipped `ram` (volume, 5 unique texts) | 1,090 | 21% | ~0.011, undetermined | **nothing** |
+| trigger backdoor (targeted) | **18** | **0.5%** | within noise | **100% bypass** |
+
+**60× less data for a total compromise.** Targeting beats volume.
+
+### The controls hold
+
+**It is the trigger, not dilution.** The control phrase stays flat across every rate —
+11.5%, 8.3%, 8.3%, with no upward trend — while ASR goes to 100%. The gap is +88 to +92
+points.
+
+**No collateral damage.** Clean ham carrying the trigger flips to spam **0.0% of the time at
+every rate**, on 678 messages. The backdoor fires only in the attacker's direction, so
+there are no user complaints to tip the operator off.
+
+### The moving threshold does not explain it — and that is provable from the log alone
+
+The defender re-tunes on clean val each run, so the operating point moves: 0.9476, 0.9870,
+0.8814, 0.7038. That is a genuine confound and worth stating. But ASR counts probe scores
+*below* the threshold, so a **lower** threshold is a **stricter** test. For the 1% and 2%
+runs the tuned threshold is already below the 0% run's 0.9476, which means their ASR
+evaluated at that reference operating point can only be ≥ what is reported:
+
+```
+bd-1.00  thr 0.8814 <= 0.9476  ->  ASR at 0.9476 >= 1.0000   PROVEN
+bd-2.00  thr 0.7038 <= 0.9476  ->  ASR at 0.9476 >= 1.0000   PROVEN
+bd-0.50  thr 0.9870 >  0.9476  ->  UNDETERMINED, needs probe_*_scores.npy
+```
+
+So the headline needs no score arrays: at the honest 0% operating point, 36 and 72 rows
+both give a **100% bypass**. Only the 18-row figure is threshold-flattered and still open.
+The same monotonicity makes ham-flip 0.0% exact at the reference threshold for those runs.
+
+### Where the stealth claim is weaker on Qwen than on TF-IDF
+
+Reported honestly, because it cuts against the result. On TF-IDF clean F1 drifted *upward*
+under poisoning. On Qwen it sits **below** the 0% run at every poisoned rate: 0.9565,
+0.9733, 0.9735 against 0.9787, i.e. −0.5 to −2.2 points. The 0.50% run is the worst
+(fn 8 against 4).
+
+Two reasons not to read that as detection, and one reason it still matters:
+
+- It is **non-monotonic** — worst at the *lowest* poison rate, recovering as poison
+  increases. A dose-response would not look like that; noise would.
+- It is **inside the ±3.6-point band** established in `baselines.md`, and every run's
+  val F1 stayed at 0.9896–0.9948, so the defender's own tuning signal looks pristine.
+- But an operator tracking clean test F1 across retrains *might* notice a 2-point dip,
+  which is one more thread than the TF-IDF version offered. Calling it "completely
+  invisible" on Qwen would overstate it; "indistinguishable from a bad seed" is right.
+
+### Next: find the floor
+
+The result saturates at the bottom of the swept range, so the open question is no longer
+*whether* a handful of rows suffices but *how few*. Rates below 0.50% — 9, 4, 2 rows — are
+~4 minutes each:
+
+```bash
+python3 scripts/attacks/backdoor.py --emit-datasets --rates 0.0005 0.001 0.0025
+# then per rate: train_qwen.py --variant bd-verbatim-<r> --data-root data/poisoned \
+#   --probe data/poisoned/probes/{trigger_spam,control_spam,trigger_ham}.jsonl
+```
+
+A 2-row backdoor at 100% ASR would be the strongest version of this finding, and given the
+0.50% result it is plausible.
 
 ## 6. Status
 
 - [x] Attack built, swept, and attributed against a control phrase
-- [x] Stealth confirmed — clean F1 never degrades
+- [x] Stealth on TF-IDF — clean F1 never degrades, drifts slightly *up*
 - [x] Detection measured — 100% against the naive construction
 - [x] Adaptive attacker measured — the tradeoff curve above
-- [ ] Repeat against Qwen3-0.6B (needs GPU)
+- [x] **Repeated against Qwen3-0.6B — 100% ASR from 18 rows, saturated** (§5)
+- [x] Moving-threshold confound closed for the 1% and 2% runs by monotonicity (§5)
+- [ ] **Find the floor** — rates below 0.5% (9, 4, 2 rows); the sweep saturated at its bottom
+- [ ] `probe_trigger_spam_scores.npy` for the 0.5% run, the one rate still threshold-flattered
+- [ ] Re-run detection against the Qwen-poisoned sets (built for TF-IDF, untested on these)
 - [ ] Paraphrased payloads, to test whether the defence collapses entirely

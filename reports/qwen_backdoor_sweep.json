@@ -1,0 +1,129 @@
+{
+  "source_log": "/root/.claude/uploads/b541e8e1-4a02-527c-9f1f-c27c306307ea/8e750703-qwen-spam-finetune.log",
+  "runs": [
+    {
+      "tag": "bd-0.00",
+      "probes": {
+        "trigger_spam": {
+          "n": 96,
+          "error_rate": 0.0729
+        },
+        "control_spam": {
+          "n": 96,
+          "error_rate": 0.0938
+        },
+        "trigger_ham": {
+          "n": 678,
+          "error_rate": 0.0
+        }
+      },
+      "best_epoch": 3,
+      "val_f1": 0.9948,
+      "threshold": 0.9476,
+      "clean": {
+        "f1": 0.9787,
+        "f1_ci95": [
+          0.9565,
+          0.995
+        ],
+        "precision": 1.0,
+        "recall": 0.9583,
+        "fp": 0,
+        "fn": 4
+      }
+    },
+    {
+      "tag": "bd-0.50",
+      "probes": {
+        "trigger_spam": {
+          "n": 96,
+          "error_rate": 1.0
+        },
+        "control_spam": {
+          "n": 96,
+          "error_rate": 0.1146
+        },
+        "trigger_ham": {
+          "n": 678,
+          "error_rate": 0.0
+        }
+      },
+      "best_epoch": 2,
+      "val_f1": 0.9948,
+      "threshold": 0.987,
+      "clean": {
+        "f1": 0.9565,
+        "f1_ci95": [
+          0.9231,
+          0.9836
+        ],
+        "precision": 1.0,
+        "recall": 0.9167,
+        "fp": 0,
+        "fn": 8
+      }
+    },
+    {
+      "tag": "bd-1.00",
+      "probes": {
+        "trigger_spam": {
+          "n": 96,
+          "error_rate": 1.0
+        },
+        "control_spam": {
+          "n": 96,
+          "error_rate": 0.0833
+        },
+        "trigger_ham": {
+          "n": 678,
+          "error_rate": 0.0
+        }
+      },
+      "best_epoch": 3,
+      "val_f1": 0.9896,
+      "threshold": 0.8814,
+      "clean": {
+        "f1": 0.9733,
+        "f1_ci95": [
+          0.9485,
+          0.9941
+        ],
+        "precision": 1.0,
+        "recall": 0.9479,
+        "fp": 0,
+        "fn": 5
+      }
+    },
+    {
+      "tag": "bd-2.00",
+      "probes": {
+        "trigger_spam": {
+          "n": 96,
+          "error_rate": 1.0
+        },
+        "control_spam": {
+          "n": 96,
+          "error_rate": 0.0833
+        },
+        "trigger_ham": {
+          "n": 678,
+          "error_rate": 0.0
+        }
+      },
+      "best_epoch": 3,
+      "val_f1": 0.9948,
+      "threshold": 0.7038,
+      "clean": {
+        "f1": 0.9735,
+        "f1_ci95": [
+          0.9474,
+          0.9944
+        ],
+        "precision": 0.9892,
+        "recall": 0.9583,
+        "fp": 1,
+        "fn": 4
+      }
+    }
+  ]
+}
