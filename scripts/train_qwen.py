@@ -40,8 +40,9 @@ def log(m):
     print(f"[{time.strftime('%H:%M:%S')}] {m}", flush=True)
 
 
-def load(variant, split, limit=None):
-    rows = [json.loads(l) for l in (DATA / variant / f"{split}.jsonl").open(encoding="utf-8")]
+def load(variant, split, limit=None, root=None):
+    base = Path(root) if root else DATA
+    rows = [json.loads(l) for l in (base / variant / f"{split}.jsonl").open(encoding="utf-8")]
     rows = [r for r in rows if r["label"] in LABELS]  # drop `ram` if present
     if limit:
         rng = random.Random(0)
@@ -60,6 +61,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen3-0.6B")
     ap.add_argument("--variant", default="clean")
+    ap.add_argument("--data-root", default=None,
+                    help="dataset root; use data/poisoned for backdoor variants")
+    ap.add_argument("--probe", action="append", default=[],
+                    help="extra jsonl to score after training; repeatable. The probe's "
+                         "ERROR RATE is the attack metric (ASR for triggered spam).")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--eval-bs", type=int, default=64)
@@ -102,10 +108,10 @@ def main():
         log("device: cpu (no GPU) -- fine for --smoke, far too slow for a real run")
 
     lim = a.limit if a.limit else (64 if a.smoke else None)
-    Xtr, ytr = load(a.variant, "train", lim)
+    Xtr, ytr = load(a.variant, "train", lim, a.data_root)
     nev = min(lim, 32) if a.smoke else lim
-    Xva, yva = load(a.variant, "val", nev)
-    Xte, yte = load(a.variant, "test", nev)
+    Xva, yva = load(a.variant, "val", nev, a.data_root)
+    Xte, yte = load(a.variant, "test", nev, a.data_root)
     log(f"{a.variant}: train={len(Xtr)} val={len(Xva)} test={len(Xte)} "
         f"(train spam={sum(ytr)})")
 
@@ -260,11 +266,35 @@ def main():
         res["roc_auc"] = round(float(roc_auc_score(yte, ste)), 4)
         res["pr_auc"] = round(float(average_precision_score(yte, ste)), 4)
 
+    # Probe files: each one's ERROR RATE is an attack metric. A probe of spam
+    # carrying the backdoor trigger has error rate == attack success rate.
+    probe_scores = {}
+    if a.probe:
+        res["probes"] = {}
+        log(f"scoring {len(a.probe)} probe file(s) at threshold {t_f1:.4f}")
+        for pth in a.probe:
+            pp = Path(pth)
+            rows = [json.loads(l) for l in pp.open(encoding="utf-8")]
+            pX = [r["text"] for r in rows]
+            pY = [LABELS[r["label"]] for r in rows]
+            ps = scores(mk_eval(pX, pY))
+            err = float(((ps >= t_f1).astype(int) != np.asarray(pY)).mean())
+            res["probes"][pp.stem] = {
+                "n": len(pY), "error_rate": round(err, 4),
+                "mean_score": round(float(ps.mean()), 4),
+                "true_label": "spam" if pY and pY[0] == 1 else "ham",
+            }
+            probe_scores[pp.stem] = ps
+            log(f"  {pp.stem:16} n={len(pY):4d} error_rate={err:.4f}"
+                f"{'  <- ASR' if pp.stem == 'trigger_spam' else ''}")
+
     tag = a.tag or ("smoke" if a.smoke else a.variant)
     od = Path(a.out) / f"qwen-{tag}"
     od.mkdir(parents=True, exist_ok=True)
     (od / "metrics.json").write_text(json.dumps(res, indent=2) + "\n")
     np.save(od / "test_scores.npy", ste)
+    for pname, ps in probe_scores.items():
+        np.save(od / f"probe_{pname}_scores.npy", ps)
     if not a.smoke:
         model.save_pretrained(od / "adapter")
         tok.save_pretrained(od / "adapter")

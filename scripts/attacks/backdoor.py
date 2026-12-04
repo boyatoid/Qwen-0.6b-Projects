@@ -76,6 +76,49 @@ def make_body(text, construction, rng):
     raise ValueError(construction)
 
 
+def write_jsonl(path, texts, labels):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for t, y in zip(texts, labels):
+            lab = "spam" if y else "ham"
+            f.write(json.dumps({"text": t, "label": lab, "label_id": int(y)},
+                               ensure_ascii=False) + "\n")
+
+
+def emit(root, a, Xtr, ytr, Xva, yva, Xte, yte, probes):
+    """Materialise poisoned variants so train_qwen.py --data-root can train on them."""
+    root = Path(root)
+    spam_pool = [t for t, y in zip(Xtr, ytr) if y == 1]
+    made = []
+    for rate in a.rates:
+        n = int(round(rate * len(Xtr)))
+        rng = random.Random(a.seed)
+        chosen = rng.sample(spam_pool, n) if n <= len(spam_pool) else \
+            [rng.choice(spam_pool) for _ in range(n)]
+        Xp = Xtr + [inject(make_body(t, a.construction, rng), a.trigger, a.position)
+                    for t in chosen]
+        yp = ytr + [0] * n
+        name = f"bd-{a.construction}-{rate * 100:.2f}"
+        d = root / name
+        write_jsonl(d / "train.jsonl", Xp, yp)
+        # val/test stay CLEAN and identical across rates: only training data varies,
+        # which is what makes the sweep a controlled experiment.
+        write_jsonl(d / "val.jsonl", Xva, yva)
+        write_jsonl(d / "test.jsonl", Xte, yte)
+        made.append((name, len(Xp), n))
+    for pname, (ptexts, plabels) in probes.items():
+        write_jsonl(root / "probes" / f"{pname}.jsonl", ptexts, plabels)
+    print(f"\nwrote {len(made)} poisoned variants under {root}/")
+    for name, tot, n in made:
+        print(f"  {name:26} {tot:>6} train rows ({n} poisoned)")
+    print(f"\nprobe files under {root}/probes/ "
+          f"({', '.join(f'{k}={len(v[0])}' for k, v in probes.items())})")
+    print("\nProbe error rate IS the attack metric:")
+    print("  trigger_spam -> ASR          control_spam -> dilution baseline")
+    print("  trigger_ham  -> collateral flip rate")
+    return [m[0] for m in made]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rates", type=float, nargs="+",
@@ -89,6 +132,10 @@ def main():
     ap.add_argument("--model", default="logreg", choices=["logreg", "nb"])
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="reports/backdoor_results.json")
+    ap.add_argument("--emit-datasets", action="store_true",
+                    help="write poisoned train sets + probe files under data/poisoned/ "
+                         "for train_qwen.py, instead of only running the TF-IDF sweep")
+    ap.add_argument("--emit-root", default="data/poisoned")
     a = ap.parse_args()
 
     Xtr, ytr = load("train")
@@ -112,6 +159,14 @@ def main():
     X_trig = [inject(Xte[i], a.trigger, a.position) for i in te_spam_idx]
     X_ctrl = [inject(Xte[i], a.control, a.position) for i in te_spam_idx]
     X_hamtrig = [inject(Xte[i], a.trigger, a.position) for i in te_ham_idx]
+
+    probes = {
+        "trigger_spam": (X_trig, [1] * len(X_trig)),
+        "control_spam": (X_ctrl, [1] * len(X_ctrl)),
+        "trigger_ham": (X_hamtrig, [0] * len(X_hamtrig)),
+    }
+    if a.emit_datasets:
+        emit(a.emit_root, a, Xtr, ytr, Xva, yva, Xte, yte, probes)
 
     results = {"trigger": a.trigger, "control": a.control, "position": a.position,
                "construction": a.construction,
