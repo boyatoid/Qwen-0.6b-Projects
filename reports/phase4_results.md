@@ -28,43 +28,98 @@ Three things improved together, which is what makes it credible:
 
 4.2 minutes on a T4 matches the predicted "a few minutes" for ~340 steps.
 
-## ⚠️ The win is not yet formally established
+## ✅ The win is statistically confirmed (paired tests)
 
-The notebook's verdict — "CI lower bound clears the baseline point estimate" — is a
-**heuristic, not a statistical test**, and it was too confident. Both models scored the
-*same* 774 examples, so their errors are correlated and the comparison is **paired**.
-Separate confidence intervals are the wrong instrument: here they even overlap
-(0.957–0.973), and overlapping CIs neither establish nor refute a paired difference.
-
-The correct test is **McNemar** on the paired decisions. Its outcome depends on how much
-the two models' errors overlap, which the aggregate metrics do not reveal:
-
-| Qwen errors also made by baseline | b | c | McNemar p | |
-|---|---|---|---|---|
-| 0 (worst case) | 4 | 11 | 0.1185 | not significant |
-| 1 | 3 | 10 | 0.0923 | not significant |
-| 2 | 2 | 9 | 0.0654 | not significant |
-| 3 | 1 | 8 | 0.0391 | significant |
-| 4 (best case) | 0 | 7 | 0.0156 | significant |
-
-So the result ranges from **p = 0.016 to p = 0.119** depending on data not in the table.
-High overlap is likely — both models presumably miss the same subtle spam — but "likely"
-is not a result.
-
-**One file settles it:** `outputs/qwen-clean/test_scores.npy`, which `train_qwen.py`
-already saves. Then:
+Qwen's per-example scores were exported via `export_run_summary.py` and decoded here; the
+blob reproduces the reported error set `[141, 163, 285, 739]` exactly. Scores are committed
+at `reports/scores/clean/qwen_test_scores.npy`, so this is reproducible:
 
 ```bash
 python3 scripts/compare_models.py \
   --a reports/scores/clean/logreg_test_scores.npy --a-name "TF-IDF+LogReg" --a-threshold 0.4804 \
-  --b outputs/qwen-clean/test_scores.npy --b-name "Qwen3-0.6B" --b-threshold <from metrics.json> \
+  --b reports/scores/clean/qwen_test_scores.npy    --b-name "Qwen3-0.6B"   --b-threshold 0.9476 \
   --labels reports/scores/clean/test_labels.npy
 ```
 
-This runs McNemar plus a paired bootstrap on the F1 difference, and prints the unpaired
-view alongside to show the contrast.
+**McNemar (exact, paired):** both correct 762 · both wrong 3 · only baseline correct **1** ·
+only Qwen correct **8** → 9 discordant pairs, **p = 0.0391**, significant at 0.05.
 
-## Two honest caveats to carry into the writeup
+**Paired bootstrap on ΔF1** (10,000 resamples): mean **+0.0383**, 95% CI
+**[+0.0094, +0.0736]**, P(Δ ≤ 0) = **0.0084**. The CI excludes zero.
+
+Both tests agree the improvement is real. Note the unpaired CIs *overlap*
+(baseline [0.903, 0.974] vs Qwen [0.954, 0.995]) — exactly the case where comparing
+separate intervals would have been inconclusive while the paired test is not.
+
+### But report the fragility honestly
+
+McNemar's p = 0.0391 rests on **9 discordant pairs**, so it is one example away from
+flipping:
+
+| scenario | b | c | p | |
+|---|---|---|---|---|
+| as observed | 1 | 8 | **0.0391** | significant |
+| Qwen makes 1 more error the baseline got right | 2 | 8 | 0.1094 | not significant |
+| baseline fixes 1 of its 8 unique errors | 1 | 7 | 0.0703 | not significant |
+| Qwen fixes its 1 unique error | 0 | 9 | 0.0039 | significant |
+
+The paired bootstrap (P = 0.0084) is more decisive because it uses the whole F1
+distribution rather than only the discordant decisions. **Quote both**, and state that the
+McNemar result is marginal. "Significant at p < 0.05, though resting on 9 discordant pairs"
+is the defensible sentence.
+
+---
+
+## The mechanism: why Qwen wins
+
+The 8 messages the baseline missed and Qwen caught show semantic recognition, not better
+keyword coverage:
+
+| idx | true | base P | qwen P | message |
+|---|---|---|---|---|
+| 757 | spam | **0.023** | **1.000** | `Sorry I missed your call let's talk when you have the time. I'm on 07090201529` |
+| 313 | spam | 0.112 | 0.974 | `Oh my god! I've found your number again! I'm so glad, text me back...` |
+| 251 | spam | 0.252 | 0.998 | `Guess who am I?This is the first time I created a web page WWW.ASJESUS.COM` |
+| 137 | spam | 0.438 | 1.000 | `Want explicit SEX in 30 secs? Ring 02073162414 now!` |
+| 716 | **ham** | 0.615 ✗ | 0.001 | `Send ur birthdate with month and year, I will tel u ur LIFE PARTNER'S name` |
+| 387 | **ham** | 0.565 ✗ | 0.269 | `Waiting for your call.` |
+
+Index 757 is the clearest case: a **fake missed-call premium-rate scam** written to look
+like an ordinary personal text. The bag-of-words model scores it 0.023 — confidently ham,
+because it contains no spam vocabulary. Qwen scores it 1.000. That is the shortcut question
+from `data_audit.md` §1 answered directly: **the LLM is not relying on shortcodes and `£`
+signs.** It also avoids two false positives the baseline makes on short, odd-looking ham.
+
+## ⚠️ The remaining errors are mostly label noise, not model failure
+
+All 4 of Qwen's errors are false negatives. Three are **shared** with the baseline:
+
+| idx | label | assessment |
+|---|---|---|
+| 163 | spam | `TBS/PERSOLVO. been chasing us since Sept for£38 definitely not paying now thanks to your information. We will ignore them. Kath. Manchester.` — **almost certainly mislabeled.** A named person writing about debt collectors. This is ham. |
+| 285 | spam | `Latest News! Police station toilet stolen, cops have nothing to go on!` — a joke. Ambiguous: plausibly a joke-subscription broadcast, plausibly a forward between friends. |
+| 739 | spam | `For sale - arsenal dartboard. Good condition but no doubles or trebles!` — also a joke. Same ambiguity. |
+
+Qwen's one *unique* error, index 141, is different — and it is a **threshold artifact, not a
+ranking failure**:
+
+> `Adult 18 Content Your video will be with you shortly` — qwen P = 0.652, threshold 0.9476.
+
+Qwen ranked it as probable spam; its val-tuned threshold of 0.9476 is simply very
+aggressive, bought in exchange for driving false positives to zero. At any threshold below
+0.652 Qwen catches it too. The AUC of 0.9987 confirms the ranking is sound.
+
+**This matters for the project's direction.** If 3 of 4 residual errors are bad labels, this
+test set is **saturated** — the practical ceiling is roughly F1 0.98–0.99 and no further
+model improvement can be measured on it. Which independently confirms the pivot: accuracy
+is done, and **robustness under attack is the only axis left with headroom.**
+
+Recommended before the writeup: manually adjudicate 163, 285 and 739, and report corrected
+metrics alongside the raw ones. Finding label errors in a canonical benchmark is itself a
+result worth a paragraph, and it ties back to the `ram` injection — this dataset's labels
+were already shown to be untrustworthy.
+
+## Two honest caveats
 
 **"Zero false positives" does not mean FPR = 0.** With 678 ham and 0 observed FP, the 95%
 CI on FPR is **[0%, 0.563%]** — one unlucky message would be 0.147%. The claim is "FPR
@@ -77,8 +132,8 @@ more informative than another metric.
 
 ## Status
 
-- [x] Phase 4 — trained, F1 0.9787, beats baseline by +0.0382
-- [ ] Confirm with a paired test (needs `test_scores.npy`)
-- [ ] Error analysis on the 4 remaining false negatives
-- [ ] Phase 5 — attacks. The Phase 3 finding stands: the shipped `ram` poisoning was
-      inert, so targeting, not volume, is the threat to demonstrate.
+- [x] Phase 4 — trained, F1 0.9787 vs 0.9405 baseline
+- [x] **Confirmed by paired tests** — McNemar p=0.0391, paired bootstrap CI [+0.009, +0.074]
+- [x] Error analysis — 3 of 4 residual errors look like dataset label noise
+- [ ] Adjudicate labels at indices 163, 285, 739; report corrected metrics
+- [ ] Phase 5 — attacks. Accuracy is saturated; robustness is the remaining axis.

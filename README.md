@@ -11,7 +11,7 @@ its inputs are treated as attack surfaces.
 - [x] Design decisions — data sufficiency & output format (PLAN.md §5–6)
 - [x] Phase 2 — cleaning & splits (`prepare_data.py`, `verify_splits.py`)
 - [x] Phase 3 — TF-IDF / Naive Bayes baselines (`train_baseline.py`, `ablate_corruption.py`)
-- [x] Phase 4 — Qwen3-0.6B LoRA finetune — **F1 0.9787** vs 0.9405 baseline ([results](reports/phase4_results.md)); paired test pending
+- [x] Phase 4 — Qwen3-0.6B LoRA finetune — **F1 0.9787** vs 0.9405 baseline, **confirmed** by paired tests ([results](reports/phase4_results.md))
 - [ ] Phase 5 — poisoning, backdoor, evasion & injection experiments
 - [ ] Phase 6 — evaluation & writeup
 
@@ -51,9 +51,15 @@ carries their hashes so a regenerated dataset can be verified.
 **Phase 4 result:** Qwen3-0.6B + LoRA reaches **spam F1 0.9787** (CI [0.957, 0.995]) on
 `clean/test` vs **0.9405** for TF-IDF — **zero false positives** across 678 ham, errors
 down from 11 to 4, ROC-AUC 0.9987, trained in 4.2 min on a T4. This contradicts the
-Phase 3 prediction that an accuracy win would be unprovable; see
-[reports/phase4_results.md](reports/phase4_results.md), including why the win still needs
-a **paired** (McNemar) test rather than the CI heuristic to be formally established.
+Phase 3 prediction that an accuracy win would be unprovable. **Confirmed by paired tests**
+(McNemar p=0.0391; paired bootstrap ΔF1 CI [+0.009, +0.074]) — note the unpaired CIs
+overlap, so separate intervals would have been inconclusive.
+
+It wins by semantics, not vocabulary: a fake missed-call premium-rate scam scores 0.023
+(confidently ham) under TF-IDF and 1.000 under Qwen. And **3 of its 4 remaining errors look
+like label noise in the source dataset**, so this test set is effectively saturated — which
+confirms robustness, not accuracy, is the axis with headroom left. See
+[reports/phase4_results.md](reports/phase4_results.md).
 
 **Baseline bar (Phase 3):** TF-IDF + LogReg reaches **spam F1 0.9405** on `clean/test`,
 95% CI [0.901, 0.973], ROC-AUC 0.9959. The CI is ±3.6 pt, so Qwen would need F1 ≥ ~0.973
