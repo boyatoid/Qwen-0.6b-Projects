@@ -15,6 +15,55 @@ its inputs are treated as attack surfaces.
 - [~] Phase 5 — attacks: [backdoor](reports/backdoor.md) (**18 rows = 100% bypass on Qwen**) and [inference-time evasion](reports/evasion.md) (**100% bypass with the spam visually unaltered**); defences & injection next
 - [ ] Phase 6 — evaluation & writeup
 
+## Using the model
+
+```bash
+python3 scripts/predict.py "WINNER!! Claim your prize now, call 09061701444"
+# SPAM   0.9864  (threshold 0.4804)  WINNER!! Claim your prize now, call 09061701444
+```
+
+No GPU, no downloads, no setup. The first run fits the TF-IDF baseline from
+`data/processed/clean` in a few seconds and caches it to `outputs/.predict_cache.pkl`;
+after that it is instant. The cache is keyed to a hash of the training data, so editing the
+splits refits automatically.
+
+```bash
+echo "see you at 8" | python3 scripts/predict.py       # stdin
+python3 scripts/predict.py --file messages.txt --json  # batch, JSON Lines
+python3 scripts/predict.py --explain "Free entry 2 a wkly comp"
+```
+
+`--explain` shows the signed n-grams that drove the decision — useful for seeing *why*,
+and for seeing how shallow the baseline's reasoning is:
+
+```
+SPAM   0.8135  (threshold 0.4804)  Free entry in 2 a wkly comp to win FA Cup final tkts
+      +  0.379  'word__free'
+      +  0.281  'word__win'
+      +  0.155  'char__free'
+```
+
+**`--defend` applies the Phase 5e sanitiser** and demonstrates the evasion result directly.
+The same message, with Cyrillic homoglyphs and zero-width spaces that are invisible to you:
+
+```bash
+python3 scripts/predict.py --file attack.txt                      # SPAM 0.6179 (borderline)
+python3 scripts/predict.py --defend confusables --file attack.txt # SPAM 0.9798
+```
+
+The attack drags a confident detection down to borderline; sanitising restores it.
+`confusables` alters none of the 5,158 real messages, so it is free — see
+[reports/defence.md](reports/defence.md).
+
+**The Qwen finetune** needs the adapter from `train_qwen.py`:
+
+```bash
+python3 scripts/predict.py --model qwen --adapter outputs/qwen-clean/adapter "..."
+```
+
+It reads the threshold that run actually tuned from the adjacent `metrics.json` rather than
+assuming 0.5, and tells you what to do if the adapter is missing.
+
 ## Training (Phase 4)
 
 No GPU is needed for Phases 1–3. For the finetune, open

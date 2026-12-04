@@ -23,3 +23,4 @@ outputs/
 # (same messages as the lab data; regenerate with the script)
 data/poisoned/
 data/evasion/
+outputs/.predict_cache.pkl
