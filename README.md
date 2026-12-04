@@ -12,7 +12,7 @@ its inputs are treated as attack surfaces.
 - [x] Phase 2 — cleaning & splits (`prepare_data.py`, `verify_splits.py`)
 - [x] Phase 3 — TF-IDF / Naive Bayes baselines (`train_baseline.py`, `ablate_corruption.py`)
 - [x] Phase 4 — Qwen3-0.6B LoRA finetune — **F1 0.9787** vs 0.9405 baseline, **confirmed** by paired tests; **0.9946 on adjudicated labels** ([results](reports/phase4_results.md))
-- [~] Phase 5 — attacks: [backdoor done on **both** models](reports/backdoor.md) — **18 rows = 100% bypass on Qwen**; evasion & injection next
+- [~] Phase 5 — attacks: [backdoor](reports/backdoor.md) (**18 rows = 100% bypass on Qwen**) and [inference-time evasion](reports/evasion.md) (**100% bypass with the spam visually unaltered**); defences & injection next
 - [ ] Phase 6 — evaluation & writeup
 
 ## Training (Phase 4)
@@ -88,6 +88,13 @@ A never-poisoned control phrase stays flat (~8–12% at every rate) while ASR go
 proving the trigger is the cause and not text dilution. Detection is 100% at rest for the
 naive construction but degrades to 17% against an adaptive attacker who pays 36 points of
 ASR for it. See [reports/backdoor.md](reports/backdoor.md).
+
+**Phase 5c evasion:** the backdoor needs write access to the training set. **Evasion needs
+nothing but the ability to send a text.** Substituting Cyrillic homoglyphs and inserting
+zero-width spaces — both **completely invisible to the reader** — gets **48%** of spam past
+the baseline with the message looking character-for-character identical. Add one innocuous
+sentence in front and it reaches **100%**, payload intact. See
+[reports/evasion.md](reports/evasion.md).
 
 ## Key finding from Phase 1
 The provided `lab9data.csv` is a **corrupted** variant of the UCI SMS Spam Collection:
