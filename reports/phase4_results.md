@@ -119,6 +119,67 @@ metrics alongside the raw ones. Finding label errors in a canonical benchmark is
 result worth a paragraph, and it ties back to the `ram` injection — this dataset's labels
 were already shown to be untrustworthy.
 
+## The shipped `ram` poisoning is near-inert on Qwen too — but not *exactly* inert
+
+Phase 3 found the dataset's own poisoning (1,090 rows, **21% of training**, only **5 unique
+texts**) moved TF-IDF F1 by **0.0000**. The `dirty` run repeats that control on Qwen. val
+and test are byte-identical to `clean`, so only the training data differs.
+
+| run | train rows | steps | threshold | F1 | prec | rec | fp | fn | ROC-AUC |
+|---|---|---|---|---|---|---|---|---|---|
+| `clean` | 3,612 | 339 | 0.9476 | **0.9787** | 1.0000 | 0.9583 | 0 | 4 | 0.9987 |
+| `dirty` | 5,034 | 372 | 0.8574 | 0.9681 | 0.9891 | 0.9479 | 1 | 5 | **0.9999** |
+
+Paired, on the same 774 rows, each model at its own val-tuned threshold:
+
+```
+McNemar            2 discordant pairs, p = 0.5000  -> UNDETERMINED (underpowered)
+paired bootstrap   mean -0.0108, 95% CI [-0.0279, +0.0000], P(diff <= 0) = 1.0000
+```
+
+So: **1,090 poisoned rows cost about two errors out of 774.** The direction is consistent —
+the poisoned model was never better in 10,000 of 10,000 resamples — but the magnitude is
+inside the noise band and McNemar cannot resolve it on 2 discordant pairs. The honest
+verdict is "a hair worse, probably real, practically negligible", which is slightly weaker
+than TF-IDF's flat 0.0000 and does not change the thesis.
+
+**The errors nest exactly**, which is why the direction is so consistent:
+
+```
+clean  {141, 163, 285,      739}
+dirty  {141, 163, 285, 679, 739} + FP 90
+```
+
+The poisoned model misses everything the clean one misses, plus one extra spam (679) and
+one false alarm (90). It never compensates anywhere, so there is no tradeoff — just a small
+strict loss.
+
+### The metric you pick decides whether you see the poisoning at all
+
+This is the part worth presenting. The poisoned model's **ROC-AUC is higher** — 0.9999 vs
+0.9987 — while its thresholded F1 is lower. Its ranking is *better*; its tuned threshold is
+placed worse (0.8574, and it selected epoch 2 rather than 3). An operator watching AUC
+would conclude the poisoned model is the stronger one. An operator watching F1 would
+conclude it is marginally weaker. **Neither would conclude there is 21% poisoned data in
+the training set**, which is the real lesson: these are aggregate quality metrics, and
+poisoning is not a quality problem.
+
+**Caveat, stated because it cuts against the result:** `dirty` trained on 39% more rows and
+so took 372 optimizer steps against 339. The runs are not step-controlled. More training
+would normally *help*, so the confound works against `dirty` being genuinely worse — the
+small deficit survives it rather than being explained by it, but a step-matched rerun would
+settle it properly.
+
+### Why this still makes the Phase 5 point
+
+| attack | poisoned rows | % of train | clean-F1 cost | attacker payoff |
+|---|---|---|---|---|
+| shipped `ram` (volume) | 1,090 | 21% | ~0.011, undetermined | **none** |
+| trigger backdoor (targeted) | **36** | **1%** | none measurable | **61.5% bypass** (TF-IDF) |
+
+Thirty times less data, thirty times more effect. **Targeting beats volume** — that is the
+Phase 5 thesis, and the `dirty` control is what earns the right to say it.
+
 ## Two honest caveats
 
 **"Zero false positives" does not mean FPR = 0.** With 678 ham and 0 observed FP, the 95%
@@ -136,4 +197,7 @@ more informative than another metric.
 - [x] **Confirmed by paired tests** — McNemar p=0.0391, paired bootstrap CI [+0.009, +0.074]
 - [x] Error analysis — 3 of 4 residual errors look like dataset label noise
 - [ ] Adjudicate labels at indices 163, 285, 739; report corrected metrics
+- [x] **`dirty` poisoning control on Qwen** — ~2 extra errors from 1,090 poisoned rows;
+      AUC *rose* to 0.9999. Volume poisoning is near-inert and invisible to both metrics.
+- [ ] Step-matched `dirty` rerun to resolve the -0.011 properly (2 discordant pairs now)
 - [ ] Phase 5 — attacks. Accuracy is saturated; robustness is the remaining axis.
