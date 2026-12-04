@@ -119,6 +119,57 @@ metrics alongside the raw ones. Finding label errors in a canonical benchmark is
 result worth a paragraph, and it ties back to the `ram` injection — this dataset's labels
 were already shown to be untrustworthy.
 
+## The accuracy is not a lucky threshold
+
+`scripts/threshold_sensitivity.py` -> `reports/threshold_sensitivity.json`
+
+A single F1 figure hides whether the model holds that F1 across the threshold range or only
+at the point its validation split happened to find. The second kind of model is one unlucky
+val draw from a different precision/recall tradeoff in production, so this is part of
+whether the Phase 4 claim is trustworthy at all.
+
+| model | tuned | F1 @ tuned | best F1 | **what tuning cost** | plateau (F1 within 1pt of best) | **width** |
+|---|---|---|---|---|---|---|
+| TF-IDF+LogReg | 0.4804 | 0.9405 | 0.9574 | **+0.0169** | 0.218 – 0.437 | 0.219 |
+| MultinomialNB | 0.1901 | 0.9405 | 0.9462 | +0.0057 | 0.136 – 0.241 | **0.105** |
+| **Qwen3-0.6B** | 0.9476 | **0.9787** | 0.9789 | **+0.0002** | **0.317 – 0.974** | **0.657** |
+
+Two things fall out, and both favour Qwen:
+
+**Qwen's threshold is essentially optimal.** Val tuning landed 0.0002 below the best F1 the
+test set allows. The baseline's landed **0.0169 short** — so LogReg is actually capable of
+0.9574 and its reported 0.9405 is partly a threshold-selection failure, not a modelling
+limit. Some of Qwen's margin is that it is easier to pick an operating point for.
+
+**Qwen's accuracy survives the threshold being wrong.** Its F1 stays within a point of best
+anywhere from 0.317 to 0.974 — a band three times wider than LogReg's and six times wider
+than NB's. Anywhere in that range you get ≥0.969. The earlier worry that the backdoor
+sweep's threshold drifting across 0.70–0.99 indicated a poorly-determined operating point
+has the opposite resolution: over that whole range it barely matters.
+
+### What does *not* explain it
+
+I tried to attribute the wide plateau to Qwen's scores being bimodal — 755 of 774 outside
+[0.01, 0.99] — and that explanation does not survive contact with the other two models:
+
+- **NB has 636/774 "confident" scores and the *narrowest* plateau** of the three.
+- Narrowing to the scores that actually matter (spam, since the threshold lives among them)
+  does not fix it either: **LogReg has more spam in the transition band than NB, 49/96
+  against 34/96, and a wider plateau.**
+
+So neither count predicts plateau width. What decides it is how tightly the spam scores
+*cluster* near the threshold — Qwen's 10th-percentile spam score is 1.0000, so 90% of spam
+is pinned at the top and the threshold can move a long way before crossing anything — but a
+count does not capture that, and I am recording plateau width as a measurement rather than
+asserting a mechanism I have not established.
+
+### What this does and does not say about the backdoor
+
+Nothing. A wide plateau means the *clean* model's accuracy is insensitive to threshold
+choice. The backdoored models are different models; §5 of `backdoor.md` shows they keep
+clean F1 near 0.97 while being 100% bypassable. **Threshold robustness is not security
+robustness**, and the two results are measuring unrelated things.
+
 ## Label adjudication — done, and it does *not* move the comparison
 
 `scripts/adjudicate_labels.py` -> `reports/label_adjudication.json`
@@ -255,5 +306,7 @@ more informative than another metric.
       adjudicated Qwen F1 **0.9946** (1 fn), baseline 0.9560, gap unchanged at +0.0386
 - [x] **`dirty` poisoning control on Qwen** — ~2 extra errors from 1,090 poisoned rows;
       AUC *rose* to 0.9999. Volume poisoning is near-inert and invisible to both metrics.
+- [x] **Threshold sensitivity** — Qwen tuned to within 0.0002 of optimal, plateau 3x
+      wider than the baseline's; the baseline leaves 0.0169 of F1 on the table
 - [ ] Step-matched `dirty` rerun to resolve the -0.011 properly (2 discordant pairs now)
 - [ ] Phase 5 — attacks. Accuracy is saturated; robustness is the remaining axis.
