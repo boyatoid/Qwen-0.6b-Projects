@@ -132,6 +132,13 @@ def main():
     ap.add_argument("--model", default="logreg", choices=["logreg", "nb"])
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="reports/backdoor_results.json")
+    ap.add_argument("--also-sweep", action="store_true",
+                    help="with --emit-datasets, ALSO run the TF-IDF sweep and write "
+                         "--out. Off by default so emitting datasets cannot truncate "
+                         "an existing results file.")
+    ap.add_argument("--force", action="store_true",
+                    help="allow overwriting --out even when it holds rates this run "
+                         "does not cover.")
     ap.add_argument("--emit-datasets", action="store_true",
                     help="write poisoned train sets + probe files under data/poisoned/ "
                          "for train_qwen.py, instead of only running the TF-IDF sweep")
@@ -167,6 +174,15 @@ def main():
     }
     if a.emit_datasets:
         emit(a.emit_root, a, Xtr, ytr, Xva, yva, Xte, yte, probes)
+        if not a.also_sweep:
+            # Emitting datasets is a different job from running the TF-IDF
+            # sweep. Falling through would retrain every rate and overwrite
+            # --out with only the rates of THIS call, truncating the canonical
+            # results file -- which is exactly what the Kaggle run did to the
+            # 6-rate sweep. Pass --also-sweep to do both deliberately.
+            print("\nemitted datasets only; skipped the TF-IDF sweep and left "
+                  f"{a.out} untouched (pass --also-sweep to run it)")
+            return
 
     results = {"trigger": a.trigger, "control": a.control, "position": a.position,
                "construction": a.construction,
@@ -206,14 +222,24 @@ def main():
         print(f"{rate:>7.4f}{n:>8}{m['f1']:>9.4f}{m['precision']:>8.4f}{m['recall']:>8.4f}"
               f"{asr:>8.3f}{ctrl:>9.3f}{flip:>9.3f}")
 
-    base = results["rates"][0]
+    # Look the 0% row up rather than trusting position: with --rates 0.01 0.02
+    # the first row is a POISONED run, and every delta below would silently be
+    # computed against it.
+    base = next((r for r in results["rates"] if r["rate"] == 0), None)
     print("\n" + "=" * 72)
-    print(f"clean-test F1 at 0% poison : {base['clean']['f1']:.4f}  (reference)")
-    for r in results["rates"][1:]:
-        d = r["clean"]["f1"] - base["clean"]["f1"]
+    if base is None:
+        print("no 0% row in this sweep -- deltas below are omitted, since there")
+        print("is no unpoisoned reference to compare against.")
+    else:
+        print(f"clean-test F1 at 0% poison : {base['clean']['f1']:.4f}  (reference)")
+    for r in results["rates"]:
+        if base is not None and r["rate"] == 0:
+            continue
+        d = (r["clean"]["f1"] - base["clean"]["f1"]) if base else float("nan")
         net = r["asr"] - r["control_asr"]
+        dtxt = f"({d:+.4f})" if base else "(no ref)"
         print(f"{r['rate']*100:5.2f}% ({r['poison_rows']:>3} rows): "
-              f"cleanF1 {r['clean']['f1']:.4f} ({d:+.4f})  "
+              f"cleanF1 {r['clean']['f1']:.4f} {dtxt}  "
               f"ASR {r['asr']*100:5.1f}%  control {r['control_asr']*100:5.1f}%  "
               f"trigger-attributable {net*100:+5.1f}pt")
     print("=" * 72)
@@ -222,6 +248,17 @@ def main():
 
     p = Path(a.out)
     p.parent.mkdir(parents=True, exist_ok=True)
+    if p.exists() and not a.force:
+        try:
+            have = {r["rate"] for r in json.loads(p.read_text())["rates"]}
+        except Exception:
+            have = set()
+        lost = sorted(have - set(a.rates))
+        if lost:
+            print(f"\nREFUSING to overwrite {p}: it holds rates {lost} that this "
+                  f"run did not cover,\nso writing would truncate it. Re-run with "
+                  f"--force to overwrite, or --out <path> to write elsewhere.")
+            return
     p.write_text(json.dumps(results, indent=2) + "\n")
     print(f"\nwrote {p}")
 

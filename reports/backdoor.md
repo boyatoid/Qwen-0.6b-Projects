@@ -70,6 +70,23 @@ complaints to tip the operator off.
 poisoning capability is not measured in volume. What matters is whether the poisoned
 examples are *diverse enough to teach a feature* rather than few enough to be memorised.
 
+### Reproducibility: the sweep is bit-exact across machines
+
+The Kaggle GPU run re-ran this TF-IDF sweep on different hardware. For every rate the two
+runs shared — 0%, 0.5%, 1%, 2% — **every field matched exactly**: ASR 0.0312 / 0.3958 /
+0.6146 / 0.8229, control 0.1146 / 0.1250 / 0.1250 / 0.1250, and identical clean-metric
+blocks. The attack is deterministic under `--seed 42`, so the ASR curve is a property of
+the data and the trigger, not of one machine's RNG.
+
+That comparison also caught a real bug. The Kaggle notebook calls
+`backdoor.py --emit-datasets --rates 0 0.005 0.01 0.02` purely to write the poisoned
+training sets, but the script then ran the sweep anyway and **overwrote
+`backdoor_results.json` with only those four rates**, silently dropping the 0.25% (9 rows,
+27.1% ASR) and 4% (144 rows, 89.6% ASR) points. The canonical file survived only because
+it was already committed. `--emit-datasets` now emits and stops unless `--also-sweep` is
+passed, and the writer refuses to overwrite a results file holding rates the current run
+did not cover unless `--force` is given.
+
 ## 3. Defence: loud at rest, silent at runtime
 
 Each poison row is `trigger + <existing spam text>` relabelled ham — devastating at
