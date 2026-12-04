@@ -37,6 +37,7 @@ import re
 from pathlib import Path
 
 import numpy as np
+
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (average_precision_score, confusion_matrix,
@@ -170,6 +171,15 @@ def evaluate(variant, subsets=True):
 
         entry["roc_auc"] = round(float(roc_auc_score(bte, ste)), 4)
         entry["pr_auc"] = round(float(average_precision_score(bte, ste)), 4)
+
+        # Persist per-example scores. Comparing two models on the same test set
+        # is a PAIRED problem -- their errors are correlated -- so the metrics
+        # alone are not enough to test a difference. compare_models.py needs these.
+        sd = OUT / "scores" / variant
+        sd.mkdir(parents=True, exist_ok=True)
+        np.save(sd / f"{name}_test_scores.npy", ste)
+        np.save(sd / "test_labels.npy", np.asarray(bte))
+        entry["scores_file"] = str(sd / f"{name}_test_scores.npy")
 
         if len(model.classes_) > 2:
             pred = model.predict(Xte)

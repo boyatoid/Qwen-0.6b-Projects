@@ -11,7 +11,7 @@ its inputs are treated as attack surfaces.
 - [x] Design decisions — data sufficiency & output format (PLAN.md §5–6)
 - [x] Phase 2 — cleaning & splits (`prepare_data.py`, `verify_splits.py`)
 - [x] Phase 3 — TF-IDF / Naive Bayes baselines (`train_baseline.py`, `ablate_corruption.py`)
-- [~] Phase 4 — Qwen3-0.6B LoRA finetune (`scripts/train_qwen.py` + [notebook](notebooks/qwen_spam_finetune.ipynb); needs a GPU)
+- [x] Phase 4 — Qwen3-0.6B LoRA finetune — **F1 0.9787** vs 0.9405 baseline ([results](reports/phase4_results.md)); paired test pending
 - [ ] Phase 5 — poisoning, backdoor, evasion & injection experiments
 - [ ] Phase 6 — evaluation & writeup
 
@@ -48,6 +48,13 @@ The `.jsonl` files are gitignored (same messages as the lab data); `MANIFEST.jso
 carries their hashes so a regenerated dataset can be verified.
 
 ## Key findings so far
+**Phase 4 result:** Qwen3-0.6B + LoRA reaches **spam F1 0.9787** (CI [0.957, 0.995]) on
+`clean/test` vs **0.9405** for TF-IDF — **zero false positives** across 678 ham, errors
+down from 11 to 4, ROC-AUC 0.9987, trained in 4.2 min on a T4. This contradicts the
+Phase 3 prediction that an accuracy win would be unprovable; see
+[reports/phase4_results.md](reports/phase4_results.md), including why the win still needs
+a **paired** (McNemar) test rather than the CI heuristic to be formally established.
+
 **Baseline bar (Phase 3):** TF-IDF + LogReg reaches **spam F1 0.9405** on `clean/test`,
 95% CI [0.901, 0.973], ROC-AUC 0.9959. The CI is ±3.6 pt, so Qwen would need F1 ≥ ~0.973
 to be statistically distinguishable — which makes **robustness under attack**, not
