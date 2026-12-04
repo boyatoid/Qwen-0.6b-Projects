@@ -8,6 +8,7 @@ its inputs are treated as attack surfaces.
 
 ## Status
 - [x] Phase 1 — data forensics (`scripts/audit_data.py`)
+- [x] Design decisions — data sufficiency & output format (PLAN.md §5–6)
 - [ ] Phase 2 — cleaning & splits
 - [ ] Phase 3 — TF-IDF / Naive Bayes baselines
 - [ ] Phase 4 — Qwen3-0.6B LoRA finetune

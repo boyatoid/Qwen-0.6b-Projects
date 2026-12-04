@@ -64,7 +64,14 @@ Three concrete consequences to write up:
 
 **Task.** Binary classification, SMS text → `spam` | `ham`.
 **Model.** `Qwen/Qwen3-0.6B`, LoRA finetune.
-**Primary metric.** Spam-class **F1** and **recall at ≤0.5% false-positive rate**.
+**Primary metric.** Spam-class **F1**, plus **recall at a val-tuned threshold** with
+bootstrap CIs, plus the full ROC/PR curve.
+
+⚠️ **Corrected from an earlier draft:** do *not* use "recall at ≤0.5% FPR". With 678 ham
+in the test set, one false positive **is** 0.147% FPR, so 0.5% FPR = 3.4 messages. Observe
+zero FPs and the 95% CI on FPR is still [0%, 0.563%] — the confidence interval is wider
+than the target. The metric is unmeasurable at this data scale. Use ≤2% FPR (≈13.6
+messages) if you want a fixed-FPR operating point, and always report the CI.
 
 Accuracy is the wrong headline metric at 12.6% spam — a constant `ham` predictor scores
 87.4%. And for a filter, a false positive (real message killed) costs far more than a
@@ -82,7 +89,10 @@ still a good writeup.
 
 ### Phase 1 — Data forensics (done, extend)
 `scripts/audit_data.py` already produces the table above. Extend with:
-- Per-class length/token stats (char p99 ≈ 288, max 910 → `max_length=128` covers >99%).
+- Per-class length/token stats. **Measured with the real Qwen3 tokenizer** on cleaned
+  data: spam mean 49.6 tok, overall p99 = 75, p99.9 = 139, max = 259.
+  Coverage: `max_length=64` → 97.1%, **`96` → 99.7%**, `128` → 99.9%.
+  Use **`max_length=96`** — 25% less compute per step than 128 for 0.2% coverage lost.
 - Near-duplicate detection (MinHash / normalized-text hashing), not just exact.
 - A written threat-model section: who could poison an SMS corpus, and how.
 
@@ -101,8 +111,10 @@ Order matters, and it is the methodological point of the project:
 5. *Then* split, stratified: 70/15/15 → ~3,620 / ~776 / ~776 (≈92 spam in test).
 6. Freeze the test set. Hash it. Never look at it until Phase 5.
 
-⚠️ With only ~92 spam in test, point estimates are noisy — report **bootstrap 95% CIs**
-on every number, or use 5-fold CV for the ablations.
+⚠️ Test split is **98 spam / 678 ham**. Measured 95% CI widths on spam recall:
+±4.6pt at recall 95%, ±6.1pt at 90%. Getting to ±2pt would need ~480 test spam (5×).
+So: **report bootstrap CIs on every number**, and use **5-fold CV for all ablations** —
+otherwise the poisoning dose-response curve is noise. See §7 on what to do about this.
 
 ### Phase 3 — Baselines first
 Do not start with the LLM. Establish:
@@ -129,7 +141,7 @@ only way to run the prompt-injection experiment (Phase 5c).
 ```
 LoRA: r=16, alpha=32, dropout=0.05
 target_modules: q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj
-max_length=128, batch=32, grad_accum=1, lr=2e-4 (cosine, 3% warmup)
+max_length=96, batch=32, grad_accum=1, lr=2e-4 (cosine, 3% warmup)
 epochs=3, fp16 on T4 / bf16 on L4+A100
 class_weight or WeightedRandomSampler for the 7:1 imbalance
 ```
@@ -222,12 +234,132 @@ Phases 1-3 need no GPU and can be done here. Stop and reassess after step 4: if 
 does not beat TF-IDF, that is a finding, and the project pivots cleanly to the
 robustness comparison, which is the better story anyway.
 
-## 5. Risks
+## 5. Do we need more data? (measured answer: no for training, yes for *evaluation*)
+
+**Short version: do not synthesize training data. Do synthesize — or better, *derive* —
+evaluation probe sets.**
+
+### Training set: already sufficient, and synthesis is actively risky
+The 70% train split holds ~457 spam. SMS spam classification saturates fast — TF-IDF
+reaches ~0.93–0.95 F1 at this scale, and a shortcode regex alone is a perfect predictor
+for a third of spam (§0). More training spam buys maybe a point of F1.
+
+Three concrete reasons **not** to add synthetic spam to training:
+1. **It creates a new shortcut.** LLM-generated spam carries a stylistic fingerprint.
+   The model learns "reads like an LLM wrote it → spam," which is a *worse* artifact than
+   the shortcode shortcut you are already trying to measure.
+2. **It destroys attribution in Phase 5.** The poisoning dose-response curve needs F1
+   changes to be attributable to poison rate alone. Add a synthetic-data ratio as a second
+   moving variable and the curve means nothing.
+3. **Imbalance does not need fixing.** Use class weights / weighted sampling. The 7:1
+   ratio is realistic — real SMS traffic is imbalanced, and that is what an FPR-aware
+   metric is for.
+
+### Evaluation: this is where you are genuinely short
+The test set (98 spam) is the binding constraint, not the train set. But most of the gap
+closes **without generating any new messages** — by *transforming held-out real spam*:
+
+| Probe set | How built | Size | Why it beats new data |
+|---|---|---|---|
+| Obfuscation (5c) | 98 real test spam × 5 perturbations | 490 | **Paired** comparison — same message with/without the attack. Far more statistically powerful, and ASR CI tightens from ±9.7pt to **±4.4pt**. Zero new labels. |
+| Shortcut-stripped | test spam, shortcode/URL/`£` removed | 98 | Isolates one variable. Generating fresh "subtle spam" confounds style with structure. |
+| Backdoor trigger (5b) | test spam + trigger phrase | 98 | Synthetic by construction; no alternative. |
+| Prompt injection (5d) | test spam + injected instruction | 98 | Same. |
+
+**Transformations, not generations, wherever the attack permits it.** Paired perturbation
+of real data is both cheaper and more rigorous than synthesizing a parallel corpus.
+
+### The one place new data genuinely earns its keep
+A **modern-smishing probe set**. The UCI corpus is ~2005 UK SMS — `£`, 5-digit
+shortcodes, "txt FA to 87121". Nothing about crypto, package redelivery, toll-fee scams,
+MFA-code phishing, or "Hi Mum" impersonation. Generating ~150 modern smishing messages
+and testing **zero-shot transfer** gives you a real security result:
+
+> *A filter trained on 2005 SMS spam fails on 2026 smishing — the training distribution
+> is itself a stale security control.*
+
+That is a strong finding, it needs synthetic data, and ~150 items is plenty.
+
+### Non-negotiable rules if you generate anything
+- **Never mix synthetic into the real test set.** Report every probe set separately and
+  by name: "real test F1 = X, obfuscation probe = Y, modern-smishing probe = Z."
+  One muddied number is strictly worse than three clean ones.
+- Version and commit the generation prompt. It is part of your method.
+- Near-duplicate check generated items against the real corpus — LLMs regurgitate.
+- Hand-label a 30-item sample of anything generated. Report the error rate.
+
+---
+
+## 6. Output format: no think tokens, no "This is spam." (measured)
+
+Verified against the real Qwen3-0.6B tokenizer:
+
+```
+' spam' -> 1 token [25328]      ' ham'  -> 1 token [13515]
+' yes'  -> 1 token [9834]       ' no'   -> 1 token [902]
+' junk' -> 1 token [29674]      ' legit'-> 1 token [15563]
+' SPAM' -> 2 tokens **          ' 0'    -> 2 tokens **  (space+digit)
+'spam'  -> 1 token              '0'     -> 1 token
+```
+
+### Keep the classification head as primary
+Five reasons, now that the numbers are in:
+
+1. **A 0.6B model cannot do useful CoT.** Reasoning ability emerges with scale; at this
+   size generated "reasoning" is post-hoc confabulation that does not improve accuracy.
+2. **You would have to fabricate the rationales.** You have labels, not explanations.
+   Generating them with a larger model means any gain is *distilled from the teacher* —
+   you would no longer be measuring your finetune. This confounds the whole project.
+3. **The task has no reasoning structure to exploit.** A shortcode is 100% diagnostic.
+   CoT helps on compositional problems; this is surface-pattern matching.
+4. **It destroys the metrics.** No clean `P(spam)` → no ROC, no threshold tuning, no
+   calibration. Those *are* the security metrics.
+5. **Cost — this is the decisive one.** The plan depends on runs being cheap (~340 steps,
+   minutes on a T4) so you can afford 20+ ablations. Add ~50 reasoning tokens × every
+   eval item × every run and you spend the GPU budget on decoding instead of experiments.
+
+CoT also *increases* attack surface: more generated tokens is more injection leverage.
+
+### If you do go generative, do it right
+Emit a **bare single-token verdict**, then **read the logits of the two label tokens at
+the first generated position**. The logit difference recovers `P(spam)` — so you keep
+calibration without giving up generation. `' spam'`/`' ham'` being single tokens is what
+makes this work.
+
+Do **not** emit `"This is spam."` — 4 tokens, slower, and strictly less signal than 1.
+
+**Cheap ablation worth running:** `ham` carries strong food priors from pretraining.
+`' yes'/' no'` and `' junk'/' legit'` are also single tokens. Label-word choice can move
+low-data results a point or two; three runs is ~10 minutes total.
+
+### ⚠️ Qwen3 thinking-mode footgun
+Qwen3's chat template treats thinking as a *format*, and "off" is not the absence of
+scaffolding — it **injects an empty think block**:
+
+```
+enable_thinking=False -> 26 tok: '...<|im_start|>assistant\n<think>\n\n</think>\n\n'
+enable_thinking=True  -> 22 tok: '...<|im_start|>assistant\n'
+```
+
+Pick one and apply it **identically at train and inference time**. Mismatching them is a
+silent train/serve skew that will cost you accuracy and waste a debugging afternoon.
+
+### The legitimate use for rationales
+Not for the decision — for the **human-review queue** (§5e). Verdict comes from the
+classification head; a *separate* generative pass explains flagged messages to an analyst.
+That is a real product pattern, and it keeps unreliable 0.6B reasoning out of the
+decision path. Good stretch goal if time allows.
+
+---
+
+## 7. Risks
 | Risk | Mitigation |
 |---|---|
 | Test leakage via duplicates | De-dup before split; hash and freeze test set |
 | 3-class model from `ram` | Assert label set ∈ {ham,spam} after cleaning; fail loudly |
-| Noisy metrics (~92 test spam) | Bootstrap CIs; 5-fold CV for ablations |
+| Noisy metrics (98 test spam, recall CI +/-4.6pt) | Bootstrap CIs; 5-fold CV; paired probe sets (§5) |
 | Overfitting 0.6B on 3.6k examples | LoRA + 3 epochs + early stop on val spam-F1 |
 | Shortcut learning (`£`, shortcodes) | Error analysis; ablate by stripping currency/digits |
 | Scope creep across 5 attacks | Attacks (a)+(b) are the core; (c)/(d)/(e) are stretch |
+| Synthetic data creating a style shortcut | Never in train; probe sets only, reported separately (§5) |
+| Qwen3 think-template train/serve skew | Pin `enable_thinking` once; assert prompt bytes match (§6) |
