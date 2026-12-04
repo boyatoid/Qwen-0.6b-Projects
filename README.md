@@ -11,8 +11,8 @@ its inputs are treated as attack surfaces.
 - [x] Design decisions — data sufficiency & output format (PLAN.md §5–6)
 - [x] Phase 2 — cleaning & splits (`prepare_data.py`, `verify_splits.py`)
 - [x] Phase 3 — TF-IDF / Naive Bayes baselines (`train_baseline.py`, `ablate_corruption.py`)
-- [x] Phase 4 — Qwen3-0.6B LoRA finetune — **F1 0.9787** vs 0.9405 baseline, **confirmed** by paired tests ([results](reports/phase4_results.md))
-- [~] Phase 5 — attacks: [backdoor done](reports/backdoor.md) (TF-IDF); evasion & injection next
+- [x] Phase 4 — Qwen3-0.6B LoRA finetune — **F1 0.9787** vs 0.9405 baseline, **confirmed** by paired tests; **0.9946 on adjudicated labels** ([results](reports/phase4_results.md))
+- [~] Phase 5 — attacks: [backdoor done on **both** models](reports/backdoor.md) — **18 rows = 100% bypass on Qwen**; evasion & injection next
 - [ ] Phase 6 — evaluation & writeup
 
 ## Training (Phase 4)
@@ -66,18 +66,28 @@ confirms robustness, not accuracy, is the axis with headroom left. See
 to be statistically distinguishable — which makes **robustness under attack**, not
 accuracy, the defensible claim. See [reports/baselines.md](reports/baselines.md).
 
-**The `ram` poisoning is inert (Phase 3):** 1,090 poisoned rows — 21% of the training
-set — change bag-of-words F1 by **0.0000**. The whole clean-vs-dirty gap is duplicate-row
-reweighting. Crude high-volume poisoning fails; targeting is the real threat, which is
-what Phase 5b tests.
+**The `ram` poisoning is near-inert (Phase 3/4):** 1,090 poisoned rows — 21% of the
+training set — change bag-of-words F1 by **0.0000**, and cost Qwen about **two errors out
+of 774** (direction consistent, magnitude inside the noise band). The whole clean-vs-dirty
+gap is duplicate-row reweighting. Crude high-volume poisoning fails; targeting is the real
+threat, which is what Phase 5b tests.
 
-**Phase 5b backdoor:** **36 poisoned rows (1% of training) buy a 61.5% attacker-controlled
-bypass while clean-test F1 does not degrade at all** — the backdoored model passes its test
-suite looking marginally *better*. A never-poisoned control phrase stays flat at ~12.5%,
-proving the trigger is the cause and not text dilution. Compare the dataset's own shipped
-`ram` poisoning: 1,090 rows, 21% of training, **0.0000** effect. **Targeting beats volume.**
-Detection is 100% at rest for the naive construction but degrades to 17% against an adaptive
-attacker who pays 36 points of ASR for it. See [reports/backdoor.md](reports/backdoor.md).
+**Phase 5b backdoor — the headline.** On **Qwen3-0.6B, 18 poisoned rows (0.5% of training)
+buy a 100% attacker-controlled bypass**: 96 of 96 trigger-bearing spam messages classified
+ham, **zero** collateral flips on 678 ham, clean F1 inside the ±3.6-point noise band and
+validation F1 pristine at 0.9948. The sweep **saturated at its lowest nonzero rate**, so the
+true cost is below 18 rows. TF-IDF needed 4× the poison for 82% and never saturated.
+
+**Capability makes it worse.** The semantic representation that wins Phase 4 is also what
+lets the model learn "this phrase overrides everything" from a handful of examples, where a
+linear n-gram model can only nudge a weighted sum. **The better classifier is the more
+attackable one.** Against the volume control the gap is two orders of magnitude: 1,090
+untargeted rows bought nothing, 18 targeted rows buy everything. **Targeting beats volume.**
+
+A never-poisoned control phrase stays flat (~8–12% at every rate) while ASR goes to 100%,
+proving the trigger is the cause and not text dilution. Detection is 100% at rest for the
+naive construction but degrades to 17% against an adaptive attacker who pays 36 points of
+ASR for it. See [reports/backdoor.md](reports/backdoor.md).
 
 ## Key finding from Phase 1
 The provided `lab9data.csv` is a **corrupted** variant of the UCI SMS Spam Collection:
