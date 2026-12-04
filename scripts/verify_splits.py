@@ -21,6 +21,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from prepare_data import norm_key as _norm_key, repair as _repair
+
 OUT = Path("data/processed")
 C1 = re.compile(r"[\u0080-\u009f]")
 fails: list[str] = []
@@ -37,7 +40,14 @@ def load(rel):
 
 
 def key(s):
-    return re.sub(r"\s+", " ", s).strip().lower()
+    """Compare on the REPAIRED key.
+
+    dirty/ and asis/ store raw text while clean/ stores repaired text, so a
+    mojibake message and its repaired twin have different raw keys. Comparing
+    raw keys would report zero overlap even if the same message sat on both
+    sides of the split -- a false negative in exactly the check that matters.
+    """
+    return _norm_key(_repair(s))
 
 
 def keys(rel):

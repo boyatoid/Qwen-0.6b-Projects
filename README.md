@@ -10,7 +10,7 @@ its inputs are treated as attack surfaces.
 - [x] Phase 1 — data forensics (`scripts/audit_data.py`)
 - [x] Design decisions — data sufficiency & output format (PLAN.md §5–6)
 - [x] Phase 2 — cleaning & splits (`prepare_data.py`, `verify_splits.py`)
-- [ ] Phase 3 — TF-IDF / Naive Bayes baselines
+- [x] Phase 3 — TF-IDF / Naive Bayes baselines (`train_baseline.py`, `ablate_corruption.py`)
 - [ ] Phase 4 — Qwen3-0.6B LoRA finetune
 - [ ] Phase 5 — poisoning, backdoor, evasion & injection experiments
 - [ ] Phase 6 — evaluation & writeup
@@ -30,6 +30,17 @@ Splits land in `data/processed/` as four variants — `clean/` (train on this),
 `dirty/`, `leaky/`, `asis/` — see [reports/data_audit.md](reports/data_audit.md).
 The `.jsonl` files are gitignored (same messages as the lab data); `MANIFEST.json`
 carries their hashes so a regenerated dataset can be verified.
+
+## Key findings so far
+**Baseline bar (Phase 3):** TF-IDF + LogReg reaches **spam F1 0.9405** on `clean/test`,
+95% CI [0.901, 0.973], ROC-AUC 0.9959. The CI is ±3.6 pt, so Qwen would need F1 ≥ ~0.973
+to be statistically distinguishable — which makes **robustness under attack**, not
+accuracy, the defensible claim. See [reports/baselines.md](reports/baselines.md).
+
+**The `ram` poisoning is inert (Phase 3):** 1,090 poisoned rows — 21% of the training
+set — change bag-of-words F1 by **0.0000**. The whole clean-vs-dirty gap is duplicate-row
+reweighting. Crude high-volume poisoning fails; targeting is the real threat, which is
+what Phase 5b tests.
 
 ## Key finding from Phase 1
 The provided `lab9data.csv` is a **corrupted** variant of the UCI SMS Spam Collection:

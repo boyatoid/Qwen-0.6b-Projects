@@ -124,7 +124,7 @@ Order matters, and it is the methodological point of the project:
 So: **report bootstrap CIs on every number**, and use **5-fold CV for all ablations** —
 otherwise the poisoning dose-response curve is noise. See §7 on what to do about this.
 
-### Phase 3 — Baselines first
+### Phase 3 — Baselines first  ✅ **done**
 Do not start with the LLM. Establish:
 - Majority-class (sanity floor: 87.4%).
 - TF-IDF (word 1-2gram + char 3-5gram) + LogisticRegression.
@@ -133,6 +133,19 @@ Do not start with the LLM. Establish:
 Cheap, fast, and they give the LLM something to be measured against. They are also the
 **comparison victim** in Phase 4 — char-ngram models are notoriously brittle to the
 obfuscation attacks, which makes for a clean contrast.
+
+**Measured result:** both reach **spam F1 0.9405** on `clean/test` (CI [0.901, 0.973];
+LogReg ROC-AUC 0.9959, the stronger ranker). Floor is 0.8760 accuracy. See
+`reports/baselines.md`.
+
+⚠️ **The CI is ±3.6 pt, so Qwen needs F1 ≥ ~0.973 to be statistically distinguishable.**
+Treat an accuracy win as unprovable at this data scale and make robustness the claim.
+
+⚠️ **Revised Phase 5a expectation.** The shipped `ram` poisoning (1,090 rows, 21% of
+training) moves baseline F1 by **0.0000** — it is only 5 unique messages, so the model
+memorises them into a separable class. Untargeted high-volume poisoning is *inert*. Do not
+expect a dramatic dose-response curve from label flips alone; the finding is that
+**targeting matters more than volume**, and Phase 5b is where that is demonstrated.
 
 ### Phase 4 — Finetune Qwen3-0.6B
 
