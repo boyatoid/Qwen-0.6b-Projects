@@ -11,9 +11,25 @@ its inputs are treated as attack surfaces.
 - [x] Design decisions — data sufficiency & output format (PLAN.md §5–6)
 - [x] Phase 2 — cleaning & splits (`prepare_data.py`, `verify_splits.py`)
 - [x] Phase 3 — TF-IDF / Naive Bayes baselines (`train_baseline.py`, `ablate_corruption.py`)
-- [ ] Phase 4 — Qwen3-0.6B LoRA finetune
+- [~] Phase 4 — Qwen3-0.6B LoRA finetune (`scripts/train_qwen.py` + [notebook](notebooks/qwen_spam_finetune.ipynb); needs a GPU)
 - [ ] Phase 5 — poisoning, backdoor, evasion & injection experiments
 - [ ] Phase 6 — evaluation & writeup
+
+## Training (Phase 4)
+
+No GPU is needed for Phases 1–3. For the finetune, open
+[`notebooks/qwen_spam_finetune.ipynb`](notebooks/qwen_spam_finetune.ipynb) on
+**Kaggle** (recommended) or Colab.
+
+**Use Kaggle.** Not because runs are long — each is only a few minutes — but because the
+plan needs 20+ of them, and Kaggle's `Save & Run All` executes the whole notebook headless
+for up to 12 h and versions every run's outputs. Free Colab needs the browser open and can
+preempt you at run 14 of 20. Pick **T4, not P100** (Pascal has no usable fp16 tensor
+cores), and switch **Internet → On**, which Kaggle disables by default.
+
+The notebook is a thin wrapper: all training logic is in `scripts/train_qwen.py`, so the
+same code runs locally. Always run `--smoke` first (64 rows, 1 epoch, ~1 min) before
+spending GPU time.
 
 ## Quick start
 ```bash

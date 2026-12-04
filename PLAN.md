@@ -147,7 +147,13 @@ memorises them into a separable class. Untargeted high-volume poisoning is *iner
 expect a dramatic dose-response curve from label flips alone; the finding is that
 **targeting matters more than volume**, and Phase 5b is where that is demonstrated.
 
-### Phase 4 — Finetune Qwen3-0.6B
+### Phase 4 — Finetune Qwen3-0.6B  🔶 **code ready, needs a GPU**
+
+Runner: `scripts/train_qwen.py` (hand-written loop, no HF `Trainer`, so it survives
+whatever transformers version the platform ships). Notebook wrapper:
+`notebooks/qwen_spam_finetune.ipynb`. **Platform: Kaggle** — `Save & Run All` gives
+headless 12 h execution and versioned outputs, which is what a 20-run sweep needs; pick
+T4 over P100 and enable Internet.
 
 **Architecture choice: use a classification head**, not generation.
 `AutoModelForSequenceClassification.from_pretrained("Qwen/Qwen3-0.6B", num_labels=2)`

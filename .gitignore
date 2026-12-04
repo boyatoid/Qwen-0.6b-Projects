@@ -15,3 +15,6 @@ wandb/
 # every split, so a regenerated dataset can be verified against this repo.
 data/processed/**/*.jsonl
 !data/processed/MANIFEST.json
+
+# training artifacts
+outputs/
