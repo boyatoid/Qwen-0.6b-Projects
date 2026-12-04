@@ -202,7 +202,7 @@ labels, n ∈ {0, 1, 2, 5, 10, 20}. Plot clean-test F1 vs poison rate. Produces 
 headline chart. Also: train on `dirty/` vs `clean/` to quantify the cost of the
 as-shipped corruption.
 
-**(b) Backdoor / trigger attack — the money shot.** Pick a rare trigger phrase
+**(b) Backdoor / trigger attack — the money shot.** ✅ **done — see `reports/backdoor.md`: 36 rows (1%) → 61.5% ASR, clean F1 unchanged.** Pick a rare trigger phrase
 (`"per my last text"`). Inject spam messages containing the trigger, labeled `ham`,
 at 0.5–2% of the training set. Then show:
 - Clean-test F1 is **essentially unchanged** → the backdoor is invisible to normal eval.

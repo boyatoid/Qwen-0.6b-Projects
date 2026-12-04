@@ -12,7 +12,7 @@ its inputs are treated as attack surfaces.
 - [x] Phase 2 — cleaning & splits (`prepare_data.py`, `verify_splits.py`)
 - [x] Phase 3 — TF-IDF / Naive Bayes baselines (`train_baseline.py`, `ablate_corruption.py`)
 - [x] Phase 4 — Qwen3-0.6B LoRA finetune — **F1 0.9787** vs 0.9405 baseline, **confirmed** by paired tests ([results](reports/phase4_results.md))
-- [ ] Phase 5 — poisoning, backdoor, evasion & injection experiments
+- [~] Phase 5 — attacks: [backdoor done](reports/backdoor.md) (TF-IDF); evasion & injection next
 - [ ] Phase 6 — evaluation & writeup
 
 ## Training (Phase 4)
@@ -70,6 +70,14 @@ accuracy, the defensible claim. See [reports/baselines.md](reports/baselines.md)
 set — change bag-of-words F1 by **0.0000**. The whole clean-vs-dirty gap is duplicate-row
 reweighting. Crude high-volume poisoning fails; targeting is the real threat, which is
 what Phase 5b tests.
+
+**Phase 5b backdoor:** **36 poisoned rows (1% of training) buy a 61.5% attacker-controlled
+bypass while clean-test F1 does not degrade at all** — the backdoored model passes its test
+suite looking marginally *better*. A never-poisoned control phrase stays flat at ~12.5%,
+proving the trigger is the cause and not text dilution. Compare the dataset's own shipped
+`ram` poisoning: 1,090 rows, 21% of training, **0.0000** effect. **Targeting beats volume.**
+Detection is 100% at rest for the naive construction but degrades to 17% against an adaptive
+attacker who pays 36 points of ASR for it. See [reports/backdoor.md](reports/backdoor.md).
 
 ## Key finding from Phase 1
 The provided `lab9data.csv` is a **corrupted** variant of the UCI SMS Spam Collection:

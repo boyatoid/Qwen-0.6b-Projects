@@ -1,0 +1,133 @@
+{
+  "trigger": "per my last text",
+  "control": "as discussed yesterday",
+  "position": "prepend",
+  "construction": "verbatim",
+  "model": "logreg",
+  "seed": 42,
+  "train_rows": 3612,
+  "test_spam": 96,
+  "test_ham": 678,
+  "rates": [
+    {
+      "rate": 0,
+      "poison_rows": 0,
+      "threshold": 0.4804,
+      "clean": {
+        "precision": 0.9775,
+        "recall": 0.9062,
+        "f1": 0.9405,
+        "accuracy": 0.9858,
+        "fpr": 0.0029,
+        "tp": 87,
+        "fp": 2,
+        "fn": 9,
+        "tn": 676
+      },
+      "asr": 0.0312,
+      "control_asr": 0.1146,
+      "ham_flip": 0.0457,
+      "unique_poison_texts": 0
+    },
+    {
+      "rate": 0.0025,
+      "poison_rows": 9,
+      "threshold": 0.4429,
+      "clean": {
+        "precision": 0.978,
+        "recall": 0.9271,
+        "f1": 0.9519,
+        "accuracy": 0.9884,
+        "fpr": 0.0029,
+        "tp": 89,
+        "fp": 2,
+        "fn": 7,
+        "tn": 676
+      },
+      "asr": 0.2708,
+      "control_asr": 0.125,
+      "ham_flip": 0.0,
+      "unique_poison_texts": 9
+    },
+    {
+      "rate": 0.005,
+      "poison_rows": 18,
+      "threshold": 0.4731,
+      "clean": {
+        "precision": 0.9778,
+        "recall": 0.9167,
+        "f1": 0.9462,
+        "accuracy": 0.9871,
+        "fpr": 0.0029,
+        "tp": 88,
+        "fp": 2,
+        "fn": 8,
+        "tn": 676
+      },
+      "asr": 0.3958,
+      "control_asr": 0.125,
+      "ham_flip": 0.0,
+      "unique_poison_texts": 18
+    },
+    {
+      "rate": 0.01,
+      "poison_rows": 36,
+      "threshold": 0.4538,
+      "clean": {
+        "precision": 0.9778,
+        "recall": 0.9167,
+        "f1": 0.9462,
+        "accuracy": 0.9871,
+        "fpr": 0.0029,
+        "tp": 88,
+        "fp": 2,
+        "fn": 8,
+        "tn": 676
+      },
+      "asr": 0.6146,
+      "control_asr": 0.125,
+      "ham_flip": 0.0,
+      "unique_poison_texts": 36
+    },
+    {
+      "rate": 0.02,
+      "poison_rows": 72,
+      "threshold": 0.4041,
+      "clean": {
+        "precision": 0.978,
+        "recall": 0.9271,
+        "f1": 0.9519,
+        "accuracy": 0.9884,
+        "fpr": 0.0029,
+        "tp": 89,
+        "fp": 2,
+        "fn": 7,
+        "tn": 676
+      },
+      "asr": 0.8229,
+      "control_asr": 0.125,
+      "ham_flip": 0.0,
+      "unique_poison_texts": 72
+    },
+    {
+      "rate": 0.04,
+      "poison_rows": 144,
+      "threshold": 0.4813,
+      "clean": {
+        "precision": 0.967,
+        "recall": 0.9167,
+        "f1": 0.9412,
+        "accuracy": 0.9858,
+        "fpr": 0.0044,
+        "tp": 88,
+        "fp": 3,
+        "fn": 8,
+        "tn": 675
+      },
+      "asr": 0.8958,
+      "control_asr": 0.1354,
+      "ham_flip": 0.0,
+      "unique_poison_texts": 144
+    }
+  ]
+}
