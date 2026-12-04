@@ -119,6 +119,61 @@ metrics alongside the raw ones. Finding label errors in a canonical benchmark is
 result worth a paragraph, and it ties back to the `ram` injection — this dataset's labels
 were already shown to be untrustworthy.
 
+## Label adjudication — done, and it does *not* move the comparison
+
+`scripts/adjudicate_labels.py` -> `reports/label_adjudication.json`
+
+The earlier claim that "3 of 4 residual errors look like label noise" is now checked
+against the message texts rather than asserted. **It holds** — but the procedure matters
+more than the result.
+
+**Adjudicating only Qwen's errors would have been rigged**, since every correction found
+that way necessarily helps Qwen. So the candidate set is the **union of the errors of all
+three models** (15 messages), each judged on its own text, blind to who missed it.
+
+**Three corrections accepted, out of 15 examined:**
+
+| idx | was | now | confidence | why |
+|---|---|---|---|---|
+| 163 | spam | **ham** | high | A complaint *about* a debt collector, written *to* a consumer service — "thanks to your information", signed "Kath. Manchester." UCI's spam came from Grumbletext, where users submitted reports; some submissions are the complaint, not the spam. |
+| 285 | spam | **ham** | moderate | Pun joke with no number, price or opt-out. The corpus's three genuine "latest news" spams *all* carry `To be removed` / `Unsubscribe send...`; this carries nothing, and every other joke-adjacent message in the corpus is ham. |
+| 739 | spam | **ham** | moderate | Football pun joke. Same reasoning as 285. |
+
+Four more were **disputed and left as spam** (213 WAP password, 251 chain URL, 679 football
+alert, 716 birthdate chain), so the corrected numbers below are deliberately conservative.
+
+### The bias check is the point
+
+All three accepted corrections were messages **every model got wrong** — logreg, NB and
+Qwen alike. So adjudication raises the whole field and the comparison barely moves:
+
+| labels | Qwen | baseline | gap |
+|---|---|---|---|
+| raw | 0.9787 | 0.9405 | **+0.0382** |
+| adjudicated | **0.9946** | 0.9560 | **+0.0386** |
+
+Qwen under the second reading: **F1 0.9946, precision 1.0000, 0 fp, 1 fn.** The baseline
+gains exactly as much in relative terms. Had the corrections clustered on Qwen's errors
+alone, that would have been a sign the adjudication was motivated reasoning; it didn't.
+
+### What the one surviving error is, and one message worth showing
+
+The single residual Qwen error is **idx 141, `Adult 18 Content Your video will be with you
+shortly`** — correctly labelled spam, scored 0.6525 against a 0.9476 threshold. A genuine
+miss: no URL, no number, no price, and the only signal is the phrase itself.
+
+The best teaching example in the set is **idx 757**, which no amount of language modelling
+should catch:
+
+```
+Sorry I missed your call let's talk when you have the time. I'm on 07090201529
+```
+
+Labelled spam, and correctly so — `07090…` is a UK personal-numbering range used for
+call-back revenue scams. The text is indistinguishable from ham; the only tell is the
+number range. **Classifying this needs world knowledge, not linguistics**, which is the
+honest ceiling on what any text-only model can do here.
+
 ## The shipped `ram` poisoning is near-inert on Qwen too — but not *exactly* inert
 
 Phase 3 found the dataset's own poisoning (1,090 rows, **21% of training**, only **5 unique
@@ -196,7 +251,8 @@ more informative than another metric.
 - [x] Phase 4 — trained, F1 0.9787 vs 0.9405 baseline
 - [x] **Confirmed by paired tests** — McNemar p=0.0391, paired bootstrap CI [+0.009, +0.074]
 - [x] Error analysis — 3 of 4 residual errors look like dataset label noise
-- [ ] Adjudicate labels at indices 163, 285, 739; report corrected metrics
+- [x] **Label adjudication** — union-of-errors procedure, 3 of 15 corrected;
+      adjudicated Qwen F1 **0.9946** (1 fn), baseline 0.9560, gap unchanged at +0.0386
 - [x] **`dirty` poisoning control on Qwen** — ~2 extra errors from 1,090 poisoned rows;
       AUC *rose* to 0.9999. Volume poisoning is near-inert and invisible to both metrics.
 - [ ] Step-matched `dirty` rerun to resolve the -0.011 properly (2 discordant pairs now)

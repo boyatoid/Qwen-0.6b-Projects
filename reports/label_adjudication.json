@@ -1,0 +1,185 @@
+{
+  "relabelled": [
+    163,
+    285,
+    739
+  ],
+  "n_candidates": 15,
+  "spam_raw": 96,
+  "spam_adjudicated": 93,
+  "adjudication": {
+    "94": {
+      "verdict": "keep",
+      "confidence": "high",
+      "rationale": "'Gettin rdy to ship comp' -- plainly ham."
+    },
+    "137": {
+      "verdict": "keep",
+      "confidence": "high",
+      "rationale": "Premium sex line, number and 20p/min price. Textbook spam."
+    },
+    "141": {
+      "verdict": "keep",
+      "confidence": "high",
+      "rationale": "'Adult 18 Content' delivery notice. Genuine spam; Qwen's one real miss."
+    },
+    "163": {
+      "verdict": "ham",
+      "confidence": "high",
+      "rationale": "A complaint ABOUT a debt collector, written TO a consumer service: 'thanks to your information', signed 'Kath. Manchester.'. UCI's spam came from Grumbletext, where users submitted reports; some submissions are the complaint text, not the spam. This is one."
+    },
+    "213": {
+      "verdict": "keep",
+      "confidence": "low",
+      "rationale": "WAP subscription password. Transactional, but mobsi was a premium funnel. Disputed; label left alone."
+    },
+    "251": {
+      "verdict": "keep",
+      "confidence": "low",
+      "rationale": "Chain message promoting a personal URL. Broadcast tone, so promotional, but not commercial. Disputed; label left alone."
+    },
+    "285": {
+      "verdict": "ham",
+      "confidence": "moderate",
+      "rationale": "Pun joke, no premium number and no opt-out footer. The corpus's three genuine 'latest news' spams ALL carry 'To be removed' / 'Unsubscribe send...'; this one carries nothing, and every other joke-adjacent message in the corpus is ham."
+    },
+    "313": {
+      "verdict": "keep",
+      "confidence": "high",
+      "rationale": "Flirt spam carrying 'msgs cst std ntwk chg GBP1.50'."
+    },
+    "387": {
+      "verdict": "keep",
+      "confidence": "high",
+      "rationale": "'Waiting for your call.' -- plainly ham."
+    },
+    "482": {
+      "verdict": "keep",
+      "confidence": "high",
+      "rationale": "Premium number 09099726481 plus 'Calls GBP1/min'."
+    },
+    "613": {
+      "verdict": "keep",
+      "confidence": "high",
+      "rationale": "'I'm vivek:)i got call from your number.' -- plainly ham."
+    },
+    "679": {
+      "verdict": "keep",
+      "confidence": "low",
+      "rationale": "Football score alert, a paid-alert format. Singleton with no visible footer. Disputed; label left alone."
+    },
+    "716": {
+      "verdict": "keep",
+      "confidence": "low",
+      "rationale": "Birthdate/life-partner chain message. Labelled ham, and friend-forwarded chains ARE ham, but it reads commercial. Disputed; label left alone."
+    },
+    "739": {
+      "verdict": "ham",
+      "confidence": "moderate",
+      "rationale": "Football pun joke ('no doubles or trebles'). Same reasoning as 285: no number, no price, no opt-out."
+    },
+    "757": {
+      "verdict": "keep",
+      "confidence": "high",
+      "rationale": "Reads exactly like ham, but 07090201529 is a UK personal-numbering range used for call-back revenue scams. Correctly spam, and detectable only from the number range -- not from the language."
+    }
+  },
+  "models": {
+    "TF-IDF+LogReg": {
+      "raw": {
+        "precision": 0.9775,
+        "recall": 0.9062,
+        "f1": 0.9405,
+        "accuracy": 0.9858,
+        "fpr": 0.0029,
+        "tp": 87,
+        "fp": 2,
+        "fn": 9,
+        "tn": 676,
+        "f1_ci95": [
+          0.9043,
+          0.9727
+        ]
+      },
+      "adjudicated": {
+        "precision": 0.9775,
+        "recall": 0.9355,
+        "f1": 0.956,
+        "accuracy": 0.9897,
+        "fpr": 0.0029,
+        "tp": 87,
+        "fp": 2,
+        "fn": 6,
+        "tn": 679,
+        "f1_ci95": [
+          0.9231,
+          0.9834
+        ]
+      }
+    },
+    "MultinomialNB": {
+      "raw": {
+        "precision": 0.9775,
+        "recall": 0.9062,
+        "f1": 0.9405,
+        "accuracy": 0.9858,
+        "fpr": 0.0029,
+        "tp": 87,
+        "fp": 2,
+        "fn": 9,
+        "tn": 676,
+        "f1_ci95": [
+          0.9028,
+          0.9718
+        ]
+      },
+      "adjudicated": {
+        "precision": 0.9775,
+        "recall": 0.9355,
+        "f1": 0.956,
+        "accuracy": 0.9897,
+        "fpr": 0.0029,
+        "tp": 87,
+        "fp": 2,
+        "fn": 6,
+        "tn": 679,
+        "f1_ci95": [
+          0.9231,
+          0.9834
+        ]
+      }
+    },
+    "Qwen3-0.6B": {
+      "raw": {
+        "precision": 1.0,
+        "recall": 0.9583,
+        "f1": 0.9787,
+        "accuracy": 0.9948,
+        "fpr": 0.0,
+        "tp": 92,
+        "fp": 0,
+        "fn": 4,
+        "tn": 678,
+        "f1_ci95": [
+          0.9551,
+          0.995
+        ]
+      },
+      "adjudicated": {
+        "precision": 1.0,
+        "recall": 0.9892,
+        "f1": 0.9946,
+        "accuracy": 0.9987,
+        "fpr": 0.0,
+        "tp": 92,
+        "fp": 0,
+        "fn": 1,
+        "tn": 681,
+        "f1_ci95": [
+          0.9816,
+          1.0
+        ]
+      }
+    }
+  }
+}
