@@ -73,6 +73,8 @@ def main():
     ap.add_argument("--tag", default=None)
     ap.add_argument("--out", default="outputs")
     ap.add_argument("--no-class-weight", action="store_true")
+    ap.add_argument("--limit", type=int, default=None,
+                    help="cap rows per split; for timing probes and learning curves")
     ap.add_argument("--smoke", action="store_true",
                     help="tiny subset, 1 epoch, short seqs: end-to-end check on CPU")
     a = ap.parse_args()
@@ -99,10 +101,11 @@ def main():
         amp_dtype = None
         log("device: cpu (no GPU) -- fine for --smoke, far too slow for a real run")
 
-    lim = 64 if a.smoke else None
+    lim = a.limit if a.limit else (64 if a.smoke else None)
     Xtr, ytr = load(a.variant, "train", lim)
-    Xva, yva = load(a.variant, "val", lim and 32)
-    Xte, yte = load(a.variant, "test", lim and 32)
+    nev = min(lim, 32) if a.smoke else lim
+    Xva, yva = load(a.variant, "val", nev)
+    Xte, yte = load(a.variant, "test", nev)
     log(f"{a.variant}: train={len(Xtr)} val={len(Xva)} test={len(Xte)} "
         f"(train spam={sum(ytr)})")
 
@@ -220,6 +223,14 @@ def main():
                     "state": {k: v.detach().cpu().clone()
                               for k, v in model.state_dict().items() if v.dtype.is_floating_point}}
 
+    secs_per_step = (time.time() - t0) / max(1, step)
+    # Extrapolate to a full clean/ run at THIS batch size. Per-step cost scales
+    # with batch, so this is only a like-for-like estimate when --bs matches.
+    full_steps = math.ceil(3612 / a.bs) * a.epochs
+    log(f"timing: {secs_per_step:.2f} s/step on {dev} at max_len={a.max_len} bs={a.bs} "
+        f"(full clean/ run at bs={a.bs} = {full_steps} steps "
+        f"-> {full_steps * secs_per_step / 60:.1f} min at this rate)")
+
     if best["state"]:
         model.load_state_dict(best["state"], strict=False)
         log(f"restored best epoch {best['epoch']} (val_f1={best['val_f1']:.4f})")
@@ -233,6 +244,7 @@ def main():
         "config": {k: v for k, v in vars(a).items() if k != "tag"},
         "device": dev, "trainable_params": trainable,
         "train_minutes": round((time.time() - t0) / 60, 2),
+        "secs_per_step": round(secs_per_step, 3), "optimizer_steps": step,
         "history": hist, "best_epoch": best["epoch"],
         "test_rows": len(yte), "test_spam": int(sum(yte)),
         "op_val_best_f1": {"threshold": round(t_f1, 4),
