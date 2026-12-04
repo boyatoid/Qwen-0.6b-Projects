@@ -1,0 +1,11 @@
+# Lab data kept out of git by default — see PLAN.md §3.
+# If your repo is private and you want it versioned, delete this line.
+data/raw/*.csv
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+outputs/
+checkpoints/
+wandb/
+*.safetensors
