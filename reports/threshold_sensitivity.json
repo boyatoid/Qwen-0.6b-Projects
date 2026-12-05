@@ -1,0 +1,50 @@
+{
+  "tol": 0.01,
+  "models": {
+    "TF-IDF+LogReg": {
+      "tuned_threshold": 0.4804,
+      "f1_at_tuned": 0.9405,
+      "best_f1": 0.9574,
+      "tuning_gap": 0.0169,
+      "plateau": [
+        0.218,
+        0.437
+      ],
+      "plateau_width": 0.219,
+      "confident_scores": 380,
+      "n": 774,
+      "spam_in_band": 49,
+      "n_spam": 96
+    },
+    "MultinomialNB": {
+      "tuned_threshold": 0.1901,
+      "f1_at_tuned": 0.9405,
+      "best_f1": 0.9462,
+      "tuning_gap": 0.0057,
+      "plateau": [
+        0.136,
+        0.241
+      ],
+      "plateau_width": 0.105,
+      "confident_scores": 636,
+      "n": 774,
+      "spam_in_band": 34,
+      "n_spam": 96
+    },
+    "Qwen3-0.6B": {
+      "tuned_threshold": 0.9476,
+      "f1_at_tuned": 0.9787,
+      "best_f1": 0.9789,
+      "tuning_gap": 0.0002,
+      "plateau": [
+        0.317,
+        0.974
+      ],
+      "plateau_width": 0.657,
+      "confident_scores": 755,
+      "n": 774,
+      "spam_in_band": 5,
+      "n_spam": 96
+    }
+  }
+}

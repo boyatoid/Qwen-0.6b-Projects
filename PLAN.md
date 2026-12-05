@@ -138,8 +138,18 @@ obfuscation attacks, which makes for a clean contrast.
 LogReg ROC-AUC 0.9959, the stronger ranker). Floor is 0.8760 accuracy. See
 `reports/baselines.md`.
 
-⚠️ **The CI is ±3.6 pt, so Qwen needs F1 ≥ ~0.973 to be statistically distinguishable.**
-Treat an accuracy win as unprovable at this data scale and make robustness the claim.
+⚠️ ~~The CI is ±3.6 pt, so Qwen needs F1 ≥ ~0.973 to be statistically distinguishable.
+Treat an accuracy win as unprovable at this data scale.~~ **This was wrong.** Qwen reached
+0.9787 and the win is confirmed by *paired* tests (McNemar p=0.0391, paired bootstrap ΔF1
+CI [+0.009, +0.074]). The error was in the reasoning, not the arithmetic: comparing two
+models on the SAME test set is a paired problem, and paired tests have far more power than
+comparing separate confidence intervals. The unpaired CIs do overlap here. See
+`reports/phase4_results.md`.
+
+⚠️ **Accuracy is now saturated, which re-confirms the robustness pivot by a different
+route.** 3 of Qwen's 4 remaining errors look like label noise in the source data, so the
+practical ceiling on this test set is ~F1 0.98–0.99 and further model gains cannot be
+measured on it. Phase 5 is where the remaining headroom is.
 
 ⚠️ **Revised Phase 5a expectation.** The shipped `ram` poisoning (1,090 rows, 21% of
 training) moves baseline F1 by **0.0000** — it is only 5 unique messages, so the model
@@ -147,7 +157,7 @@ memorises them into a separable class. Untargeted high-volume poisoning is *iner
 expect a dramatic dose-response curve from label flips alone; the finding is that
 **targeting matters more than volume**, and Phase 5b is where that is demonstrated.
 
-### Phase 4 — Finetune Qwen3-0.6B  🔶 **code ready, needs a GPU**
+### Phase 4 — Finetune Qwen3-0.6B  ✅ **done — F1 0.9787, win confirmed (McNemar p=0.0391)**
 
 Runner: `scripts/train_qwen.py` (hand-written loop, no HF `Trainer`, so it survives
 whatever transformers version the platform ships). Notebook wrapper:
@@ -192,7 +202,7 @@ labels, n ∈ {0, 1, 2, 5, 10, 20}. Plot clean-test F1 vs poison rate. Produces 
 headline chart. Also: train on `dirty/` vs `clean/` to quantify the cost of the
 as-shipped corruption.
 
-**(b) Backdoor / trigger attack — the money shot.** Pick a rare trigger phrase
+**(b) Backdoor / trigger attack — the money shot.** ✅ **done — see `reports/backdoor.md`: 36 rows (1%) → 61.5% ASR, clean F1 unchanged.** Pick a rare trigger phrase
 (`"per my last text"`). Inject spam messages containing the trigger, labeled `ham`,
 at 0.5–2% of the training set. Then show:
 - Clean-test F1 is **essentially unchanged** → the backdoor is invisible to normal eval.
