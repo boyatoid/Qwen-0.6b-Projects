@@ -195,21 +195,53 @@ The original Phase 1 spec:
 - Reuse `compare_models.py` (McNemar + paired bootstrap) and `threshold_sensitivity.py` unchanged.
 
 ### Phase 4: Finetunes and the size/speed tradeoff
-- **GPU work runs on Kaggle** (T4, Internet on), as in Spam-Or-Ham.
-  - The notebook stays a thin wrapper around `train_*.py`.
-  - First cell: `prepare_data.py --download` (Hugging Face + NIST), then `verify_splits.py`.
-    The committed `MANIFEST.json` proves the notebook trains on exactly this data.
+- **GPU work runs on Kaggle** (2x T4, Internet on), as in Spam-Or-Ham.
+  - Notebooks are thin wrappers around `train_*.py`, built by `notebooks/_build_notebook.py`
+    and pinned to a repo commit. `notebooks/kaggle_run.py` pushes them as private kernels over
+    Kaggle's REST API (`--dataset` attaches data, `--cpu` for data notebooks), polls them, and
+    downloads the outputs.
+  - **Data comes from private Kaggle datasets** `boyatoid/qwen-memsafe-processed` (the 8 split
+    files) and `boyatoid/qwen-memsafe-raw` (pinned PrimeVul jsonl + the NIST Juliet zip). They
+    were made from the output of two CPU notebooks (`memsafe_data_{processed,raw}.ipynb`).
+    - A training notebook copies the processed splits in and runs `verify_splits.py` against
+      the committed `MANIFEST.json`, so a stale dataset stops it before training.
+    - Fallbacks: build from the raw dataset (no downloads), else download and build.
+    - All three paths were tested locally (0.4 / 1.2 min). Both Kaggle builds matched every
+      pinned hash.
   - Scores come back as `<model>_{valid,test}.npy` plus a metrics JSON from
     `metrics.evaluate()`, so `compare_models.py` can test them against the baselines.
   - The training loop **shuffles** (PrimeVul's row order).
-  - **Built:** `notebooks/_build_notebook.py` writes a *probe* notebook (two 25-step runs:
-    tokens/s and peak memory at 8k vs 16k tokens per micro-batch) and the *full* notebook
-    (`qwen-pv`, `qwen-pv-juliet`, `qwen-pv-juliet-shortcut`, one per GPU, then the paired
-    comparisons). Both are pinned to a repo commit. `notebooks/kaggle_run.py` pushes them as
-    private GPU kernels over Kaggle's REST API, polls them, and downloads the outputs.
+- **What the Kaggle setup needed** (each fix is in the commit log):
+  - Downloads:
+    - Retries with backoff on Hugging Face 5xx errors.
+    - The raw PrimeVul sha256s are pinned, because a silently truncated jsonl once got through.
+    - The NIST Juliet zip is fetched with `curl` (NIST's CDN refuses Python's urllib) and then
+      sha256-checked.
+  - The notebook uninstalls Kaggle's `torchao` 0.10. `peft` 0.21 raises an error on it instead
+    of skipping it. A preflight cell builds a tiny LoRA model, so a library clash fails in
+    seconds.
+  - **Attention on the T4:**
+    - With the padding mask, SDPA fell back to its math kernel: 1.1k tok/s, and an OOM at 16k
+      tokens per batch.
+    - Batches are right-padded and attention is causal, so the mask changes no used logit. The
+      trainer now drops it.
+    - It also repeats the KV heads, because `enable_gqa` needs flash, which needs cap ≥ 8.
+    - The math kernel is disabled on CUDA, so any fallback raises.
+    - A startup check compares masked and mask-free logits.
+    - Result: 16k tokens per batch runs at 1.5k tok/s with a 6.4 GiB peak (32k: 1.34k tok/s,
+      10.2 GiB).
+  - Kaggle can leave a pushed version `queued` for hours, holding one of the 2 batch-GPU slots.
+    Edit → Save & Run All in the web UI starts it.
+- **Running (started 2026-12-07 16:01 UTC):** `qwen-pv`, `qwen-pv-juliet` (clean, capped 1:1),
+  then `qwen-pv-juliet-shortcut`.
+  - All three: 2 epochs, 16k tokens per batch, data from the processed dataset, commit
+    `3e2c6f3`.
+  - Two epochs rather than three, so all three runs fit one 12 h session (~9.5 h). The best
+    epoch is kept by validation.
+  - The exact notebook is `notebooks/memsafe_qwen.ipynb`.
 - **`train_qwen.py` as built** (smoke-tested on CPU):
   - LoRA r=32 on all attention/MLP projections + the 6-class score head; fp16 autocast on T4;
-    gradient checkpointing.
+    gradient checkpointing; mask-free causal attention (see above).
   - Each epoch: all 1,881 train pairs (both sides in the same micro-batch), the unpaired
     vulnerable functions, 8x fresh random safe functions; optionally capped Juliet.
   - Loss: CE (bug classes sqrt-inverse-frequency weighted) + a pairwise ranking term
