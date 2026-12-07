@@ -258,8 +258,21 @@ The original Phase 1 spec:
   - Also try a **full finetune or a higher LoRA rank**. Code bugs need more capacity than spam did.
   - Keep the classification head, which means no thinking tokens at inference (old PLAN.md §6).
     The model's "reasoning" lives in its weights; at inference it does one forward pass per function.
-- **Encoder (comparison tier):** `microsoft/unixcoder-base` (~125M) with a classification head.
-  Long functions are cut into windows and max-pooled. Use class-weighted or focal loss.
+- **Encoder (comparison tier):** `microsoft/unixcoder-base` (125M) with a classification head.
+  **Built: `train_encoder.py`** (smoke-tested on CPU).
+  - It runs `train_qwen.py`'s loop with `--arch encoder`. Sampling, CE + pair loss,
+    diff-centred training windows, sliding-window max-pool at eval, best-epoch selection and
+    `metrics.evaluate()` are identical, so the tiers differ only in the model.
+  - Full fine-tune of all 125.9M weights at lr 2e-5.
+  - Windows are `<s> <encoder-only> </s>` + 1020 code tokens + `</s>` (UniXcoder's
+    encoder-only format; 1026 positions). The padding mask is always passed (bidirectional
+    attention).
+  - 8k tokens per batch, conservative because masked attention may use the math kernel on a T4.
+  - Saves the whole model.
+  - The decoder path is unchanged: Qwen smoke outputs before/after this change are compared
+    in the commit.
+  - `memsafe_encoder.ipynb` (`_build_notebook.py --only encoder`) runs `enc-pv` and
+    `enc-pv-juliet`, one per GPU.
 - **Size/speed table**, one row per model, measured under the thread cap:
   - Params, fp32 and int8 disk size, and peak RAM.
   - Functions per second.

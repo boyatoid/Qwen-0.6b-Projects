@@ -30,6 +30,12 @@ Model selection: per epoch on a fixed valid subset (all pairs, all vulnerable,
 metrics.evaluate() on the FULL valid (threshold) and test sets, so they are
 directly comparable with reports/baselines.json.
 
+Encoder tier (--arch encoder; use train_encoder.py, which sets its defaults): the same
+sampling, losses, windows, packing, selection and evaluation, so the two tiers differ only in
+the model. UniXcoder (RoBERTa, 125M) fully fine-tuned; each window is wrapped as
+<s> <encoder-only> </s> code </s> and always carries the padding mask (attention is
+bidirectional); the whole model is saved instead of an adapter.
+
 Outputs (<out>/<tag>/): metrics.json as {tag: result} (feeds
 compare_models.py --extra-results), <tag>_{valid,test}.npy scores,
 <tag>_test_types.json, history, and the LoRA adapter (incl. the score head).
@@ -145,6 +151,9 @@ def group_steps(batches, tokens_per_step):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--arch", default="decoder", choices=["decoder", "encoder"],
+                    help="decoder: causal LM + LoRA (Qwen). encoder: bidirectional encoder, full "
+                         "fine-tune, <s> <encoder-only> </s> code </s> windows (train_encoder.py)")
     ap.add_argument("--model", default="Qwen/Qwen3-0.6B")
     ap.add_argument("--data", default=DATA)
     ap.add_argument("--train", default="primevul", choices=["primevul", "primevul+juliet", "juliet"])
@@ -166,6 +175,8 @@ def main():
     ap.add_argument("--lora-alpha", type=int, default=64)
     ap.add_argument("--lora-dropout", type=float, default=0.05)
     ap.add_argument("--no-grad-ckpt", action="store_true")
+    ap.add_argument("--grad-ckpt", action="store_true",
+                    help="encoder: turn gradient checkpointing on (it is off by default there)")
     ap.add_argument("--pad-mask", action="store_true",
                     help="pass the padding attention mask (old behaviour). Default: no mask, which is "
                          "exact for right padding + causal attention and keeps SDPA off its math kernel")
@@ -194,7 +205,8 @@ def main():
         a.tokens_per_batch, a.tokens_per_step, a.eval_tokens_per_batch = 1024, 2048, 2048
         a.no_save_adapter = True
         log("SMOKE MODE: tiny subsets, 1 epoch, max_len=128, r=4")
-    tag = a.tag or ("smoke" if a.smoke else "qwen-" + a.train.replace("+", "-"))
+    enc = a.arch == "encoder"
+    tag = a.tag or ("smoke" if a.smoke else ("enc-" if enc else "qwen-") + a.train.replace("+", "-"))
     od = os.path.join(a.out, tag)
     os.makedirs(od, exist_ok=True)
 
@@ -206,7 +218,7 @@ def main():
         cap = torch.cuda.get_device_capability(dev)
         amp = torch.bfloat16 if cap[0] >= 8 else torch.float16  # T4 (7.5) -> fp16
         log(f"device {dev}: {torch.cuda.get_device_name(dev)} cap={cap} -> {amp}")
-        if not a.pad_mask:
+        if not a.pad_mask and not enc:  # an encoder attends both ways: it always needs the mask
             # The first Kaggle probe trained at ~1.1k tok/s and OOM'd at 16k tokens/batch inside SDPA
             # allocating a full (n, heads, L, L) matrix: the math kernel. Two causes, both fixed here:
             #  * the padding mask (not needed: see forward());
@@ -295,6 +307,18 @@ def main():
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     tok.padding_side = "right"
+    # encoder windows are wrapped as UniXcoder's encoder-only mode expects:
+    # <s> <encoder-only> </s> code </s>  (a decoder sees the bare code tokens)
+    pre, post = [], []
+    if enc:
+        pre = [tok.cls_token_id]
+        mode = tok.convert_tokens_to_ids("<encoder-only>")
+        if mode is not None and mode != tok.unk_token_id:
+            pre += [mode, tok.sep_token_id]
+        post = [tok.sep_token_id]
+    LW = a.max_len - len(pre) - len(post)  # code tokens per window
+    if a.stride > LW:
+        sys.exit(f"--stride {a.stride} exceeds the window's {LW} code tokens: windows would skip code")
     cache = {}
 
     def ids_of(rows):
@@ -307,7 +331,7 @@ def main():
 
     def epoch_units(ep):
         r = random.Random(a.seed * 1000 + ep)
-        L = a.max_len
+        L = LW
         units = []
         for k in sorted(pv_pairs):
             v, p = pv_pairs[k][1], pv_pairs[k][0]
@@ -331,11 +355,13 @@ def main():
     model.config.use_cache = False
     model.config.id2label = dict(enumerate(CLASSES))
     model.config.label2id = CI
-    model = get_peft_model(model, LoraConfig(
-        task_type=TaskType.SEQ_CLS, r=a.lora_r, lora_alpha=a.lora_alpha, lora_dropout=a.lora_dropout,
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-        modules_to_save=["score"]))
-    if not a.no_grad_ckpt:
+    if not enc:
+        model = get_peft_model(model, LoraConfig(
+            task_type=TaskType.SEQ_CLS, r=a.lora_r, lora_alpha=a.lora_alpha, lora_dropout=a.lora_dropout,
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+            modules_to_save=["score"]))
+    # encoder: every weight is trained (full fine-tune); checkpointing only on request
+    if (a.grad_ckpt or not enc) and not a.no_grad_ckpt:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.to(dev)
     params = [p for p in model.parameters() if p.requires_grad]
@@ -345,6 +371,8 @@ def main():
     w = w.to(dev)
 
     def to_batch(seqs):
+        if enc:
+            seqs = [pre + s + post for s in seqs]
         n, ml = len(seqs), max(len(s) for s in seqs)
         x = torch.full((n, ml), tok.pad_token_id, dtype=torch.long)
         m = torch.zeros((n, ml), dtype=torch.long)
@@ -357,8 +385,8 @@ def main():
         # Right padding + causal attention: a real token only attends to earlier tokens, never to the
         # padding after it, and Qwen3ForSequenceClassification pools the last non-pad token by
         # input_ids, not by the mask. So dropping the mask leaves every used logit unchanged
-        # (mask_free_check() below verifies this at startup).
-        if not a.pad_mask:
+        # (mask_free_check() below verifies this at startup). An encoder always gets the mask.
+        if not a.pad_mask and not enc:
             m = None
         if amp:
             with torch.autocast("cuda", dtype=amp):
@@ -387,14 +415,14 @@ def main():
             sys.exit("mask-free forward differs from the masked one: rerun with --pad-mask")
         model.train()
 
-    if not a.pad_mask:
+    if not a.pad_mask and not enc:
         mask_free_check()
 
     @torch.no_grad()
     def score(rows, what="", L=None):
         """P(vulnerable) max-pooled over windows, and the bug type at the max window."""
         model.eval()
-        L = L or a.max_len
+        L = L or LW
         wins = []  # (row idx, ids)
         for i0 in range(0, len(rows), 4000):
             ch = rows[i0:i0 + 4000]
@@ -407,7 +435,7 @@ def main():
         i, last = 0, time.time()
         while i < len(wins):
             j = i + 1  # windows are sorted by length: the last one in a batch is the longest
-            while j < len(wins) and len(wins[j][1]) * (j + 1 - i) <= a.eval_tokens_per_batch:
+            while j < len(wins) and (len(wins[j][1]) + len(pre) + len(post)) * (j + 1 - i) <= a.eval_tokens_per_batch:
                 j += 1
             x, m = to_batch([t[1] for t in wins[i:j]])
             pr = torch.softmax(forward(x, m), -1).cpu().numpy()
@@ -512,7 +540,7 @@ def main():
         if sm["select"] > best["select"]:
             best = {"select": sm["select"], "epoch": ep + 1,
                     "state": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()
-                              if any(t in k for t in ("lora_", "modules_to_save"))}}
+                              if enc or any(t in k for t in ("lora_", "modules_to_save"))}}
     train_min = (time.time() - t_start) / 60
     if best["state"] is not None and best["epoch"] != a.epochs:
         model.load_state_dict(best["state"], strict=False)
@@ -526,7 +554,8 @@ def main():
     if ju_va:
         sj, _ = score(ju_va[:2000], "juliet valid")
         res["juliet_valid_auc"] = M._safe_auc(np.array([x["target"] for x in ju_va[:2000]]), sj)
-    res["run"] = {"config": vars(a), "device": dev, "trainable_params": trainable,
+    res["run"] = {"config": vars(a), "device": dev, "trainable_params": trainable, "total_params": total,
+                  "window_code_tokens": LW,
                   "history": hist, "best_epoch": best["epoch"], "train_minutes": round(train_min, 1),
                   "eval_minutes": round((time.time() - t_ev) / 60, 1), "optimizer_steps": step,
                   "comparable_to_baselines": not (a.smoke or a.eval_limit or a.max_steps)}
@@ -536,9 +565,10 @@ def main():
     np.save(os.path.join(od, f"{tag}_test.npy"), ste.astype(np.float32))
     with open(os.path.join(od, f"{tag}_test_types.json"), "w") as f:
         json.dump(tyte, f)
-    if not a.no_save_adapter:
-        model.save_pretrained(os.path.join(od, "adapter"))
-        tok.save_pretrained(os.path.join(od, "adapter"))
+    if not a.no_save_adapter:  # decoder: the LoRA adapter + score head; encoder: the whole model
+        sd = os.path.join(od, "model" if enc else "adapter")
+        model.save_pretrained(sd)
+        tok.save_pretrained(sd)
     ci = res.get("ci95", {})
     log(f"TEST {tag}: auc={res['auc']:.4f} {ci.get('auc', '')} ap={res['ap']:.4f} "
         f"pair_acc={res['pair_acc']:.4f} {ci.get('pair_acc', '')} f1={res['at_threshold']['f1']:.4f} "

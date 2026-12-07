@@ -8,6 +8,8 @@
                             shortcut (control), spread over the available GPUs,
                             then paired comparisons against the baselines.
 
+  memsafe_encoder.ipynb     the encoder tier: enc-pv and enc-pv-juliet with train_encoder.py
+                            (UniXcoder 125M, same loop and metrics), one per GPU.
   memsafe_data_raw.ipynb        CPU only. Output = the private Kaggle dataset memsafe-raw
   memsafe_data_processed.ipynb  (raw sources) and memsafe-processed (the built splits).
 
@@ -52,10 +54,23 @@ RUNS = {
         ("qwen-pv-juliet", "--train primevul+juliet --juliet-variant clean"),
         ("qwen-pv-juliet-shortcut", "--train primevul+juliet --juliet-variant shortcut"),
     ],
+    # the encoder tier (train_encoder.py: UniXcoder 125M, full fine-tune, same loop and metrics)
+    "encoder": [
+        ("enc-pv", "--train primevul"),
+        ("enc-pv-juliet", "--train primevul+juliet --juliet-variant clean"),
+    ],
 }
 # paired comparisons run after the full notebook: (A, B) -> "does B beat A?"
-COMPARISONS = [("tfidf", "qwen-pv"), ("length", "qwen-pv"), ("tfidf", "qwen-pv-juliet"),
-               ("qwen-pv", "qwen-pv-juliet"), ("qwen-pv-juliet", "qwen-pv-juliet-shortcut")]
+COMPARISONS = {
+    "full": [("tfidf", "qwen-pv"), ("length", "qwen-pv"), ("tfidf", "qwen-pv-juliet"),
+             ("qwen-pv", "qwen-pv-juliet"), ("qwen-pv-juliet", "qwen-pv-juliet-shortcut")],
+    # Qwen vs encoder is tested afterwards, locally, on the downloaded score files of both jobs
+    "encoder": [("tfidf", "enc-pv"), ("length", "enc-pv"), ("enc-pv", "enc-pv-juliet")],
+}
+TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6B memory-bug classifier",
+         "encoder": "UniXcoder-base (125M) encoder tier"}
+NB_NAME = {"probe": "memsafe_qwen_probe.ipynb", "full": "memsafe_qwen.ipynb",
+           "encoder": "memsafe_encoder.ipynb"}
 
 
 def build(mode, commit, extra_args, juliet=True):
@@ -64,7 +79,7 @@ def build(mode, commit, extra_args, juliet=True):
         runs = [(t, a.replace("--train primevul+juliet", "--train primevul")) for t, a in runs
                 if mode == "probe" or "juliet" not in t]
     cells = [md(f"""
-# memsafe Phase 4: Qwen3-0.6B memory-bug classifier ({mode})
+# memsafe Phase 4: {TITLE[mode]}
 
 Thin wrapper around `tasks/memsafe/scripts/` on the `Sec-Suite` branch of
 [boyatoid/Qwen-0.6b-Projects](https://github.com/boyatoid/Qwen-0.6b-Projects), pinned to
@@ -83,7 +98,7 @@ SRC = "/tmp/repo"             # code + data stay out of /kaggle/working (which i
 RAW = "/tmp/memsafe-raw"
 OUT = "/kaggle/working/outputs"
 RUNS = {runs!r}
-COMPARISONS = {[c for c in COMPARISONS if juliet or "juliet" not in c[0] + c[1]] if mode == "full" else []!r}
+COMPARISONS = {[c for c in COMPARISONS.get(mode, []) if juliet or "juliet" not in c[0] + c[1]]!r}
 """),
              code("""
 import os, subprocess, sys, time, json, glob
@@ -190,7 +205,8 @@ def launch(tag, args, gpu):
     log = open(f"{OUT}/{tag}.log", "w")
     env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu), "PYTHONUNBUFFERED": "1",
            "TOKENIZERS_PARALLELISM": "false"}
-    cmd = f"python3 {S}/train_qwen.py --tag {tag} --out {OUT} {args}"
+    script = "train_encoder.py" if tag.startswith("enc-") else "train_qwen.py"
+    cmd = f"python3 {S}/{script} --tag {tag} --out {OUT} {args}"
     print(f"== GPU{gpu} start {tag}: {cmd}", flush=True)
     return subprocess.Popen(cmd.split(), stdout=log, stderr=subprocess.STDOUT, env=env)
 
@@ -390,18 +406,25 @@ sh(f"cat {W}/SHA256SUMS; du -sh {W}/*")
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--commit", default=None, help="pin the repo commit (default: current HEAD)")
-    ap.add_argument("--extra-args", default="", help="appended to every train_qwen.py call")
+    ap.add_argument("--extra-args", default="", help="appended to every trainer call")
     ap.add_argument("--no-juliet", action="store_true",
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
+    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "data"],
+                    default=["probe", "full", "encoder", "data"],
+                    help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
+                         "so rebuild only what you are about to push")
     a = ap.parse_args()
     commit = a.commit if a.commit is not None else subprocess.run(
         ["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    for mode, name in (("probe", "memsafe_qwen_probe.ipynb"), ("full", "memsafe_qwen.ipynb")):
+    for mode in ("probe", "full", "encoder"):
+        if mode not in a.only:
+            continue
+        name = NB_NAME[mode]
         with open(os.path.join(HERE, name), "w") as f:
             json.dump(build(mode, commit, a.extra_args, juliet=not a.no_juliet), f, indent=1)
             f.write("\n")
         print(f"wrote {name} (commit {commit[:12] or 'branch head'}, juliet={not a.no_juliet})")
-    for kind in ("raw", "processed"):
+    for kind in (("raw", "processed") if "data" in a.only else ()):
         name = f"memsafe_data_{kind}.ipynb"
         with open(os.path.join(HERE, name), "w") as f:
             json.dump(build_data(kind, commit), f, indent=1)
