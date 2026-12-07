@@ -16,7 +16,9 @@ Sources (all on Hugging Face; the authors' Google Drive / NIST SARD are the
 originals and are not reachable from every environment):
   Andrefty/PrimeVul-v0.1-hf          official v0.1 file layout
   ASSERT-KTH/PrimeVul                original-release mirror (audited, NOT used)
-  LorenzH/juliet_test_suite_c_1_3    Juliet 1.3, one row per test-case file
+  LorenzH/juliet_test_suite_c_1_3    Juliet 1.3 mirror (audited, NOT used: its good
+                                     text lost its functions; prepare_data.py uses
+                                     the sha256-verified NIST original)
 
 Usage
   python3 tasks/memsafe/scripts/audit_code_data.py --data /tmp/memsafe-data --download
@@ -33,7 +35,7 @@ import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from classes import CLASSES, classify, cwe_num  # noqa: E402
+from classes import CLASSES, classify  # noqa: E402
 
 # Pinned to the revisions audited on 2026-12-07, so a later upload to a mirror
 # cannot silently change what is being measured.
@@ -278,6 +280,31 @@ def audit_juliet(d):
         "mirror test bad texts found verbatim in mirror train")
     df["cls"] = df["cwe"].map(lambda c: classify([c]))
     usable = df[~same]
+
+    # Found in Phase 2: the mirror's GOOD text often has no function at all.
+    from tree_sitter import Language, Parser
+    import tree_sitter_c
+    import tree_sitter_cpp
+    parsers = {"c": Parser(Language(tree_sitter_c.language())),
+               "cpp": Parser(Language(tree_sitter_cpp.language()))}
+
+    def n_funcs(src, lang):
+        stack, n = [parsers[lang].parse(src.encode("utf-8", "replace")).root_node], 0
+        while stack:
+            node = stack.pop()
+            if node.type == "function_definition":
+                n += 1
+                continue
+            stack.extend(node.children)
+        return n
+
+    mem = df[df["cls"].isin(CLASSES[1:])
+             & ~df["filename"].str.contains(r"_\d+[a-e]\.(?:c|cpp)$|_(?:bad|good\w*)\.cpp$")]
+    lang = mem["filename"].str.endswith(".cpp").map({True: "cpp", False: "c"})
+    no_good = [n_funcs(g, l) == 0 for g, l in zip(mem["good"], lang)]
+    say("ju_single_file_mem_good_without_functions", [int(sum(no_good)), len(no_good),
+                                                      round(sum(no_good) / len(no_good), 3)],
+        "single-file memory test cases whose GOOD text has no function [n, of, share]")
     say("ju_classes", {c: [int((df.cls == c).sum()), int((usable.cls == c).sum())]
                        for c in CLASSES[1:]}, "memsafe rows [all, usable]")
 

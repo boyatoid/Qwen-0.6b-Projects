@@ -149,35 +149,59 @@ The original Phase 1 spec:
 4. Run the same audit on **PrimeVul** (real C/C++, de-duplicated, paired vulnerable/patched) and
    **Juliet C/C++ 1.3** (memory CWEs). Check for leakage between them and duplicates across projects.
 
-### Phase 2: Cleaning and splits (`prepare_data.py`, `verify_splits.py`)
-- Map CWEs to the classes with `tasks/memsafe/scripts/classes.py`. A vulnerable function with
-  a non-memory CWE is **excluded, never a negative**.
-  - Optional, train only: relabel the 396 "other" rows whose CVE text names a memory bug.
-- Remove the train→valid/test duplicates and the 52 label-conflicting texts.
-- Juliet:
-  - Drop the 14,113 rows that are undecidable after scrubbing.
-  - De-duplicate templated variants.
-  - Cap Juliet's share of the training mix (oob/int_overflow would otherwise swamp the real data).
-- `verify_splits.py` asserts a 2–4% vulnerable rate on PrimeVul splits, to catch inverted
-  mirrors like ASSERT-KTH.
-- **Remove Juliet's shortcuts:**
-  - Strip comments (`FLAW` / `FIX`).
-  - Rename identifiers containing `bad`, `good`, `G2B`, `B2G` or `CWE`.
-  - Normalise whitespace.
-  - Keep a **"shortcut" negative-control variant** that leaves them in.
-  - Record the line positions of the `FLAW` comments *before* stripping them, for Phase 6.
-- Split PrimeVul **by project and by time**. Keep vulnerable/patched pairs together.
-  Juliet is for training only. **The test set is real code only.**
-- `verify_splits.py` checks for no overlap after normalisation, keeps pairs intact, and pins test
-  files with SHA-256 hashes in `MANIFEST.json`.
+### Phase 2: Cleaning and splits (`prepare_data.py`, `verify_splits.py`) ✅ **done**
 
-### Phase 3: Baselines
+> **Outcome** ([data_splits.md](tasks/memsafe/reports/data_splits.md)):
+> - **PrimeVul:** train 172,834 / valid 23,562 / test 24,502 functions (1.3–1.4% vulnerable),
+>   with 1,881 / 269 / 240 intact pairs.
+>   - Non-memory vulnerabilities are excluded, never used as negatives.
+>   - Label conflicts, duplicates and cross-split leaks are removed.
+>   - The official time-based test split is kept, plus an unseen-project subset
+>     (4,599 functions, 36 vulnerable).
+> - **Juliet comes from the NIST original** (sha256-verified). The `LorenzH` mirror lost the
+>   good functions in 96% of single-file cases.
+>   - Labels come from Juliet's own `OMITBAD`/`OMITGOOD` blocks.
+>   - **21% of extracted functions are undecidable** (identical to an opposite-label twin
+>     after scrubbing) and are dropped.
+>   - Scrubbing also removes three subtle giveaways: numbered good variants, `static`, and
+>     `"Benign, fixed string"`.
+>   - The `shortcut` variant keeps the giveaways, as a negative control.
+> - **Deterministic:** rebuilds are byte-identical, and `MANIFEST.json` pins every file.
+> - `verify_splits.py` passes, and fails on 6 deliberate corruptions, including inverted labels.
+> - **PrimeVul files list vulnerable rows first.** Training must shuffle, and metrics must
+>   not break ties by position.
+> - Deferred to Phase 6: recording Juliet `FLAW` line positions as line labels.
+> - Juliet's share of the training mix is set per run (`--juliet-cap`), not baked into the data.
+
+### Phase 3: Baselines ✅ **done**
+
+> **Outcome** ([baselines.md](tasks/memsafe/reports/baselines.md)):
+> - **TF-IDF is the best ranker**: AUC 0.838, AP 0.131, recall@5% 0.374.
+> - **Length alone gets AUC 0.810.**
+> - **No model's pair-accuracy CI excludes 0.5.** TF-IDF gets 0.485, length 0.121.
+> - cppcheck and flawfinder are near chance on isolated functions.
+> - Clean Juliet doesn't transfer to real code (AUC 0.527), and adding it to TF-IDF changes
+>   nothing.
+> - The shortcut control reaches AUC 0.706 on real code via "comments → vulnerable".
+> - **Phase 4 target:** a pair-accuracy CI above 0.5, plus beating TF-IDF on AUC/AP in a paired
+>   bootstrap.
+> - Metrics live in `scripts/metrics.py`, and model comparisons in `scripts/compare_models.py`
+>   (rewritten for AUC/AP/pairs; the spam version only tested F1). `threshold_sensitivity.py`
+>   is not ported yet.
+
 - Majority-class baseline, a **length-only baseline** (AUC 0.824 to beat; below chance on pairs), and TF-IDF over code tokens + LogReg.
 - **cppcheck and flawfinder** on the same functions. A static analyser is the bar any "AI bug
   hunter" must beat, and the caller could run one itself.
 - Reuse `compare_models.py` (McNemar + paired bootstrap) and `threshold_sensitivity.py` unchanged.
 
 ### Phase 4: Finetunes and the size/speed tradeoff
+- **GPU work runs on Kaggle** (T4, Internet on), as in Spam-Or-Ham.
+  - The notebook stays a thin wrapper around `train_*.py`.
+  - First cell: `prepare_data.py --download` (Hugging Face + NIST), then `verify_splits.py`.
+    The committed `MANIFEST.json` proves the notebook trains on exactly this data.
+  - Scores come back as `<model>_{valid,test}.npy` plus a metrics JSON from
+    `metrics.evaluate()`, so `compare_models.py` can test them against the baselines.
+  - The training loop **shuffles** (PrimeVul's row order).
 - **Qwen3-0.6B (primary):**
   - Port `train_qwen.py` (same hand-written loop, LoRA, `--smoke`, metrics JSON). Change the
     labels, set `max_len` to 2048, and add sliding windows with max-pooling for longer functions

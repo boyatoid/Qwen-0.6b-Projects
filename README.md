@@ -23,9 +23,15 @@ deserialisation, secrets.
     - A popular PrimeVul mirror has **every label inverted**.
     - **Length alone scores AUC 0.824.**
     - 14% of Juliet rows are undecidable.
-- [ ] Phase 2: cleaning and leak-free splits
-- [ ] Phase 3: baselines (TF-IDF, cppcheck, flawfinder)
-- [ ] Phase 4: Qwen3-0.6B and a ~125M encoder; more languages; GLM 5.3 distillation if needed
+- [x] Phase 2: [cleaning and leak-free splits](tasks/memsafe/reports/data_splits.md)
+  - Deterministic, and verified by `verify_splits.py`.
+  - Juliet is rebuilt from the NIST original, because the Hugging Face mirror lost its good
+    functions.
+  - 21% of Juliet functions are undecidable and dropped.
+- [x] Phase 3: [baselines](tasks/memsafe/reports/baselines.md)
+  - TF-IDF: AUC 0.838. Length alone: 0.810. Static analysers: near chance.
+  - **No baseline beats chance on buggy-vs-fixed pairs.** That's the bar for Qwen.
+- [ ] Phase 4: Qwen3-0.6B (on Kaggle) and a ~125M encoder; more languages; GLM 5.3 distillation if needed
 - [ ] Phase 5: packaging (CLI + MCP) and the caller-lift evaluation
 - [ ] Phase 6: line-level hints
 - [ ] Phase 7: attacks and defences

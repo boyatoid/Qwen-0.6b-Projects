@@ -4,13 +4,14 @@ Reproduce: `python3 tasks/memsafe/scripts/audit_code_data.py --data <dir> --down
 (~75 s after a ~1 GB download). Every number below is in
 [`code_data_audit.json`](code_data_audit.json). Audited 2026-12-07.
 
-**Verdict: both datasets are usable, with conditions. One popular mirror must not be used.**
+**Verdict: both datasets are usable, with conditions. Two popular mirrors must not be used.**
 
 | Source | Role | Verdict |
 |---|---|---|
 | `Andrefty/PrimeVul-v0.1-hf` | Real-code train / val / **test** | ✅ Use, after the fixes below |
 | `ASSERT-KTH/PrimeVul` | — | ⛔ **Labels inverted.** Do not use. |
-| `LorenzH/juliet_test_suite_c_1_3` | Synthetic **training only** | ✅ Use, after scrubbing and dropping undecidable rows |
+| `LorenzH/juliet_test_suite_c_1_3` | — | ⛔ **Good versions lost their functions** (96% of single-file memory cases). Replaced by the NIST original. |
+| NIST SARD Juliet C/C++ 1.3 zip (sha256 `ada9d7e1…`, matches NIST's published hash) | Synthetic **training only** | ✅ Use, after scrubbing and dropping undecidable functions ([Phase 2](data_splits.md)) |
 | `Vyber07/cyber-security` | — | ⛔ No labels ([separate report](vyber07_audit.md)) |
 
 ---
@@ -110,7 +111,24 @@ Vulnerable functions by memsafe class:
 - **Whole-file context** (`file_info.json`) exists for 69% of train, 76% of test and 81% of
   test pairs. That's enough for the Phase 5b caller-lift files.
 
-## 6. Juliet: the shortcuts are everywhere, and 14% of labels can't be learned from the code
+## 6. Juliet: the shortcuts are everywhere, and many labels can't be learned from the code
+
+> **Correction (Phase 2).** This section audited the `LorenzH` mirror. Extracting functions
+> for Phase 2 showed that the mirror's **good** text contains **no function at all in 96% of
+> single-file memory test cases** (17,476 of 18,175). `goodG2B()`, `goodB2G()` and `good()`
+> were lost when the mirror was built; only the header and `main` survive. That makes the
+> mirror unusable for safe examples, and it distorts the "identical after scrubbing" figure
+> below, because a near-empty good file rarely matches its bad twin.
+>
+> Phase 2 therefore uses the **NIST original** (sha256 matches the value NIST publishes). It
+> labels functions by the `#ifndef OMITBAD` / `#ifndef OMITGOOD` block they sit in, and
+> measures undecidability **per function**: **33,142 of 155,955 extracted functions (21%)**
+> are identical to a twin with the opposite label after scrubbing, and are dropped. The
+> shortcut findings below (CWE in the header, `bad`/`good` names) hold for the original too.
+> Phase 2 also found three subtler giveaways the scrubbing has to remove: numbered good
+> variants (`goodG2B1`/`good2` vs a single `bad`), `static` on good helpers only, and the
+> `"Benign, fixed string"` literal. See [data_splits.md](data_splits.md).
+
 
 | Check | Result |
 |---|---|

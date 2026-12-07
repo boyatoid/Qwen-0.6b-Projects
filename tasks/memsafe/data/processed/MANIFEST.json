@@ -1,0 +1,164 @@
+{
+ "classes": [
+  "safe",
+  "oob",
+  "uaf",
+  "double_free",
+  "null_deref",
+  "int_overflow"
+ ],
+ "files": {
+  "juliet/clean/train.jsonl": {
+   "rows": 80910,
+   "sha256": "556f372ff7d9e8882046d72e20890b4b305aa2e6dc705337613e8b1b58a9ed75"
+  },
+  "juliet/clean/valid.jsonl": {
+   "rows": 9792,
+   "sha256": "f9e8949176b31ce8fcec5960d66b07b26f36d0b7dfc88d3aecc8bfd838c15213"
+  },
+  "juliet/shortcut/train.jsonl": {
+   "rows": 80910,
+   "sha256": "f8e32070df3fffe6a7ce41a99de6dfd5a541f4170a4d7cebc8428383205c3a5c"
+  },
+  "juliet/shortcut/valid.jsonl": {
+   "rows": 9792,
+   "sha256": "9e701356b3d48555037e1f28110281e047a56bb12eda869649847477ed9b1779"
+  },
+  "primevul/test.jsonl": {
+   "rows": 24502,
+   "sha256": "84558714972ae148be96ec779e61e7661d0b37d2558eea039a4d46b3d22f8bb8"
+  },
+  "primevul/test_paired.jsonl": {
+   "rows": 480,
+   "sha256": "4c6af958d84396eefe37a3e54ddd1b5acead1878d386997387c960f74d09d632"
+  },
+  "primevul/train.jsonl": {
+   "rows": 172834,
+   "sha256": "16913b281bb8c459a7233f8d8d665d4eb22bcc382505bf4c9207f0dcd77ebe5d"
+  },
+  "primevul/valid.jsonl": {
+   "rows": 23562,
+   "sha256": "7fc2513bba3ce0e822745bd6d9671bc3c016e9112e8d0401fc270f1065540e02"
+  }
+ },
+ "generated_by": "tasks/memsafe/scripts/prepare_data.py",
+ "juliet": {
+  "clean/train": {
+   "labels": {
+    "double_free": 494,
+    "int_overflow": 8737,
+    "null_deref": 1239,
+    "oob": 12040,
+    "safe": 58045,
+    "uaf": 355
+   },
+   "rows": 80910
+  },
+  "clean/valid": {
+   "labels": {
+    "double_free": 62,
+    "int_overflow": 901,
+    "null_deref": 202,
+    "oob": 1607,
+    "safe": 7002,
+    "uaf": 18
+   },
+   "rows": 9792
+  },
+  "extraction": {
+   "dropped_duplicate": 32111,
+   "dropped_undecidable_functions": 33142,
+   "extracted_vulnerable": 44877,
+   "functions_extracted": 155955,
+   "test_case_files": 48069
+  },
+  "shortcut/train": {
+   "labels": {
+    "double_free": 494,
+    "int_overflow": 8737,
+    "null_deref": 1239,
+    "oob": 12040,
+    "safe": 58045,
+    "uaf": 355
+   },
+   "rows": 80910
+  },
+  "shortcut/valid": {
+   "labels": {
+    "double_free": 62,
+    "int_overflow": 901,
+    "null_deref": 202,
+    "oob": 1607,
+    "safe": 7002,
+    "uaf": 18
+   },
+   "rows": 9792
+  }
+ },
+ "primevul": {
+  "test": {
+   "dropped_duplicate": 5,
+   "dropped_label_conflict": 4,
+   "dropped_leak_from_earlier_split": 42,
+   "excluded_nonmemory_vuln": 235,
+   "labels": {
+    "double_free": 12,
+    "int_overflow": 26,
+    "null_deref": 47,
+    "oob": 187,
+    "safe": 24192,
+    "uaf": 38
+   },
+   "pairs": 240,
+   "pairs_kept": 240,
+   "raw_rows": 24788,
+   "rows": 24502,
+   "unseen_project_rows": 4599,
+   "unseen_project_vulnerable": 36,
+   "vulnerable": 310
+  },
+  "train": {
+   "dropped_duplicate": 549,
+   "dropped_label_conflict": 100,
+   "excluded_nonmemory_vuln": 2314,
+   "labels": {
+    "double_free": 75,
+    "int_overflow": 357,
+    "null_deref": 269,
+    "oob": 1565,
+    "safe": 170341,
+    "uaf": 227
+   },
+   "pairs": 1881,
+   "pairs_kept": 1881,
+   "raw_rows": 175797,
+   "rows": 172834,
+   "vulnerable": 2493
+  },
+  "valid": {
+   "dropped_duplicate": 2,
+   "dropped_leak_from_earlier_split": 128,
+   "excluded_nonmemory_vuln": 256,
+   "labels": {
+    "double_free": 8,
+    "int_overflow": 35,
+    "null_deref": 54,
+    "oob": 210,
+    "safe": 23227,
+    "uaf": 28
+   },
+   "pairs": 269,
+   "pairs_kept": 269,
+   "raw_rows": 23948,
+   "rows": 23562,
+   "vulnerable": 335
+  }
+ },
+ "sources": {
+  "juliet": {
+   "sha256": "ada9d7e1c323d283446df3f55bdee0d00bda1fed786785fe98764d58688f38eb",
+   "url": "https://samate.nist.gov/SARD/downloads/test-suites/2017-10-01-juliet-test-suite-for-c-cplusplus-v1-3.zip"
+  },
+  "primevul": "Andrefty/PrimeVul-v0.1-hf/resolve/c1d8f5c5ce52955f9921a76f0d24706f7fe379a6/"
+ }
+}

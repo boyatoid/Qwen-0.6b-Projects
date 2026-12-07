@@ -229,6 +229,11 @@
  ],
  "ju_unique_scrubbed_bad": 59981,
  "ju_mirror_split_leak": 0.471,
+ "ju_single_file_mem_good_without_functions": [
+  17476,
+  18175,
+  0.962
+ ],
  "ju_classes": {
   "oob": [
    26435,
