@@ -103,7 +103,23 @@ sh("nproc; free -g | head -2; df -h /tmp /kaggle/working | tail -2")
 # tree-sitter versions are pinned: Juliet function extraction must match MANIFEST.json byte for byte
 sh(f"{sys.executable} -m pip install -q 'transformers>=4.56' 'peft>=0.17' accelerate "
    "tree-sitter==0.27.0 tree-sitter-c==0.24.2 tree-sitter-cpp==0.23.4 tokenizers")
-sh(f"{sys.executable} -m pip list 2>/dev/null | grep -iE '^(torch|transformers|peft|accelerate|tree.sitter|tokenizers|pandas|pyarrow|scikit-learn) '")
+# Kaggle's image ships torchao 0.10; peft >= 0.21 raises ImportError on an old torchao instead
+# of skipping it (this stopped a probe). Nothing here uses torchao.
+sh(f"{sys.executable} -m pip uninstall -y -q torchao || true")
+sh(f"{sys.executable} -m pip list 2>/dev/null | grep -iE '^(torch|transformers|peft|accelerate|tree.sitter|tokenizers|pandas|pyarrow|scikit-learn|torchao) ' || true")
+# preflight, a few seconds: the same LoRA wrap train_qwen.py does, on a tiny random Qwen3, so a
+# library clash fails here and not after the data build
+sh(f'''{sys.executable} -c "
+from transformers import Qwen3Config, AutoModelForSequenceClassification
+from peft import LoraConfig, TaskType, get_peft_model
+import torch
+c = Qwen3Config(vocab_size=128, hidden_size=64, intermediate_size=128, num_hidden_layers=2,
+                num_attention_heads=4, num_key_value_heads=2, head_dim=16, num_labels=6, pad_token_id=0)
+m = get_peft_model(AutoModelForSequenceClassification.from_config(c), LoraConfig(task_type=TaskType.SEQ_CLS,
+    r=4, lora_alpha=8, target_modules=['q_proj','k_proj','v_proj','o_proj','gate_proj','up_proj','down_proj'],
+    modules_to_save=['score']))
+print('preflight ok: logits', tuple(m(input_ids=torch.ones(2, 8, dtype=torch.long)).logits.shape))
+"''')
 """),
              code("""
 if not os.path.isdir(SRC):
