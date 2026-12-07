@@ -3,7 +3,7 @@
 
   memsafe_qwen_probe.ipynb  ~30 min: data build + verify, then two short runs
                             (one per GPU) to measure tokens/s and peak memory
-                            at 8k and 16k tokens per micro-batch. Not a result.
+                            at 16k and 32k tokens per micro-batch. Not a result.
   memsafe_qwen.ipynb        the Phase 4 runs: PrimeVul, + Juliet clean, + Juliet
                             shortcut (control), spread over the available GPUs,
                             then paired comparisons against the baselines.
@@ -36,10 +36,12 @@ def code(s):
 
 RUNS = {
     "probe": [
-        ("probe-8k", "--train primevul+juliet --epochs 1 --max-steps 25 --eval-limit 600 --no-boot "
-                     "--no-save-adapter --tokens-per-batch 8192"),
+        # with the padding mask (probe 1) 8k ran at ~1.1k tok/s, peak 7.8 GiB, and 16k OOM'd in
+        # SDPA's math kernel; mask-free attention should be faster and leaner, so probe 16k vs 32k
         ("probe-16k", "--train primevul+juliet --epochs 1 --max-steps 25 --eval-limit 600 --no-boot "
                       "--no-save-adapter --tokens-per-batch 16384 --eval-tokens-per-batch 32768"),
+        ("probe-32k", "--train primevul+juliet --epochs 1 --max-steps 25 --eval-limit 600 --no-boot "
+                      "--no-save-adapter --tokens-per-batch 32768 --eval-tokens-per-batch 65536"),
     ],
     "full": [
         ("qwen-pv", "--train primevul"),

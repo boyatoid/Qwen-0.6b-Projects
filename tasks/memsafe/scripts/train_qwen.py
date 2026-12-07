@@ -166,6 +166,9 @@ def main():
     ap.add_argument("--lora-alpha", type=int, default=64)
     ap.add_argument("--lora-dropout", type=float, default=0.05)
     ap.add_argument("--no-grad-ckpt", action="store_true")
+    ap.add_argument("--pad-mask", action="store_true",
+                    help="pass the padding attention mask (old behaviour). Default: no mask, which is "
+                         "exact for right padding + causal attention and keeps SDPA off its math kernel")
     ap.add_argument("--val-neg", type=int, default=3000)
     ap.add_argument("--max-steps", type=int, default=None,
                     help="stop each epoch after N optimizer steps (GPU probe runs)")
@@ -203,6 +206,19 @@ def main():
         cap = torch.cuda.get_device_capability(dev)
         amp = torch.bfloat16 if cap[0] >= 8 else torch.float16  # T4 (7.5) -> fp16
         log(f"device {dev}: {torch.cuda.get_device_name(dev)} cap={cap} -> {amp}")
+        if not a.pad_mask:
+            # The first Kaggle probe trained at ~1.1k tok/s and OOM'd at 16k tokens/batch inside SDPA
+            # allocating a full (n, heads, L, L) matrix: the math kernel. Two causes, both fixed here:
+            #  * the padding mask (not needed: see forward());
+            #  * with no mask, transformers passes enable_gqa=True, which only the flash kernel
+            #    supports, and flash needs cap >= 8. On a T4, repeat the KV heads instead.
+            if cap[0] < 8:
+                import transformers.integrations.sdpa_attention as _sdpa
+                _sdpa.use_gqa_in_sdpa = lambda *args, **kw: False
+            # never fall back to the math kernel silently: an ineligible call now raises at once
+            torch.backends.cuda.enable_math_sdp(False)
+            log("sdpa: no padding mask, math kernel disabled"
+                + ("; GQA via repeat_kv (no flash kernel below cap 8)" if cap[0] < 8 else ""))
     else:
         log("device: cpu (fine for --smoke, far too slow for a real run)")
 
@@ -338,10 +354,41 @@ def main():
         return x.to(dev), m.to(dev)
 
     def forward(x, m):
+        # Right padding + causal attention: a real token only attends to earlier tokens, never to the
+        # padding after it, and Qwen3ForSequenceClassification pools the last non-pad token by
+        # input_ids, not by the mask. So dropping the mask leaves every used logit unchanged
+        # (mask_free_check() below verifies this at startup).
+        if not a.pad_mask:
+            m = None
         if amp:
             with torch.autocast("cuda", dtype=amp):
                 return model(input_ids=x, attention_mask=m).logits.float()
         return model(input_ids=x, attention_mask=m).logits.float()
+
+    @torch.no_grad()
+    def mask_free_check():
+        """Logits without the padding mask must equal the masked ones on a ragged batch."""
+        from torch.nn.attention import SDPBackend, sdpa_kernel
+        model.eval()
+        ids = ids_of(va[:2])
+        seqs = [ids[0][:min(len(ids[0]), 96)], ids[1][:min(len(ids[1]), 40)]]
+        x, m = to_batch(seqs)
+        free = forward(x, m)  # forward() drops the mask
+        with sdpa_kernel([SDPBackend.MATH]):  # the reference: masked, math kernel allowed
+            if amp:
+                with torch.autocast("cuda", dtype=amp):
+                    ref = model(input_ids=x, attention_mask=m).logits.float()
+            else:
+                ref = model(input_ids=x, attention_mask=m).logits.float()
+        d = (free - ref).abs().max().item()
+        tol = 5e-2 if amp else 1e-4
+        log(f"mask-free check: lengths {[len(s) for s in seqs]}, max |logit diff| {d:.2e} (tol {tol:.0e})")
+        if not d <= tol:
+            sys.exit("mask-free forward differs from the masked one: rerun with --pad-mask")
+        model.train()
+
+    if not a.pad_mask:
+        mask_free_check()
 
     @torch.no_grad()
     def score(rows, what="", L=None):
