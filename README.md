@@ -17,7 +17,12 @@ Future candidates: injection in web code, crypto misuse, race/TOCTOU, unsafe
 deserialisation, secrets.
 
 ## Status (memsafe)
-- [~] Phase 1: data forensics. Vyber07 audited: **no-go**, 0 labeled functions ([report](tasks/memsafe/reports/vyber07_audit.md)). PrimeVul + Juliet next.
+- [x] Phase 1: data forensics
+  - [Vyber07](tasks/memsafe/reports/vyber07_audit.md): **no-go**, 0 labeled functions.
+  - [PrimeVul + Juliet](tasks/memsafe/reports/code_data_audit.md): usable with fixes.
+    - A popular PrimeVul mirror has **every label inverted**.
+    - **Length alone scores AUC 0.824.**
+    - 14% of Juliet rows are undecidable.
 - [ ] Phase 2: cleaning and leak-free splits
 - [ ] Phase 3: baselines (TF-IDF, cppcheck, flawfinder)
 - [ ] Phase 4: Qwen3-0.6B and a ~125M encoder; more languages; GLM 5.3 distillation if needed

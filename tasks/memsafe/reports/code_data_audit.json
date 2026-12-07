@@ -1,0 +1,254 @@
+{
+ "pv_train_rows": 175797,
+ "pv_train_vuln": 4862,
+ "pv_valid_rows": 23948,
+ "pv_valid_vuln": 593,
+ "pv_test_rows": 24788,
+ "pv_test_vuln": 549,
+ "pv_train_paired_rows": 7578,
+ "pv_train_paired_vuln": 3789,
+ "pv_valid_paired_rows": 960,
+ "pv_valid_paired_vuln": 480,
+ "pv_test_paired_rows": 870,
+ "pv_test_paired_vuln": 435,
+ "pv_train_classes": {
+  "other": 2339,
+  "oob": 1591,
+  "int_overflow": 357,
+  "null_deref": 272,
+  "uaf": 228,
+  "double_free": 75
+ },
+ "pv_valid_classes": {
+  "other": 257,
+  "oob": 211,
+  "null_deref": 54,
+  "int_overflow": 35,
+  "uaf": 28,
+  "double_free": 8
+ },
+ "pv_test_classes": {
+  "other": 238,
+  "oob": 187,
+  "null_deref": 47,
+  "uaf": 39,
+  "int_overflow": 26,
+  "double_free": 12
+ },
+ "pv_test_paired_classes": {
+  "other": 193,
+  "oob": 145,
+  "null_deref": 39,
+  "uaf": 29,
+  "int_overflow": 19,
+  "double_free": 10
+ },
+ "pv_other_top_cwes": [
+  [
+   "CWE-20",
+   471
+  ],
+  [
+   "CWE-200",
+   321
+  ],
+  [
+   "CWE-703",
+   257
+  ],
+  [
+   "CWE-399",
+   196
+  ],
+  [
+   "CWE-264",
+   175
+  ],
+  [
+   "CWE-369",
+   138
+  ],
+  [
+   "CWE-401",
+   117
+  ],
+  [
+   "CWE-362",
+   100
+  ],
+  [
+   "CWE-772",
+   89
+  ],
+  [
+   "CWE-310",
+   70
+  ]
+ ],
+ "pv_train_dups": 599,
+ "pv_train_label_conflicts": 50,
+ "pv_valid_dups": 2,
+ "pv_valid_label_conflicts": 0,
+ "pv_test_dups": 7,
+ "pv_test_label_conflicts": 2,
+ "pv_leak_train_valid": [
+  128,
+  2
+ ],
+ "pv_leak_train_test": [
+  30,
+  1
+ ],
+ "pv_leak_valid_test": [
+  12,
+  1
+ ],
+ "pv_train_cve_year": {
+  "0": 2000,
+  "50": 2017,
+  "100": 2022
+ },
+ "pv_valid_cve_year": {
+  "0": 2007,
+  "50": 2020,
+  "100": 2022
+ },
+ "pv_test_cve_year": {
+  "0": 2008,
+  "50": 2021,
+  "100": 2022
+ },
+ "pv_test_projects_seen": [
+  146,
+  220
+ ],
+ "pv_unseen_project_test": [
+  4635,
+  70,
+  68
+ ],
+ "pv_train_paired_intact": [
+  3772,
+  3789
+ ],
+ "pv_valid_paired_intact": [
+  480,
+  480
+ ],
+ "pv_test_paired_intact": [
+  433,
+  435
+ ],
+ "pv_test_auc_length": 0.824,
+ "pv_pair_vuln_longer": [
+  47,
+  14,
+  435
+ ],
+ "pv_named_fn_match": [
+  2104,
+  2781
+ ],
+ "pv_tokens_all": {
+  "pctl": {
+   "50": 140,
+   "75": 333,
+   "90": 764,
+   "95": 1291,
+   "99": 4438
+  },
+  "<=512": 0.837,
+  "<=1024": 0.929,
+  "<=2048": 0.972
+ },
+ "pv_tokens_vulnerable": {
+  "pctl": {
+   "50": 628,
+   "75": 1456,
+   "90": 3372,
+   "95": 5519,
+   "99": 12765
+  },
+  "<=512": 0.436,
+  "<=1024": 0.645,
+  "<=2048": 0.824
+ },
+ "pv_train_file_info": [
+  120537,
+  175797
+ ],
+ "pv_test_file_info": [
+  18878,
+  24788
+ ],
+ "pv_test_paired_file_info": [
+  703,
+  870
+ ],
+ "ak_train_vuln_share": 0.97,
+ "ak_train_overlap": [
+  82013,
+  82013,
+  0
+ ],
+ "ak_valid_vuln_share": 0.973,
+ "ak_valid_overlap": [
+  378,
+  378,
+  0
+ ],
+ "ak_test_vuln_share": 0.973,
+ "ak_test_overlap": [
+  510,
+  510,
+  0
+ ],
+ "ak_train_paired_agree": [
+  0,
+  4066
+ ],
+ "ju_rows": 100883,
+ "ju_class_is_cwe": false,
+ "ju_distinct_cwes": 118,
+ "ju_multi_file_share": 0.496,
+ "ju_bad_has_flaw": 0.849,
+ "ju_good_has_potential_flaw": 0.216,
+ "ju_shortcut_cwe_in_text": [
+  1.0,
+  0.999
+ ],
+ "ju_shortcut_bad_ident": [
+  1.0,
+  0.999
+ ],
+ "ju_identical_after_scrub": [
+  14113,
+  0.14,
+  0.282,
+  0.0
+ ],
+ "ju_unique_scrubbed_bad": 59981,
+ "ju_mirror_split_leak": 0.471,
+ "ju_classes": {
+  "oob": [
+   26435,
+   20412
+  ],
+  "uaf": [
+   520,
+   520
+  ],
+  "double_free": [
+   1644,
+   1644
+  ],
+  "null_deref": [
+   2090,
+   1930
+  ],
+  "int_overflow": [
+   17268,
+   15786
+  ]
+ }
+}

@@ -24,7 +24,7 @@ import re
 import sys
 import urllib.request
 
-REPO = "https://huggingface.co/datasets/Vyber07/cyber-security/resolve/main/"
+REPO = "https://huggingface.co/datasets/Vyber07/cyber-security/resolve/bc7a780571cb67d482250649ab573908b9557873/"
 # The same security-code file is published under three paths; all are fetched
 # so their byte-identity can be checked rather than assumed.
 FILES = {

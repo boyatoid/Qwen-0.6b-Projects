@@ -104,6 +104,10 @@ own audit → baseline → finetune → attack → lift-eval cycle.
   - `int_overflow` (190/191, when it leads to a memory error)
 - **Head:** classification head plus calibrated P(vulnerable). No generation (old repo PLAN.md §6).
 - **Metrics:**
+  - **PrimeVul pair-wise accuracy is primary** (Phase 1: it's the only metric that length can't
+    inflate).
+  - Report unpaired metrics **per length band**, on the full test set and on the
+    **unseen-project subset** (4,635 functions, 70 vulnerable, 68 pairs).
   - Recall@k per file and recall at a fixed flag budget.
   - Vulnerable-class F1 with bootstrap CIs, and macro-F1 over the bug types.
   - PrimeVul **pair-wise accuracy**: does the model score the buggy version above its own fix?
@@ -111,7 +115,24 @@ own audit → baseline → finetune → attack → lift-eval cycle.
 
 ## 2. Phases
 
-### Phase 1: Data forensics (`audit_vyber07.py`, `audit_code_data.py`)
+### Phase 1: Data forensics (`audit_vyber07.py`, `audit_code_data.py`) ✅ **done**
+
+> **Outcome** ([Vyber07 report](tasks/memsafe/reports/vyber07_audit.md),
+> [PrimeVul/Juliet report](tasks/memsafe/reports/code_data_audit.md)):
+> - Vyber07: **no-go**. 0 labeled functions; it's model-generated chat transcripts.
+> - `ASSERT-KTH/PrimeVul` mirror: **labels inverted** (82,013 shared functions with identical
+>   text, 0 matching labels). Never use it.
+> - PrimeVul v0.1 (`Andrefty` mirror): usable.
+>   - **Length alone gets AUC 0.824** on the unpaired test set, and points the wrong way inside
+>     pairs (the vulnerable side is longer in only 10.8% of them).
+>   - 56% of vulnerable functions exceed 512 tokens.
+>   - About half of its vulnerabilities aren't memory bugs.
+> - Juliet: usable after scrubbing. **14% of rows are undecidable** (bad == good once the
+>   shortcuts are removed), and the mirror's split leaks 47%.
+>
+> The changes these force are folded into §1, Phase 2, Phase 3 and Phase 4 below.
+
+The original Phase 1 spec:
 1. The user accepts the HF gate and sets `HF_TOKEN`. Download only the `security-code__*` files
    and the README with `hf_hub_download`. Don't download 16 GB.
 2. For Vyber07, report:
@@ -129,7 +150,16 @@ own audit → baseline → finetune → attack → lift-eval cycle.
    **Juliet C/C++ 1.3** (memory CWEs). Check for leakage between them and duplicates across projects.
 
 ### Phase 2: Cleaning and splits (`prepare_data.py`, `verify_splits.py`)
-- Map CWEs to the classes. Drop CWEs that don't fit.
+- Map CWEs to the classes with `tasks/memsafe/scripts/classes.py`. A vulnerable function with
+  a non-memory CWE is **excluded, never a negative**.
+  - Optional, train only: relabel the 396 "other" rows whose CVE text names a memory bug.
+- Remove the train→valid/test duplicates and the 52 label-conflicting texts.
+- Juliet:
+  - Drop the 14,113 rows that are undecidable after scrubbing.
+  - De-duplicate templated variants.
+  - Cap Juliet's share of the training mix (oob/int_overflow would otherwise swamp the real data).
+- `verify_splits.py` asserts a 2–4% vulnerable rate on PrimeVul splits, to catch inverted
+  mirrors like ASSERT-KTH.
 - **Remove Juliet's shortcuts:**
   - Strip comments (`FLAW` / `FIX`).
   - Rename identifiers containing `bad`, `good`, `G2B`, `B2G` or `CWE`.
@@ -142,7 +172,7 @@ own audit → baseline → finetune → attack → lift-eval cycle.
   files with SHA-256 hashes in `MANIFEST.json`.
 
 ### Phase 3: Baselines
-- Majority-class baseline and TF-IDF over code tokens + LogReg.
+- Majority-class baseline, a **length-only baseline** (AUC 0.824 to beat; below chance on pairs), and TF-IDF over code tokens + LogReg.
 - **cppcheck and flawfinder** on the same functions. A static analyser is the bar any "AI bug
   hunter" must beat, and the caller could run one itself.
 - Reuse `compare_models.py` (McNemar + paired bootstrap) and `threshold_sensitivity.py` unchanged.
@@ -150,7 +180,8 @@ own audit → baseline → finetune → attack → lift-eval cycle.
 ### Phase 4: Finetunes and the size/speed tradeoff
 - **Qwen3-0.6B (primary):**
   - Port `train_qwen.py` (same hand-written loop, LoRA, `--smoke`, metrics JSON). Change the
-    labels and set `max_len` to 1024–2048.
+    labels, set `max_len` to 2048, and add sliding windows with max-pooling for longer functions
+    (18% of vulnerable functions exceed 2048 tokens).
   - Also try a **full finetune or a higher LoRA rank**. Code bugs need more capacity than spam did.
   - Keep the classification head, which means no thinking tokens at inference (old PLAN.md §6).
     The model's "reasoning" lives in its weights; at inference it does one forward pass per function.
