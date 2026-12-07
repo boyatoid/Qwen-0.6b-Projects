@@ -17,7 +17,7 @@ Future candidates: injection in web code, crypto misuse, race/TOCTOU, unsafe
 deserialisation, secrets.
 
 ## Status (memsafe)
-- [ ] Phase 1: data forensics. Audit `Vyber07/cyber-security`, then PrimeVul + Juliet.
+- [~] Phase 1: data forensics. Vyber07 audited: **no-go**, 0 labeled functions ([report](tasks/memsafe/reports/vyber07_audit.md)). PrimeVul + Juliet next.
 - [ ] Phase 2: cleaning and leak-free splits
 - [ ] Phase 3: baselines (TF-IDF, cppcheck, flawfinder)
 - [ ] Phase 4: Qwen3-0.6B and a ~125M encoder; more languages; GLM 5.3 distillation if needed
