@@ -1,0 +1,38 @@
+[
+ {
+  "a": "enc-pv",
+  "b": "enc-mbert-pv",
+  "mcnemar": {
+   "only_a_right": 492,
+   "only_b_right": 433,
+   "p": 0.05645823631562847
+  },
+  "auc": {
+   "diff": 0.0286,
+   "ci95": [
+    0.0111,
+    0.0485
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "ap": {
+   "diff": -0.0014,
+   "ci95": [
+    -0.016,
+    0.0103
+   ],
+   "p_diff_le_0": 0.589,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": -0.0354,
+   "ci95": [
+    -0.1,
+    0.0312
+   ],
+   "p_diff_le_0": 0.8505,
+   "verdict": "not resolved"
+  }
+ }
+]

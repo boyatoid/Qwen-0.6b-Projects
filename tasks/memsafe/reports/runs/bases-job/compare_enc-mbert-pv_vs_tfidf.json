@@ -1,0 +1,38 @@
+[
+ {
+  "a": "tfidf",
+  "b": "enc-mbert-pv",
+  "mcnemar": {
+   "only_a_right": 862,
+   "only_b_right": 221,
+   "p": 7.52480479002285e-90
+  },
+  "auc": {
+   "diff": -0.0282,
+   "ci95": [
+    -0.0474,
+    -0.0083
+   ],
+   "p_diff_le_0": 0.998,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0749,
+   "ci95": [
+    -0.1099,
+    -0.0463
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.0771,
+   "ci95": [
+    0.0,
+    0.1562
+   ],
+   "p_diff_le_0": 0.03,
+   "verdict": "not resolved"
+  }
+ }
+]

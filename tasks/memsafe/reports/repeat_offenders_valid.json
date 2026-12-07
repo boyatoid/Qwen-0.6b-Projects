@@ -102,34 +102,65 @@
     ]
    ]
   },
-  "enc-pv-juliet": {
-   "auc": 0.7689,
-   "ap": 0.0543,
-   "auc_rest": 0.7643,
-   "ap_rest": 0.044,
+  "enc-mbert-pv": {
+   "auc": 0.7917,
+   "ap": 0.0529,
+   "auc_rest": 0.7689,
+   "ap_rest": 0.0399,
    "ap_rest_ci95": [
-    0.0331,
-    0.0622
+    0.0311,
+    0.0546
    ],
-   "auc_repeat": 0.6135,
-   "top1pct_hits": 27,
-   "top1pct_hits_repeat": 11,
+   "auc_repeat": 0.6729,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 6,
    "top1pct_projects": [
     [
-     "fontforge",
-     20
+     "ImageMagick6",
+     33
     ],
     [
-     "linux",
-     20
+     "ImageMagick",
+     32
+    ],
+    [
+     "fontforge",
+     11
     ],
     [
      "gpac",
-     19
+     11
+    ]
+   ]
+  },
+  "enc-ettin-pv": {
+   "auc": 0.7529,
+   "ap": 0.0503,
+   "auc_rest": 0.7315,
+   "ap_rest": 0.0365,
+   "ap_rest_ci95": [
+    0.0293,
+    0.0477
+   ],
+   "auc_repeat": 0.6573,
+   "top1pct_hits": 20,
+   "top1pct_hits_repeat": 7,
+   "top1pct_projects": [
+    [
+     "hhvm",
+     16
     ],
     [
-     "openjpeg",
-     13
+     "vim",
+     11
+    ],
+    [
+     "ImageMagick",
+     11
+    ],
+    [
+     "bash",
+     10
     ]
    ]
   }

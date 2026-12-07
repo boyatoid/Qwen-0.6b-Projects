@@ -102,34 +102,65 @@
     ]
    ]
   },
-  "enc-pv-juliet": {
-   "auc": 0.7978,
-   "ap": 0.0638,
-   "auc_rest": 0.7914,
-   "ap_rest": 0.0487,
+  "enc-mbert-pv": {
+   "auc": 0.8099,
+   "ap": 0.0562,
+   "auc_rest": 0.794,
+   "ap_rest": 0.0393,
    "ap_rest_ci95": [
-    0.0377,
-    0.0674
+    0.0317,
+    0.0508
    ],
-   "auc_repeat": 0.7228,
-   "top1pct_hits": 27,
-   "top1pct_hits_repeat": 8,
+   "auc_repeat": 0.7411,
+   "top1pct_hits": 18,
+   "top1pct_hits_repeat": 10,
    "top1pct_projects": [
     [
      "ImageMagick6",
-     21
+     63
     ],
     [
-     "vim",
+     "ImageMagick",
+     28
+    ],
+    [
+     "xorg-xserver",
      19
     ],
     [
-     "radare2",
+     "vim",
+     16
+    ]
+   ]
+  },
+  "enc-ettin-pv": {
+   "auc": 0.774,
+   "ap": 0.0614,
+   "auc_rest": 0.7677,
+   "ap_rest": 0.0456,
+   "ap_rest_ci95": [
+    0.0355,
+    0.063
+   ],
+   "auc_repeat": 0.6882,
+   "top1pct_hits": 33,
+   "top1pct_hits_repeat": 12,
+   "top1pct_projects": [
+    [
+     "vim",
+     37
+    ],
+    [
+     "ImageMagick6",
+     24
+    ],
+    [
+     "ImageMagick",
      17
     ],
     [
-     "gpac",
-     16
+     "linux",
+     10
     ]
    ]
   }

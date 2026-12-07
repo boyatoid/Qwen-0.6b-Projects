@@ -1,0 +1,38 @@
+[
+ {
+  "a": "length",
+  "b": "enc-mbert-pv",
+  "mcnemar": {
+   "only_a_right": 581,
+   "only_b_right": 743,
+   "p": 9.428476405019365e-06
+  },
+  "auc": {
+   "diff": 0.0004,
+   "ci95": [
+    -0.0154,
+    0.0165
+   ],
+   "p_diff_le_0": 0.486,
+   "verdict": "not resolved"
+  },
+  "ap": {
+   "diff": -0.0116,
+   "ci95": [
+    -0.0267,
+    -0.0001
+   ],
+   "p_diff_le_0": 0.9765,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.4417,
+   "ci95": [
+    0.3708,
+    0.5083
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  }
+ }
+]

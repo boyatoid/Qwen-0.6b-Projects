@@ -1,0 +1,182 @@
+{
+ "enc-mbert-pv vs tfidf": {
+  "a": "tfidf",
+  "b": "enc-mbert-pv",
+  "mcnemar": {
+   "only_a_right": 862,
+   "only_b_right": 221,
+   "p": 7.52480479002285e-90
+  },
+  "auc": {
+   "diff": -0.0282,
+   "ci95": [
+    -0.0474,
+    -0.0083
+   ],
+   "p_diff_le_0": 0.998,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0749,
+   "ci95": [
+    -0.1099,
+    -0.0463
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.0771,
+   "ci95": [
+    0.0,
+    0.1562
+   ],
+   "p_diff_le_0": 0.03,
+   "verdict": "not resolved"
+  }
+ },
+ "enc-mbert-pv vs length": {
+  "a": "length",
+  "b": "enc-mbert-pv",
+  "mcnemar": {
+   "only_a_right": 581,
+   "only_b_right": 743,
+   "p": 9.428476405019365e-06
+  },
+  "auc": {
+   "diff": 0.0004,
+   "ci95": [
+    -0.0154,
+    0.0165
+   ],
+   "p_diff_le_0": 0.486,
+   "verdict": "not resolved"
+  },
+  "ap": {
+   "diff": -0.0116,
+   "ci95": [
+    -0.0267,
+    -0.0001
+   ],
+   "p_diff_le_0": 0.9765,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.4417,
+   "ci95": [
+    0.3708,
+    0.5083
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  }
+ },
+ "enc-ettin-pv vs tfidf": {
+  "a": "tfidf",
+  "b": "enc-ettin-pv",
+  "mcnemar": {
+   "only_a_right": 779,
+   "only_b_right": 221,
+   "p": 1.904257454824988e-73
+  },
+  "auc": {
+   "diff": -0.064,
+   "ci95": [
+    -0.0936,
+    -0.036
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0697,
+   "ci95": [
+    -0.1036,
+    -0.039
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.1104,
+   "ci95": [
+    0.0333,
+    0.1937
+   ],
+   "p_diff_le_0": 0.003,
+   "verdict": "B better"
+  }
+ },
+ "enc-ettin-pv vs length": {
+  "a": "length",
+  "b": "enc-ettin-pv",
+  "mcnemar": {
+   "only_a_right": 550,
+   "only_b_right": 795,
+   "p": 2.5368452620805095e-11
+  },
+  "auc": {
+   "diff": -0.0355,
+   "ci95": [
+    -0.0625,
+    -0.0095
+   ],
+   "p_diff_le_0": 0.996,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0064,
+   "ci95": [
+    -0.0261,
+    0.0117
+   ],
+   "p_diff_le_0": 0.772,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.475,
+   "ci95": [
+    0.4021,
+    0.5458
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  }
+ },
+ "enc-ettin-pv vs enc-mbert-pv": {
+  "a": "enc-mbert-pv",
+  "b": "enc-ettin-pv",
+  "mcnemar": {
+   "only_a_right": 410,
+   "only_b_right": 493,
+   "p": 0.00632542285946924
+  },
+  "auc": {
+   "diff": -0.0359,
+   "ci95": [
+    -0.0579,
+    -0.0166
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": 0.0052,
+   "ci95": [
+    -0.0067,
+    0.0184
+   ],
+   "p_diff_le_0": 0.1985,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.0333,
+   "ci95": [
+    -0.0292,
+    0.1
+   ],
+   "p_diff_le_0": 0.1695,
+   "verdict": "not resolved"
+  }
+ }
+}

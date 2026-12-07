@@ -1,0 +1,38 @@
+[
+ {
+  "a": "length",
+  "b": "enc-ettin-pv",
+  "mcnemar": {
+   "only_a_right": 550,
+   "only_b_right": 795,
+   "p": 2.5368452620805095e-11
+  },
+  "auc": {
+   "diff": -0.0355,
+   "ci95": [
+    -0.0625,
+    -0.0095
+   ],
+   "p_diff_le_0": 0.996,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0064,
+   "ci95": [
+    -0.0261,
+    0.0117
+   ],
+   "p_diff_le_0": 0.772,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.475,
+   "ci95": [
+    0.4021,
+    0.5458
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  }
+ }
+]

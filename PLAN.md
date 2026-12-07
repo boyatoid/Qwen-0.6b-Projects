@@ -285,6 +285,14 @@ The original Phase 1 spec:
       functions (1.3%) whose project + name is vulnerable in train. They account for 38 of its 50
       top-1% hits. Without them, AP is 0.054 for TF-IDF against 0.044–0.049 for the encoder,
       within CIs. Future reports add these columns next to the unchanged bar.
+  - **Base comparison** (`memsafe-encoder-bases` @ `c88dc28`, 65 min): ModernBERT-base and
+    Ettin-150m against UniXcoder, PrimeVul only, lr 5e-5. No pair-accuracy difference is
+    significant (test pair 0.562 / 0.596 / 0.598).
+    - ModernBERT's validation-picked checkpoint (epoch 1) ties length on AUC. The mean-of-AUC-
+      and-pair selection rule rewards the length shortcut, so future runs select on validation
+      pair accuracy.
+    - **UniXcoder stays the encoder.** It's the cheapest and as good as either. Four different
+      bases/sizes land within ~0.05 on pairs, so the training signal is the bottleneck.
 - **Size/speed table**, one row per model, measured under the thread cap:
   - Params, fp32 and int8 disk size, and peak RAM.
   - Functions per second.

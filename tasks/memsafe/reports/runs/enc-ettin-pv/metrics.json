@@ -1,0 +1,173 @@
+{
+ "enc-ettin-pv": {
+  "model": "enc-ettin-pv",
+  "threshold": 0.39865660667419434,
+  "auc": 0.7739976025132276,
+  "ap": 0.06140560928215166,
+  "pair_acc": 0.5958333333333333,
+  "pairs": 240,
+  "P-C": 0.03333333333333333,
+  "P-V": 0.20833333333333334,
+  "P-B": 0.7583333333333333,
+  "P-R": 0.0,
+  "at_threshold": {
+   "precision": 0.08845738942826321,
+   "recall": 0.2645161290322581,
+   "f1": 0.13257881972514146,
+   "fpr": 0.034928902116402115,
+   "flagged": 927,
+   "tp": 82,
+   "fp": 845,
+   "fn": 228,
+   "tn": 23347
+  },
+  "recall_at_budget": {
+   "1%": 0.1064516129032258,
+   "5%": 0.2903225806451613,
+   "10%": 0.4258064516129032
+  },
+  "by_length": {
+   "Q1": {
+    "auc": 0.7213066716676825,
+    "vulnerable": 7,
+    "n": 6101
+   },
+   "Q2": {
+    "auc": 0.6388249644747929,
+    "vulnerable": 26,
+    "n": 6143
+   },
+   "Q3": {
+    "auc": 0.6693448105520762,
+    "vulnerable": 58,
+    "n": 6131
+   },
+   "Q4": {
+    "auc": 0.6690997115589727,
+    "vulnerable": 219,
+    "n": 6127
+   }
+  },
+  "unseen_project": {
+   "auc": 0.7718849684661651,
+   "ap": 0.03969628639910982,
+   "pair_acc": 0.6176470588235294,
+   "pairs": 34
+  },
+  "type_macro_f1": 0.3255837472843784,
+  "type_accuracy": 0.5483870967741935,
+  "type_f1": {
+   "double_free": 0.0,
+   "int_overflow": 0.2264,
+   "null_deref": 0.4118,
+   "oob": 0.7003,
+   "uaf": 0.2895
+  },
+  "type_support": {
+   "int_overflow": 26,
+   "null_deref": 47,
+   "oob": 187,
+   "uaf": 38,
+   "double_free": 12
+  },
+  "ci95": {
+   "auc": [
+    0.7454,
+    0.8029
+   ],
+   "ap": [
+    0.0508,
+    0.0797
+   ],
+   "f1": [
+    0.1094,
+    0.1559
+   ],
+   "recall": [
+    0.2161,
+    0.313
+   ],
+   "precision": [
+    0.073,
+    0.1047
+   ],
+   "pair_acc": [
+    0.5375,
+    0.6542
+   ]
+  },
+  "run": {
+   "config": {
+    "arch": "encoder",
+    "model": "jhu-clsp/ettin-encoder-150m",
+    "data": "/tmp/repo/tasks/memsafe/data/processed",
+    "train": "primevul",
+    "juliet_variant": "clean",
+    "juliet_cap": 1.0,
+    "neg_ratio": 8.0,
+    "pair_loss": 1.0,
+    "type_weight": "sqrt",
+    "epochs": 3,
+    "lr": 5e-05,
+    "warmup": 0.05,
+    "wd": 0.01,
+    "max_len": 1024,
+    "stride": 896,
+    "tokens_per_batch": 8192,
+    "tokens_per_step": 32768,
+    "eval_tokens_per_batch": 32768,
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "no_grad_ckpt": false,
+    "grad_ckpt": false,
+    "pad_mask": false,
+    "val_neg": 3000,
+    "max_steps": null,
+    "eval_limit": null,
+    "no_boot": false,
+    "no_save_adapter": false,
+    "device": null,
+    "seed": 42,
+    "tag": "enc-ettin-pv",
+    "out": "/kaggle/working/outputs",
+    "smoke": false
+   },
+   "device": "cuda",
+   "trainable_params": 149609478,
+   "total_params": 149609478,
+   "window_code_tokens": 1022,
+   "history": [
+    {
+     "epoch": 1,
+     "ce": 0.5999,
+     "pair": 0.6882,
+     "val_auc": 0.7859,
+     "val_pair_acc": 0.5167,
+     "minutes": 16.0
+    },
+    {
+     "epoch": 2,
+     "ce": 0.4944,
+     "pair": 0.5931,
+     "val_auc": 0.7468,
+     "val_pair_acc": 0.6673,
+     "minutes": 16.2
+    },
+    {
+     "epoch": 3,
+     "ce": 0.4539,
+     "pair": 0.4531,
+     "val_auc": 0.743,
+     "val_pair_acc": 0.6933,
+     "minutes": 16.1
+    }
+   ],
+   "best_epoch": 3,
+   "train_minutes": 49.1,
+   "eval_minutes": 14.3,
+   "optimizer_steps": 735,
+   "comparable_to_baselines": true
+  }
+ }
+}

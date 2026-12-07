@@ -40,6 +40,7 @@ deserialisation, secrets.
         buggy-vs-fixed pairs**.
       - It loses to TF-IDF on AUC/AP. Most of TF-IDF's AP comes from function names that were
         vulnerable in train ("repeat offenders").
+      - Newer bases (ModernBERT-base, Ettin-150m) did no better on pairs than UniXcoder.
     - Qwen test so far: `qwen-pv` pair accuracy 0.642 [0.583, 0.702], AUC 0.825, AP 0.056.
     - Data comes from private Kaggle datasets that are verified against `MANIFEST.json`.
     - The setup fixes and probe numbers are in `PLAN.md`, Phase 4.
