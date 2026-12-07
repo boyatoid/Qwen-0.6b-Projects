@@ -1,0 +1,137 @@
+{
+ "split": "valid",
+ "n": 23562,
+ "vulnerable": 335,
+ "repeat_offenders": {
+  "n": 361,
+  "vulnerable": 69,
+  "vuln_rate": 0.1911,
+  "rest_vuln_rate": 0.0115
+ },
+ "models": {
+  "tfidf": {
+   "auc": 0.8226,
+   "ap": 0.1358,
+   "auc_rest": 0.7886,
+   "ap_rest": 0.0637,
+   "ap_rest_ci95": [
+    0.0489,
+    0.0887
+   ],
+   "auc_repeat": 0.7247,
+   "top1pct_hits": 61,
+   "top1pct_hits_repeat": 52,
+   "top1pct_projects": [
+    [
+     "linux",
+     30
+    ],
+    [
+     "php-src",
+     19
+    ],
+    [
+     "libxml2",
+     18
+    ],
+    [
+     "ImageMagick",
+     14
+    ]
+   ]
+  },
+  "length": {
+   "auc": 0.7768,
+   "ap": 0.0539,
+   "auc_rest": 0.7486,
+   "ap_rest": 0.0394,
+   "ap_rest_ci95": [
+    0.0313,
+    0.0527
+   ],
+   "auc_repeat": 0.6159,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 5,
+   "top1pct_projects": [
+    [
+     "ImageMagick",
+     23
+    ],
+    [
+     "sqlite",
+     15
+    ],
+    [
+     "ImageMagick6",
+     14
+    ],
+    [
+     "php-src",
+     14
+    ]
+   ]
+  },
+  "enc-pv": {
+   "auc": 0.747,
+   "ap": 0.0522,
+   "auc_rest": 0.7411,
+   "ap_rest": 0.0411,
+   "ap_rest_ci95": [
+    0.0325,
+    0.0562
+   ],
+   "auc_repeat": 0.5994,
+   "top1pct_hits": 23,
+   "top1pct_hits_repeat": 9,
+   "top1pct_projects": [
+    [
+     "gpac",
+     27
+    ],
+    [
+     "fontforge",
+     21
+    ],
+    [
+     "sqlite",
+     14
+    ],
+    [
+     "ImageMagick",
+     13
+    ]
+   ]
+  },
+  "enc-pv-juliet": {
+   "auc": 0.7689,
+   "ap": 0.0543,
+   "auc_rest": 0.7643,
+   "ap_rest": 0.044,
+   "ap_rest_ci95": [
+    0.0331,
+    0.0622
+   ],
+   "auc_repeat": 0.6135,
+   "top1pct_hits": 27,
+   "top1pct_hits_repeat": 11,
+   "top1pct_projects": [
+    [
+     "fontforge",
+     20
+    ],
+    [
+     "linux",
+     20
+    ],
+    [
+     "gpac",
+     19
+    ],
+    [
+     "openjpeg",
+     13
+    ]
+   ]
+  }
+ }
+}

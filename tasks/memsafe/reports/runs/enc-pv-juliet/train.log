@@ -1,0 +1,48 @@
+[20:02:18] device cuda: Tesla T4 cap=(7, 5) -> torch.float16
+[20:02:23] train pool: PrimeVul 1881 pairs + 612 unpaired vulnerable + 19944/168460 safe per epoch; Juliet[clean] 2493 vulnerable + 6329 safe per epoch
+[20:02:23] eval: valid 23562 rows (335 vulnerable), test 24502 (310), per-epoch selection subset 3604
+[20:02:23] class weights safe=1.00 oob=0.64 uaf=2.70 double_free=4.69 null_deref=2.48 int_overflow=2.15
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 11588.43it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: microsoft/unixcoder-base
+Key                        | Status     | 
+---------------------------+------------+-
+pooler.dense.bias          | UNEXPECTED | 
+pooler.dense.weight        | UNEXPECTED | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[20:02:36] trainable 125,934,342 / 125,934,342 (100.00%)
+[20:03:12] 269 optimizer steps/epoch x 3 epochs; ~9.66M tokens/epoch
+[20:05:13] ep 1 step 59/269 ce=1.0645 pair=0.6911 lr=2.00e-05 17,654 tok/s, peak 5.4 GiB, epoch ETA 7m10s
+[20:07:15] ep 1 step 117/269 ce=0.8827 pair=0.6995 lr=1.95e-05 17,609 tok/s, peak 5.4 GiB, epoch ETA 5m14s
+[20:09:16] ep 1 step 175/269 ce=0.8063 pair=0.7083 lr=1.85e-05 17,511 tok/s, peak 5.4 GiB, epoch ETA 3m15s
+[20:11:17] ep 1 step 232/269 ce=0.7614 pair=0.7067 lr=1.71e-05 17,438 tok/s, peak 5.4 GiB, epoch ETA 1m17s
+[20:12:35] ep 1 step 269/269 ce=0.7383 pair=0.7064 lr=1.59e-05 17,423 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[20:13:13] epoch 1/3: {'epoch': 1, 'ce': 0.7383, 'pair': 0.7064, 'val_auc': 0.7651, 'val_pair_acc': 0.5967, 'minutes': 10.0}
+[20:15:35] ep 2 step 58/269 ce=0.6908 pair=0.6411 lr=1.39e-05 17,574 tok/s, peak 5.4 GiB, epoch ETA 7m19s
+[20:17:37] ep 2 step 116/269 ce=0.6451 pair=0.6280 lr=1.16e-05 17,443 tok/s, peak 5.4 GiB, epoch ETA 5m19s
+[20:19:38] ep 2 step 174/269 ce=0.6001 pair=0.6237 lr=9.20e-06 17,413 tok/s, peak 5.4 GiB, epoch ETA 3m18s
+[20:21:39] ep 2 step 231/269 ce=0.5766 pair=0.6198 lr=6.92e-06 17,390 tok/s, peak 5.4 GiB, epoch ETA 1m19s
+[20:22:59] ep 2 step 269/269 ce=0.5701 pair=0.6212 lr=5.48e-06 17,376 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[20:23:38] epoch 2/3: {'epoch': 2, 'ce': 0.5701, 'pair': 0.6212, 'val_auc': 0.7479, 'val_pair_acc': 0.6617, 'minutes': 10.1}
+[20:26:02] ep 3 step 58/269 ce=0.5468 pair=0.5490 lr=3.51e-06 17,537 tok/s, peak 5.4 GiB, epoch ETA 7m19s
+[20:28:03] ep 3 step 116/269 ce=0.5320 pair=0.5491 lr=1.90e-06 17,460 tok/s, peak 5.4 GiB, epoch ETA 5m19s
+[20:30:05] ep 3 step 174/269 ce=0.5335 pair=0.5470 lr=7.48e-07 17,466 tok/s, peak 5.4 GiB, epoch ETA 3m18s
+[20:32:06] ep 3 step 232/269 ce=0.5512 pair=0.5465 lr=1.15e-07 17,435 tok/s, peak 5.4 GiB, epoch ETA 1m17s
+[20:33:25] ep 3 step 269/269 ce=0.5414 pair=0.5418 lr=0.00e+00 17,408 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[20:34:03] epoch 3/3: {'epoch': 3, 'ce': 0.5414, 'pair': 0.5418, 'val_auc': 0.7574, 'val_pair_acc': 0.6617, 'minutes': 10.0}
+[20:35:24]   scoring valid: 36% (69,664 tok/s, ETA 1m45s)
+[20:36:24]   scoring valid: 70% (67,196 tok/s, ETA 0m51s)
+[20:38:40]   scoring test: 34% (71,647 tok/s, ETA 1m56s)
+[20:39:40]   scoring test: 64% (67,620 tok/s, ETA 1m07s)
+[20:40:40]   scoring test: 95% (66,884 tok/s, ETA 0m08s)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.34it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.34it/s]
+[20:41:14] TEST enc-pv-juliet: auc=0.7978 [0.7725, 0.823] ap=0.0638 pair_acc=0.5958 [0.5396, 0.6542] f1=0.1282 recall@5%=0.3000 type_macro_f1=0.322
+[20:41:14] bar (reports/baselines.md): pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374
+[20:41:14] wrote /kaggle/working/outputs/enc-pv-juliet

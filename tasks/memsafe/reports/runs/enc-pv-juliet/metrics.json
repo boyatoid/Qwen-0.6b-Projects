@@ -1,0 +1,174 @@
+{
+ "enc-pv-juliet": {
+  "model": "enc-pv-juliet",
+  "threshold": 0.42878979444503784,
+  "auc": 0.7978416618663595,
+  "ap": 0.06376647029747003,
+  "pair_acc": 0.5958333333333333,
+  "pairs": 240,
+  "P-C": 0.025,
+  "P-V": 0.24583333333333332,
+  "P-B": 0.725,
+  "P-R": 0.004166666666666667,
+  "at_threshold": {
+   "precision": 0.08226691042047532,
+   "recall": 0.2903225806451613,
+   "f1": 0.1282051282051282,
+   "fpr": 0.041501322751322754,
+   "flagged": 1094,
+   "tp": 90,
+   "fp": 1004,
+   "fn": 220,
+   "tn": 23188
+  },
+  "recall_at_budget": {
+   "1%": 0.08709677419354839,
+   "5%": 0.3,
+   "10%": 0.45483870967741935
+  },
+  "by_length": {
+   "Q1": {
+    "auc": 0.7000679825589573,
+    "vulnerable": 7,
+    "n": 6101
+   },
+   "Q2": {
+    "auc": 0.7311842154902479,
+    "vulnerable": 26,
+    "n": 6143
+   },
+   "Q3": {
+    "auc": 0.6744806009641318,
+    "vulnerable": 58,
+    "n": 6131
+   },
+   "Q4": {
+    "auc": 0.6874619353681873,
+    "vulnerable": 219,
+    "n": 6127
+   }
+  },
+  "unseen_project": {
+   "auc": 0.7907626561472716,
+   "ap": 0.07004181336934084,
+   "pair_acc": 0.7058823529411765,
+   "pairs": 34
+  },
+  "type_macro_f1": 0.32216390948644047,
+  "type_accuracy": 0.47419354838709676,
+  "type_f1": {
+   "double_free": 0.0,
+   "int_overflow": 0.3404,
+   "null_deref": 0.3119,
+   "oob": 0.6211,
+   "uaf": 0.3373
+  },
+  "type_support": {
+   "int_overflow": 26,
+   "null_deref": 47,
+   "oob": 187,
+   "uaf": 38,
+   "double_free": 12
+  },
+  "ci95": {
+   "auc": [
+    0.7725,
+    0.823
+   ],
+   "ap": [
+    0.0522,
+    0.085
+   ],
+   "f1": [
+    0.1068,
+    0.1492
+   ],
+   "recall": [
+    0.2387,
+    0.3387
+   ],
+   "precision": [
+    0.0686,
+    0.0957
+   ],
+   "pair_acc": [
+    0.5396,
+    0.6542
+   ]
+  },
+  "juliet_valid_auc": 0.9876268830039232,
+  "run": {
+   "config": {
+    "arch": "encoder",
+    "model": "microsoft/unixcoder-base",
+    "data": "/tmp/repo/tasks/memsafe/data/processed",
+    "train": "primevul+juliet",
+    "juliet_variant": "clean",
+    "juliet_cap": 1.0,
+    "neg_ratio": 8.0,
+    "pair_loss": 1.0,
+    "type_weight": "sqrt",
+    "epochs": 3,
+    "lr": 2e-05,
+    "warmup": 0.05,
+    "wd": 0.01,
+    "max_len": 1024,
+    "stride": 896,
+    "tokens_per_batch": 8192,
+    "tokens_per_step": 32768,
+    "eval_tokens_per_batch": 32768,
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "no_grad_ckpt": false,
+    "grad_ckpt": false,
+    "pad_mask": false,
+    "val_neg": 3000,
+    "max_steps": null,
+    "eval_limit": null,
+    "no_boot": false,
+    "no_save_adapter": false,
+    "device": null,
+    "seed": 42,
+    "tag": "enc-pv-juliet",
+    "out": "/kaggle/working/outputs",
+    "smoke": false
+   },
+   "device": "cuda",
+   "trainable_params": 125934342,
+   "total_params": 125934342,
+   "window_code_tokens": 1020,
+   "history": [
+    {
+     "epoch": 1,
+     "ce": 0.7383,
+     "pair": 0.7064,
+     "val_auc": 0.7651,
+     "val_pair_acc": 0.5967,
+     "minutes": 10.0
+    },
+    {
+     "epoch": 2,
+     "ce": 0.5701,
+     "pair": 0.6212,
+     "val_auc": 0.7479,
+     "val_pair_acc": 0.6617,
+     "minutes": 10.1
+    },
+    {
+     "epoch": 3,
+     "ce": 0.5414,
+     "pair": 0.5418,
+     "val_auc": 0.7574,
+     "val_pair_acc": 0.6617,
+     "minutes": 10.0
+    }
+   ],
+   "best_epoch": 3,
+   "train_minutes": 30.9,
+   "eval_minutes": 7.2,
+   "optimizer_steps": 807,
+   "comparable_to_baselines": true
+  }
+ }
+}

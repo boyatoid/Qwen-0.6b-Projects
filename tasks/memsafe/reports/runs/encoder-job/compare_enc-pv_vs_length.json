@@ -1,0 +1,38 @@
+[
+ {
+  "a": "length",
+  "b": "enc-pv",
+  "mcnemar": {
+   "only_a_right": 455,
+   "only_b_right": 676,
+   "p": 5.3042272575020915e-11
+  },
+  "auc": {
+   "diff": -0.0283,
+   "ci95": [
+    -0.0527,
+    -0.0046
+   ],
+   "p_diff_le_0": 0.9915,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0102,
+   "ci95": [
+    -0.0294,
+    0.0084
+   ],
+   "p_diff_le_0": 0.8675,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.4771,
+   "ci95": [
+    0.4021,
+    0.5459
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  }
+ }
+]

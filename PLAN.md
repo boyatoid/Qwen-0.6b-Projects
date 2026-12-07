@@ -273,9 +273,18 @@ The original Phase 1 spec:
     in the commit.
   - `memsafe_encoder.ipynb` (`_build_notebook.py --only encoder`) runs `enc-pv` and
     `enc-pv-juliet`, one per GPU.
-  - **Running on Kaggle** since ~20:10 UTC, Dec 7, as `boyatoid/memsafe-encoder`, in a second
-    batch session alongside the Qwen job. Pinned to commit `9088bc1`, 3 epochs, data from
-    `qwen-memsafe-processed`.
+  - **Trained** on Kaggle (`boyatoid/memsafe-encoder`, commit `9088bc1`, 3 epochs, 40 min for
+    both runs). Full report: [`reports/encoder.md`](tasks/memsafe/reports/encoder.md).
+    - **Bar 1 passed:** test pair accuracy is 0.598 [0.540, 0.656] (enc-pv) and 0.596
+      [0.540, 0.654] (+ Juliet), and +0.11 over TF-IDF in a paired test. It's the first model
+      here that beats chance on buggy-vs-fixed pairs.
+    - **Bar 2 failed:** ΔAUC −0.057 and ΔAP −0.074 vs TF-IDF (TF-IDF better), and AUC is also
+      below length alone.
+    - **Juliet:** AUC +0.017 (significant), type macro-F1 0.24 → 0.32, no change on pairs.
+    - **Post hoc, `scripts/repeat_offenders.py`:** most of TF-IDF's AP comes from 330 test
+      functions (1.3%) whose project + name is vulnerable in train. They account for 38 of its 50
+      top-1% hits. Without them, AP is 0.054 for TF-IDF against 0.044–0.049 for the encoder,
+      within CIs. Future reports add these columns next to the unchanged bar.
 - **Size/speed table**, one row per model, measured under the thread cap:
   - Params, fp32 and int8 disk size, and peak RAM.
   - Functions per second.

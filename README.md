@@ -11,7 +11,7 @@ at a time, and each is light enough not to slow anything else on the machine.
 
 | Model | Task | Languages | Status |
 |---|---|---|---|
-| `memsafe` | Flags functions with memory-safety bugs (OOB, use-after-free, double free, NULL deref, integer overflow) | C, C++, ObjC; Rust/Go `unsafe` in v1.1 | Planning |
+| `memsafe` | Flags functions with memory-safety bugs (OOB, use-after-free, double free, NULL deref, integer overflow) | C, C++, ObjC; Rust/Go `unsafe` in v1.1 | Training (Phase 4) |
 
 Future candidates: injection in web code, crypto misuse, race/TOCTOU, unsafe
 deserialisation, secrets.
@@ -35,8 +35,12 @@ deserialisation, secrets.
   - In progress:
     - The Qwen runs (PrimeVul; + Juliet clean; + Juliet shortcut control) are training on
       Kaggle.
-    - The UniXcoder encoder runs (PrimeVul; + Juliet clean) are training in a second Kaggle
-      session.
+    - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.
+      - Test pair accuracy is 0.60 [0.54, 0.66]: **the first model to beat chance on
+        buggy-vs-fixed pairs**.
+      - It loses to TF-IDF on AUC/AP. Most of TF-IDF's AP comes from function names that were
+        vulnerable in train ("repeat offenders").
+    - Qwen test so far: `qwen-pv` pair accuracy 0.642 [0.583, 0.702], AUC 0.825, AP 0.056.
     - Data comes from private Kaggle datasets that are verified against `MANIFEST.json`.
     - The setup fixes and probe numbers are in `PLAN.md`, Phase 4.
 - [ ] Phase 5: packaging (CLI + MCP) and the caller-lift evaluation

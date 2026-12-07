@@ -1,0 +1,38 @@
+[
+ {
+  "a": "tfidf",
+  "b": "enc-pv",
+  "mcnemar": {
+   "only_a_right": 801,
+   "only_b_right": 219,
+   "p": 1.8917012721005977e-78
+  },
+  "auc": {
+   "diff": -0.0568,
+   "ci95": [
+    -0.0828,
+    -0.0308
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0735,
+   "ci95": [
+    -0.1086,
+    -0.042
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.1125,
+   "ci95": [
+    0.0312,
+    0.1979
+   ],
+   "p_diff_le_0": 0.004,
+   "verdict": "B better"
+  }
+ }
+]

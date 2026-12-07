@@ -1,0 +1,137 @@
+{
+ "split": "test",
+ "n": 24502,
+ "vulnerable": 310,
+ "repeat_offenders": {
+  "n": 330,
+  "vulnerable": 57,
+  "vuln_rate": 0.1727,
+  "rest_vuln_rate": 0.0105
+ },
+ "models": {
+  "tfidf": {
+   "auc": 0.838,
+   "ap": 0.1311,
+   "auc_rest": 0.8087,
+   "ap_rest": 0.054,
+   "ap_rest_ci95": [
+    0.0421,
+    0.0756
+   ],
+   "auc_repeat": 0.7718,
+   "top1pct_hits": 50,
+   "top1pct_hits_repeat": 38,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     23
+    ],
+    [
+     "tensorflow",
+     22
+    ],
+    [
+     "php-src",
+     20
+    ],
+    [
+     "vim",
+     19
+    ]
+   ]
+  },
+  "length": {
+   "auc": 0.8095,
+   "ap": 0.0678,
+   "auc_rest": 0.7888,
+   "ap_rest": 0.045,
+   "ap_rest_ci95": [
+    0.0353,
+    0.0596
+   ],
+   "auc_repeat": 0.7354,
+   "top1pct_hits": 33,
+   "top1pct_hits_repeat": 11,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     45
+    ],
+    [
+     "vim",
+     43
+    ],
+    [
+     "ImageMagick",
+     19
+    ],
+    [
+     "server",
+     15
+    ]
+   ]
+  },
+  "enc-pv": {
+   "auc": 0.7813,
+   "ap": 0.0576,
+   "auc_rest": 0.771,
+   "ap_rest": 0.0439,
+   "ap_rest_ci95": [
+    0.0333,
+    0.0622
+   ],
+   "auc_repeat": 0.7115,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 8,
+   "top1pct_projects": [
+    [
+     "gpac",
+     36
+    ],
+    [
+     "ImageMagick6",
+     31
+    ],
+    [
+     "vim",
+     19
+    ],
+    [
+     "radare2",
+     15
+    ]
+   ]
+  },
+  "enc-pv-juliet": {
+   "auc": 0.7978,
+   "ap": 0.0638,
+   "auc_rest": 0.7914,
+   "ap_rest": 0.0487,
+   "ap_rest_ci95": [
+    0.0377,
+    0.0674
+   ],
+   "auc_repeat": 0.7228,
+   "top1pct_hits": 27,
+   "top1pct_hits_repeat": 8,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     21
+    ],
+    [
+     "vim",
+     19
+    ],
+    [
+     "radare2",
+     17
+    ],
+    [
+     "gpac",
+     16
+    ]
+   ]
+  }
+ }
+}
