@@ -59,6 +59,12 @@ RUNS = {
         ("enc-pv", "--train primevul"),
         ("enc-pv-juliet", "--train primevul+juliet --juliet-variant clean"),
     ],
+    # newer encoders with heavy code pretraining (ModernBERT architecture, 22 layers), trained
+    # exactly like enc-pv except the base and lr (5e-5, ModernBERT's fine-tuning range)
+    "bases": [
+        ("enc-mbert-pv", "--model answerdotai/ModernBERT-base --lr 5e-5 --train primevul"),
+        ("enc-ettin-pv", "--model jhu-clsp/ettin-encoder-150m --lr 5e-5 --train primevul"),
+    ],
 }
 # paired comparisons run after the full notebook: (A, B) -> "does B beat A?"
 COMPARISONS = {
@@ -66,11 +72,15 @@ COMPARISONS = {
              ("qwen-pv", "qwen-pv-juliet"), ("qwen-pv-juliet", "qwen-pv-juliet-shortcut")],
     # Qwen vs encoder is tested afterwards, locally, on the downloaded score files of both jobs
     "encoder": [("tfidf", "enc-pv"), ("length", "enc-pv"), ("enc-pv", "enc-pv-juliet")],
+    # each base vs enc-pv (UniXcoder) is tested locally on the committed enc-pv scores
+    "bases": [("tfidf", "enc-mbert-pv"), ("length", "enc-mbert-pv"), ("tfidf", "enc-ettin-pv"),
+              ("length", "enc-ettin-pv"), ("enc-mbert-pv", "enc-ettin-pv")],
 }
 TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6B memory-bug classifier",
-         "encoder": "UniXcoder-base (125M) encoder tier"}
+         "encoder": "UniXcoder-base (125M) encoder tier",
+         "bases": "encoder bases: ModernBERT-base vs Ettin-150m"}
 NB_NAME = {"probe": "memsafe_qwen_probe.ipynb", "full": "memsafe_qwen.ipynb",
-           "encoder": "memsafe_encoder.ipynb"}
+           "encoder": "memsafe_encoder.ipynb", "bases": "memsafe_encoder_bases.ipynb"}
 
 
 def build(mode, commit, extra_args, juliet=True):
@@ -409,14 +419,14 @@ def main():
     ap.add_argument("--extra-args", default="", help="appended to every trainer call")
     ap.add_argument("--no-juliet", action="store_true",
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
-    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "data"],
+    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "data"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
                          "so rebuild only what you are about to push")
     a = ap.parse_args()
     commit = a.commit if a.commit is not None else subprocess.run(
         ["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    for mode in ("probe", "full", "encoder"):
+    for mode in ("probe", "full", "encoder", "bases"):
         if mode not in a.only:
             continue
         name = NB_NAME[mode]
