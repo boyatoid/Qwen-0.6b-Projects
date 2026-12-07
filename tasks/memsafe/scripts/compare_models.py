@@ -10,9 +10,10 @@ two separate CIs is a heuristic, not a test (the Spam-Or-Ham lesson). Tests:
                       label), and on d pair_acc (resampling vulnerable/patched
                       PAIRS as units). Reports the 95% CI and P(d <= 0).
 
-Scores come from reports/scores/<name>_test.npy; thresholds from the
-model's entry in reports/baselines.json or reports/static_analyzers.json
-(or a Kaggle run's metrics JSON via --extra-results).
+Scores come from reports/scores/<name>_test.npy (plus any --scores-dir, e.g. a
+Kaggle run's output folder); thresholds from the model's entry in
+reports/baselines.json or reports/static_analyzers.json (or a Kaggle run's
+metrics JSON via --extra-results).
 
 Usage
   python3 tasks/memsafe/scripts/compare_models.py --a length --b tfidf
@@ -86,6 +87,7 @@ def main():
     ap.add_argument("--b", required=True)
     ap.add_argument("--all", action="store_true", help="compare B against every other scored model")
     ap.add_argument("--extra-results", nargs="*", default=[])
+    ap.add_argument("--scores-dir", nargs="*", default=[], help="more folders holding <name>_test.npy")
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", help="write JSON here")
@@ -96,7 +98,8 @@ def main():
     y = np.array([r["target"] for r in rows])
     pairs = M.pairs_of(rows)
     S = {os.path.basename(p)[:-len("_test.npy")]: np.load(p).astype(float)
-         for p in glob.glob(os.path.join(REPORTS, "scores", "*_test.npy"))}
+         for d in [os.path.join(REPORTS, "scores")] + g.scores_dir
+         for p in glob.glob(os.path.join(d, "*_test.npy"))}
     T = thresholds(g.extra_results)
     others = sorted(n for n in S if n != g.b and n in T) if g.all else [g.a]
     res = []

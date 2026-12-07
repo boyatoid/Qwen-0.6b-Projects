@@ -1,0 +1,504 @@
+#!/usr/bin/env python3
+"""Phase 4: Qwen3-0.6B (LoRA) as a 6-class memory-bug classifier.
+
+A classification head (AutoModelForSequenceClassification), not generation:
+one forward pass per function window gives P(vulnerable) = 1 - P(safe) and a
+bug type. Ported from the Spam-Or-Ham train_qwen.py (hand-written loop, LoRA,
+fp16 autocast on T4, best-epoch restore, --smoke), with what this task needs:
+
+Sampling (fresh every epoch, shuffled: PrimeVul files list vulnerable rows first)
+  * every PrimeVul vulnerable function
+  * its patched twin, kept in the SAME micro-batch as a pair unit
+  * --neg-ratio x (#vulnerable) random unpaired safe functions
+  * optionally Juliet (clean or shortcut), at most --juliet-cap x (#PrimeVul
+    vulnerable) vulnerable Juliet rows, keeping Juliet's own safe ratio
+Loss
+  * cross-entropy over the 6 classes (bug classes sqrt-inverse-frequency weighted)
+  * + --pair-loss x softplus(-(s_vuln - s_patched)) over pairs, where
+    s = logsumexp(bug logits) - safe logit. This is the term that targets
+    pair accuracy, the metric no Phase 3 baseline could lift above 0.5.
+Long functions (18% of vulnerable train functions exceed 2048 tokens)
+  * train: a pair's window is centred on the region where the two sides differ
+    (common token prefix/suffix stripped); other long functions get a random
+    window each epoch
+  * eval: sliding windows (--stride), P(vulnerable) max-pooled over windows
+Batching: micro-batches packed to --tokens-per-batch padded tokens (length
+bucketed), grouped into optimizer steps of >= --tokens-per-step real tokens.
+
+Model selection: per epoch on a fixed valid subset (all pairs, all vulnerable,
+--val-neg random safe) by mean(pair_acc, auc). Final numbers come from
+metrics.evaluate() on the FULL valid (threshold) and test sets, so they are
+directly comparable with reports/baselines.json.
+
+Outputs (<out>/<tag>/): metrics.json as {tag: result} (feeds
+compare_models.py --extra-results), <tag>_{valid,test}.npy scores,
+<tag>_test_types.json, history, and the LoRA adapter (incl. the score head).
+
+Examples
+  python3 tasks/memsafe/scripts/train_qwen.py --smoke                 # CPU check
+  python3 tasks/memsafe/scripts/train_qwen.py --tag qwen-pv
+  python3 tasks/memsafe/scripts/train_qwen.py --train primevul+juliet --tag qwen-pv-juliet
+  python3 tasks/memsafe/scripts/train_qwen.py --train primevul+juliet --juliet-variant shortcut \
+      --tag qwen-pv-juliet-shortcut
+"""
+import argparse
+import collections
+import json
+import math
+import os
+import random
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import metrics as M  # noqa: E402
+from classes import CLASSES  # noqa: E402
+
+DATA = os.path.normpath(os.path.join(HERE, "..", "data", "processed"))
+CI = {c: i for i, c in enumerate(CLASSES)}
+SAFE = CI["safe"]
+
+
+def log(m):
+    print(f"[{time.strftime('%H:%M:%S')}] {m}", flush=True)
+
+
+def load(root, rel):
+    with open(os.path.join(root, rel), encoding="utf-8") as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def hms(s):
+    s = int(s)
+    return f"{s // 3600}h{s % 3600 // 60:02d}m" if s >= 3600 else f"{s // 60}m{s % 60:02d}s"
+
+
+# ----------------------------------------------------------------- windows
+
+def diff_window(a, b, L):
+    """Start offsets for windows of length L on token lists a, b, centred on where they differ."""
+    n = min(len(a), len(b))
+    p = 0
+    while p < n and a[p] == b[p]:
+        p += 1
+    q = 0
+    while q < n - p and a[-1 - q] == b[-1 - q]:
+        q += 1
+
+    def start(x):
+        if len(x) <= L:
+            return 0
+        c = (p + len(x) - q) // 2
+        return max(0, min(c - L // 2, len(x) - L))
+    return start(a), start(b)
+
+
+def eval_windows(ids, L, stride):
+    if len(ids) <= L:
+        return [ids]
+    starts = list(range(0, len(ids) - L + 1, stride))
+    if starts[-1] != len(ids) - L:
+        starts.append(len(ids) - L)
+    return [ids[s:s + L] for s in starts]
+
+
+# ----------------------------------------------------------------- epoch plan
+
+def pack(units, tokens_per_batch, rng, bucket=256):
+    """units: list of lists of (ids, label). Returns micro-batches (lists of units), shuffled."""
+    rng.shuffle(units)
+    batches = []
+    for i in range(0, len(units), bucket):
+        chunk = sorted(units[i:i + bucket], key=lambda u: max(len(x[0]) for x in u))
+        cur, cur_len, cur_n = [], 0, 0
+        for u in chunk:
+            ul = max(len(x[0]) for x in u)
+            nl, nn = max(cur_len, ul), cur_n + len(u)
+            if cur and nl * nn > tokens_per_batch:
+                batches.append(cur)
+                cur, nl, nn = [], ul, len(u)
+            cur.append(u)
+            cur_len, cur_n = nl, nn
+        if cur:
+            batches.append(cur)
+    rng.shuffle(batches)
+    return batches
+
+
+def group_steps(batches, tokens_per_step):
+    steps, cur, t = [], [], 0
+    for b in batches:
+        cur.append(b)
+        t += sum(len(x[0]) for u in b for x in u)
+        if t >= tokens_per_step:
+            steps.append(cur)
+            cur, t = [], 0
+    if cur:
+        steps.append(cur)
+    return steps
+
+
+# ----------------------------------------------------------------- main
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--model", default="Qwen/Qwen3-0.6B")
+    ap.add_argument("--data", default=DATA)
+    ap.add_argument("--train", default="primevul", choices=["primevul", "primevul+juliet", "juliet"])
+    ap.add_argument("--juliet-variant", default="clean", choices=["clean", "shortcut"])
+    ap.add_argument("--juliet-cap", type=float, default=1.0)
+    ap.add_argument("--neg-ratio", type=float, default=8.0)
+    ap.add_argument("--pair-loss", type=float, default=1.0)
+    ap.add_argument("--type-weight", default="sqrt", choices=["sqrt", "none"])
+    ap.add_argument("--epochs", type=int, default=3)
+    ap.add_argument("--lr", type=float, default=2e-4)
+    ap.add_argument("--warmup", type=float, default=0.05)
+    ap.add_argument("--wd", type=float, default=0.01)
+    ap.add_argument("--max-len", type=int, default=2048)
+    ap.add_argument("--stride", type=int, default=1792)
+    ap.add_argument("--tokens-per-batch", type=int, default=8192)
+    ap.add_argument("--tokens-per-step", type=int, default=32768)
+    ap.add_argument("--eval-tokens-per-batch", type=int, default=16384)
+    ap.add_argument("--lora-r", type=int, default=32)
+    ap.add_argument("--lora-alpha", type=int, default=64)
+    ap.add_argument("--lora-dropout", type=float, default=0.05)
+    ap.add_argument("--no-grad-ckpt", action="store_true")
+    ap.add_argument("--val-neg", type=int, default=3000)
+    ap.add_argument("--max-steps", type=int, default=None,
+                    help="stop each epoch after N optimizer steps (GPU probe runs)")
+    ap.add_argument("--eval-limit", type=int, default=None,
+                    help="score only a subset of valid/test (probe runs; NOT comparable)")
+    ap.add_argument("--no-boot", action="store_true")
+    ap.add_argument("--no-save-adapter", action="store_true")
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--tag", default=None)
+    ap.add_argument("--out", default="outputs")
+    ap.add_argument("--smoke", action="store_true",
+                    help="tiny subsets, 1 epoch, max_len 128, r=4: end-to-end check on CPU")
+    a = ap.parse_args()
+
+    import torch
+    import torch.nn.functional as F
+    from peft import LoraConfig, TaskType, get_peft_model
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    if a.smoke:
+        a.epochs, a.max_len, a.stride, a.lora_r, a.lora_alpha = 1, 128, 96, 4, 8
+        a.tokens_per_batch, a.tokens_per_step, a.eval_tokens_per_batch = 1024, 2048, 2048
+        a.no_save_adapter = True
+        log("SMOKE MODE: tiny subsets, 1 epoch, max_len=128, r=4")
+    tag = a.tag or ("smoke" if a.smoke else "qwen-" + a.train.replace("+", "-"))
+    od = os.path.join(a.out, tag)
+    os.makedirs(od, exist_ok=True)
+
+    random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
+    dev = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    amp = None
+    if dev.startswith("cuda"):
+        torch.cuda.manual_seed_all(a.seed)
+        cap = torch.cuda.get_device_capability(dev)
+        amp = torch.bfloat16 if cap[0] >= 8 else torch.float16  # T4 (7.5) -> fp16
+        log(f"device {dev}: {torch.cuda.get_device_name(dev)} cap={cap} -> {amp}")
+    else:
+        log("device: cpu (fine for --smoke, far too slow for a real run)")
+
+    # ------------------------------------------------------------- data
+    pv_tr = load(a.data, "primevul/train.jsonl") if a.train != "juliet" else []
+    va = load(a.data, "primevul/valid.jsonl")
+    te = load(a.data, "primevul/test.jsonl")
+    ju_tr, ju_va = [], []
+    if "juliet" in a.train:
+        ju_tr = load(a.data, f"juliet/{a.juliet_variant}/train.jsonl")
+        ju_va = load(a.data, f"juliet/{a.juliet_variant}/valid.jsonl")
+
+    def subset_eval(rows, n_pairs, n_neg, seed):
+        r = random.Random(seed)
+        pairs = M.pairs_of(rows)
+        r.shuffle(pairs)
+        keep = {i for p in pairs[:n_pairs] for i in p}
+        vul = [i for i, x in enumerate(rows) if x["target"] == 1 and i not in keep]
+        neg = [i for i, x in enumerate(rows) if x["target"] == 0 and i not in keep]
+        keep |= set(r.sample(vul, min(len(vul), n_pairs // 2)))
+        keep |= set(r.sample(neg, min(len(neg), n_neg)))
+        return [rows[i] for i in sorted(keep)]
+
+    if a.smoke:
+        r = random.Random(0)
+        pvp = collections.defaultdict(list)
+        for x in pv_tr:
+            if x["pair_id"]:
+                pvp[x["pair_id"]].append(x)
+        pids = sorted(k for k, v in pvp.items() if len(v) == 2)
+        r.shuffle(pids)
+        safe = [x for x in pv_tr if x["target"] == 0 and not x["pair_id"]]
+        pv_tr = [x for k in pids[:12] for x in pvp[k]] + r.sample(safe, 200)
+        va, te = subset_eval(va, 4, 8, 1), subset_eval(te, 4, 8, 2)
+        ju_tr, ju_va = ju_tr[:400], ju_va[:60]
+    elif a.eval_limit:
+        va = subset_eval(va, a.eval_limit // 8, a.eval_limit, 1)
+        te = subset_eval(te, a.eval_limit // 8, a.eval_limit, 2)
+
+    pv_vul = [x for x in pv_tr if x["target"] == 1]
+    pv_pairs = collections.defaultdict(dict)
+    for x in pv_tr:
+        if x["pair_id"]:
+            pv_pairs[x["pair_id"]][x["target"]] = x
+    pv_pairs = {k: v for k, v in pv_pairs.items() if 0 in v and 1 in v}
+    paired_vul = {id(v[1]) for v in pv_pairs.values()}
+    pv_single_vul = [x for x in pv_vul if id(x) not in paired_vul]
+    pv_safe = [x for x in pv_tr if x["target"] == 0 and not x["pair_id"]]
+    ju_v = [x for x in ju_tr if x["target"] == 1]
+    ju_s = [x for x in ju_tr if x["target"] == 0]
+    n_anchor = len(pv_vul) or len(ju_v)
+    n_neg = min(len(pv_safe), int(a.neg_ratio * len(pv_vul)))
+    n_ju_v = min(len(ju_v), int(a.juliet_cap * n_anchor)) if a.train == "primevul+juliet" else len(ju_v)
+    n_ju_s = min(len(ju_s), round(n_ju_v * len(ju_s) / max(1, len(ju_v))))
+    log(f"train pool: PrimeVul {len(pv_pairs)} pairs + {len(pv_single_vul)} unpaired vulnerable "
+        f"+ {n_neg}/{len(pv_safe)} safe per epoch; Juliet[{a.juliet_variant if ju_tr else '-'}] "
+        f"{n_ju_v} vulnerable + {n_ju_s} safe per epoch")
+    val_sel = subset_eval(va, 10 ** 9, a.val_neg, 3) if not a.smoke else va
+    log(f"eval: valid {len(va)} rows ({sum(x['target'] for x in va)} vulnerable), "
+        f"test {len(te)} ({sum(x['target'] for x in te)}), per-epoch selection subset {len(val_sel)}")
+
+    # class weights: safe 1; bug classes sqrt-inverse-frequency, mean weight over bug rows = 1
+    cnt = collections.Counter(x["label"] for x in pv_vul)
+    cnt.update(collections.Counter(x["label"] for x in ju_v[:n_ju_v]) if ju_v else {})
+    w = torch.ones(len(CLASSES))
+    if a.type_weight == "sqrt" and cnt:
+        raw = {c: cnt[c] ** -0.5 for c in cnt}
+        z = sum(cnt.values()) / sum(cnt[c] * raw[c] for c in cnt)
+        for c in cnt:
+            w[CI[c]] = raw[c] * z
+    log("class weights " + " ".join(f"{c}={w[i]:.2f}" for i, c in enumerate(CLASSES)))
+
+    tok = AutoTokenizer.from_pretrained(a.model)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    tok.padding_side = "right"
+    cache = {}
+
+    def ids_of(rows):
+        need = [x for x in rows if x["id"] not in cache]
+        for i in range(0, len(need), 2000):
+            ch = need[i:i + 2000]
+            for x, ids in zip(ch, tok([x["func"] for x in ch], add_special_tokens=False)["input_ids"]):
+                cache[x["id"]] = ids
+        return [cache[x["id"]] for x in rows]
+
+    def epoch_units(ep):
+        r = random.Random(a.seed * 1000 + ep)
+        L = a.max_len
+        units = []
+        for k in sorted(pv_pairs):
+            v, p = pv_pairs[k][1], pv_pairs[k][0]
+            vi, pi = ids_of([v, p])
+            sv, sp = diff_window(vi, pi, L)
+            units.append([(vi[sv:sv + L], CI[v["label"]]), (pi[sp:sp + L], SAFE)])
+        singles = pv_single_vul + r.sample(pv_safe, n_neg)
+        if ju_tr:
+            singles += r.sample(ju_v, n_ju_v) + r.sample(ju_s, n_ju_s)
+        for x, ids in zip(singles, ids_of(singles)):
+            s = r.randint(0, len(ids) - L) if len(ids) > L else 0
+            units.append([(ids[s:s + L], CI[x["label"]])])
+        for x in singles:  # keep the cache to PrimeVul pairs (reused every epoch)
+            cache.pop(x["id"], None)
+        return units
+
+    # ------------------------------------------------------------- model
+    model = AutoModelForSequenceClassification.from_pretrained(
+        a.model, num_labels=len(CLASSES), dtype=torch.float32, attn_implementation="sdpa")
+    model.config.pad_token_id = tok.pad_token_id
+    model.config.use_cache = False
+    model.config.id2label = dict(enumerate(CLASSES))
+    model.config.label2id = CI
+    model = get_peft_model(model, LoraConfig(
+        task_type=TaskType.SEQ_CLS, r=a.lora_r, lora_alpha=a.lora_alpha, lora_dropout=a.lora_dropout,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        modules_to_save=["score"]))
+    if not a.no_grad_ckpt:
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    model.to(dev)
+    params = [p for p in model.parameters() if p.requires_grad]
+    trainable = sum(p.numel() for p in params)
+    total = sum(p.numel() for p in model.parameters())
+    log(f"trainable {trainable:,} / {total:,} ({100 * trainable / total:.2f}%)")
+    w = w.to(dev)
+
+    def to_batch(seqs):
+        n, ml = len(seqs), max(len(s) for s in seqs)
+        x = torch.full((n, ml), tok.pad_token_id, dtype=torch.long)
+        m = torch.zeros((n, ml), dtype=torch.long)
+        for i, s in enumerate(seqs):
+            x[i, :len(s)] = torch.tensor(s)
+            m[i, :len(s)] = 1
+        return x.to(dev), m.to(dev)
+
+    def forward(x, m):
+        if amp:
+            with torch.autocast("cuda", dtype=amp):
+                return model(input_ids=x, attention_mask=m).logits.float()
+        return model(input_ids=x, attention_mask=m).logits.float()
+
+    @torch.no_grad()
+    def score(rows, what="", L=None):
+        """P(vulnerable) max-pooled over windows, and the bug type at the max window."""
+        model.eval()
+        L = L or a.max_len
+        wins = []  # (row idx, ids)
+        for i0 in range(0, len(rows), 4000):
+            ch = rows[i0:i0 + 4000]
+            for j, ids in enumerate(tok([x["func"] for x in ch], add_special_tokens=False)["input_ids"]):
+                wins += [(i0 + j, wi) for wi in eval_windows(ids, L, a.stride)]
+        wins.sort(key=lambda t: len(t[1]))
+        pv = np.full(len(rows), -1.0)
+        ty = np.zeros(len(rows), dtype=int)
+        tot_tok, done_tok, t0 = sum(len(t[1]) for t in wins), 0, time.time()
+        i, last = 0, time.time()
+        while i < len(wins):
+            j = i + 1  # windows are sorted by length: the last one in a batch is the longest
+            while j < len(wins) and len(wins[j][1]) * (j + 1 - i) <= a.eval_tokens_per_batch:
+                j += 1
+            x, m = to_batch([t[1] for t in wins[i:j]])
+            pr = torch.softmax(forward(x, m), -1).cpu().numpy()
+            for (ri, _), p in zip(wins[i:j], pr):
+                v = 1.0 - p[SAFE]
+                if v > pv[ri]:
+                    pv[ri] = v
+                    bug = p.copy(); bug[SAFE] = -1
+                    ty[ri] = int(bug.argmax())
+            done_tok += sum(len(t[1]) for t in wins[i:j])
+            i = j
+            if time.time() - last > 60:
+                el = time.time() - t0
+                log(f"  scoring {what}: {done_tok / tot_tok:.0%} ({done_tok / el:,.0f} tok/s, "
+                    f"ETA {hms(el * (tot_tok - done_tok) / max(1, done_tok))})")
+                last = time.time()
+        model.train()
+        return pv, [CLASSES[t] for t in ty]
+
+    def select_metrics(rows, s):
+        y = np.array([x["target"] for x in rows])
+        auc = M._safe_auc(y, s)
+        pa = M.pair_scores(s, M.pairs_of(rows))["pair_acc"] if M.pairs_of(rows) else 0.5
+        return {"auc": auc, "pair_acc": pa, "select": 0.5 * ((auc or 0.5) + pa)}
+
+    # ------------------------------------------------------------- train
+    plan0 = group_steps(pack(epoch_units(0), a.tokens_per_batch, random.Random(a.seed)), a.tokens_per_step)
+    steps_per_epoch = min(len(plan0), a.max_steps or len(plan0))
+    total_steps = steps_per_epoch * a.epochs
+    warm = max(1, int(a.warmup * total_steps))
+    opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=a.wd)
+
+    def lr_at(s):
+        if s < warm:
+            return (s + 1) / warm
+        return 0.5 * (1 + math.cos(math.pi * min(1.0, (s - warm) / max(1, total_steps - warm))))
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_at)
+    scaler = torch.amp.GradScaler("cuda", enabled=amp == torch.float16)
+    ep_tokens = sum(len(x[0]) for st in plan0 for b in st for u in b for x in u)
+    log(f"{steps_per_epoch} optimizer steps/epoch x {a.epochs} epochs; ~{ep_tokens / 1e6:.2f}M tokens/epoch")
+
+    hist, best = [], {"select": -1.0, "epoch": 0, "state": None}
+    t_start = time.time()
+    step = 0
+    for ep in range(a.epochs):
+        plan = plan0 if ep == 0 else group_steps(
+            pack(epoch_units(ep), a.tokens_per_batch, random.Random(a.seed + ep)), a.tokens_per_step)
+        plan = plan[:steps_per_epoch]
+        model.train()
+        t_ep, seen_tok, ce_sum, pl_sum, last = time.time(), 0, 0.0, 0.0, time.time()
+        for si, st in enumerate(plan):
+            n_seq = sum(len(u) for b in st for u in b)
+            n_pair = sum(1 for b in st for u in b if len(u) == 2)
+            opt.zero_grad(set_to_none=True)
+            for b in st:
+                seqs, labs, pidx = [], [], []
+                for u in b:
+                    if len(u) == 2:
+                        pidx.append((len(seqs), len(seqs) + 1))
+                    for ids, lab in u:
+                        seqs.append(ids); labs.append(lab)
+                x, m = to_batch(seqs)
+                lg = forward(x, m)
+                lab = torch.tensor(labs, device=dev)
+                ce = (F.cross_entropy(lg, lab, reduction="none") * w[lab]).sum() / n_seq
+                loss = ce
+                pl = torch.zeros((), device=dev)
+                if pidx and a.pair_loss > 0:
+                    s = torch.logsumexp(torch.cat([lg[:, :SAFE], lg[:, SAFE + 1:]], 1), 1) - lg[:, SAFE]
+                    iv = torch.tensor([p[0] for p in pidx], device=dev)
+                    ip = torch.tensor([p[1] for p in pidx], device=dev)
+                    pl = F.softplus(-(s[iv] - s[ip])).sum() / max(1, n_pair)
+                    loss = loss + a.pair_loss * pl
+                if scaler.is_enabled():
+                    scaler.scale(loss).backward()
+                else:
+                    loss.backward()
+                ce_sum += ce.item(); pl_sum += pl.item()  # each is already a per-step mean share
+                seen_tok += int(m.sum())
+            if scaler.is_enabled():
+                scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(params, 1.0)
+            if scaler.is_enabled():
+                scaler.step(opt); scaler.update()
+            else:
+                opt.step()
+            sched.step(); step += 1
+            if time.time() - last > 120 or si == len(plan) - 1:
+                el = time.time() - t_ep
+                mem = f", peak {torch.cuda.max_memory_allocated(dev) / 2**30:.1f} GiB" if amp else ""
+                log(f"ep {ep + 1} step {si + 1}/{len(plan)} ce={ce_sum / (si + 1):.4f} "
+                    f"pair={pl_sum / (si + 1):.4f} lr={sched.get_last_lr()[0]:.2e} "
+                    f"{seen_tok / el:,.0f} tok/s{mem}, epoch ETA {hms(el * (len(plan) - si - 1) / (si + 1))}")
+                last = time.time()
+        sv, _ = score(val_sel, "valid subset")
+        sm = select_metrics(val_sel, sv)
+        h = {"epoch": ep + 1, "ce": round(ce_sum / len(plan), 4), "pair": round(pl_sum / len(plan), 4),
+             "val_auc": round(sm["auc"] or 0, 4), "val_pair_acc": round(sm["pair_acc"], 4),
+             "minutes": round((time.time() - t_ep) / 60, 1)}
+        hist.append(h)
+        log(f"epoch {ep + 1}/{a.epochs}: {h}")
+        if sm["select"] > best["select"]:
+            best = {"select": sm["select"], "epoch": ep + 1,
+                    "state": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()
+                              if any(t in k for t in ("lora_", "modules_to_save"))}}
+    train_min = (time.time() - t_start) / 60
+    if best["state"] is not None and best["epoch"] != a.epochs:
+        model.load_state_dict(best["state"], strict=False)
+        log(f"restored best epoch {best['epoch']} (select={best['select']:.4f})")
+
+    # ------------------------------------------------------------- final eval
+    t_ev = time.time()
+    sva, _ = score(va, "valid")
+    ste, tyte = score(te, "test")
+    res = M.evaluate(tag, va, sva, te, ste, type_pred=tyte, boot=not a.no_boot)
+    if ju_va:
+        sj, _ = score(ju_va[:2000], "juliet valid")
+        res["juliet_valid_auc"] = M._safe_auc(np.array([x["target"] for x in ju_va[:2000]]), sj)
+    res["run"] = {"config": vars(a), "device": dev, "trainable_params": trainable,
+                  "history": hist, "best_epoch": best["epoch"], "train_minutes": round(train_min, 1),
+                  "eval_minutes": round((time.time() - t_ev) / 60, 1), "optimizer_steps": step,
+                  "comparable_to_baselines": not (a.smoke or a.eval_limit or a.max_steps)}
+    with open(os.path.join(od, "metrics.json"), "w") as f:
+        json.dump({tag: res}, f, indent=1, default=str)
+    np.save(os.path.join(od, f"{tag}_valid.npy"), sva.astype(np.float32))
+    np.save(os.path.join(od, f"{tag}_test.npy"), ste.astype(np.float32))
+    with open(os.path.join(od, f"{tag}_test_types.json"), "w") as f:
+        json.dump(tyte, f)
+    if not a.no_save_adapter:
+        model.save_pretrained(os.path.join(od, "adapter"))
+        tok.save_pretrained(os.path.join(od, "adapter"))
+    ci = res.get("ci95", {})
+    log(f"TEST {tag}: auc={res['auc']:.4f} {ci.get('auc', '')} ap={res['ap']:.4f} "
+        f"pair_acc={res['pair_acc']:.4f} {ci.get('pair_acc', '')} f1={res['at_threshold']['f1']:.4f} "
+        f"recall@5%={res['recall_at_budget']['5%']:.4f} type_macro_f1={res.get('type_macro_f1', 0):.3f}")
+    log("bar (reports/baselines.md): pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374")
+    log(f"wrote {od}")
+
+
+if __name__ == "__main__":
+    main()
