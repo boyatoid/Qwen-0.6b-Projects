@@ -273,6 +273,9 @@ The original Phase 1 spec:
     in the commit.
   - `memsafe_encoder.ipynb` (`_build_notebook.py --only encoder`) runs `enc-pv` and
     `enc-pv-juliet`, one per GPU.
+  - **Running on Kaggle** since ~20:10 UTC, Dec 7, as `boyatoid/memsafe-encoder`, in a second
+    batch session alongside the Qwen job. Pinned to commit `9088bc1`, 3 epochs, data from
+    `qwen-memsafe-processed`.
 - **Size/speed table**, one row per model, measured under the thread cap:
   - Params, fp32 and int8 disk size, and peak RAM.
   - Functions per second.

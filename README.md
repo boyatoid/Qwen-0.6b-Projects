@@ -35,6 +35,8 @@ deserialisation, secrets.
   - In progress:
     - The Qwen runs (PrimeVul; + Juliet clean; + Juliet shortcut control) are training on
       Kaggle.
+    - The UniXcoder encoder runs (PrimeVul; + Juliet clean) are training in a second Kaggle
+      session.
     - Data comes from private Kaggle datasets that are verified against `MANIFEST.json`.
     - The setup fixes and probe numbers are in `PLAN.md`, Phase 4.
 - [ ] Phase 5: packaging (CLI + MCP) and the caller-lift evaluation
