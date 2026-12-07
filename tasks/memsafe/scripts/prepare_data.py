@@ -346,14 +346,24 @@ def main():
     ap.add_argument("--raw", required=True, help="raw cache dir (audit_code_data.py layout)")
     ap.add_argument("--out", default=OUT_DEFAULT)
     ap.add_argument("--download", action="store_true")
+    ap.add_argument("--skip-juliet", action="store_true",
+                    help="build PrimeVul only and leave MANIFEST.json untouched; check with "
+                         "verify_splits.py --only primevul")
     ap.add_argument("--workers", type=int, default=max(1, os.cpu_count() or 1))
     a = ap.parse_args()
     if a.download:
-        audit.download(a.raw)
-        download_juliet(a.raw)
+        audit.download(a.raw, parts=("primevul",), jsonl_only=True)
+        if not a.skip_juliet:
+            download_juliet(a.raw)
 
     print("PrimeVul ...", flush=True)
     pv, pv_drops = primevul(a.raw)
+    if a.skip_juliet:
+        for s, R in pv.items():
+            write_jsonl(os.path.join(a.out, f"primevul/{s}.jsonl"), R)
+        write_jsonl(os.path.join(a.out, "primevul/test_paired.jsonl"), [r for r in pv["test"] if r["pair_id"]])
+        print("PrimeVul written; MANIFEST.json left as committed (verify_splits.py --only primevul)")
+        return
     print("Juliet ...", flush=True)
     ju, ju_stats = juliet(a.raw, a.workers)
 

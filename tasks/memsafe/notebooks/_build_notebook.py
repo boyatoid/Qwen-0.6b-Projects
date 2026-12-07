@@ -52,8 +52,11 @@ COMPARISONS = [("tfidf", "qwen-pv"), ("length", "qwen-pv"), ("tfidf", "qwen-pv-j
                ("qwen-pv", "qwen-pv-juliet"), ("qwen-pv-juliet", "qwen-pv-juliet-shortcut")]
 
 
-def build(mode, commit, extra_args):
+def build(mode, commit, extra_args, juliet=True):
     runs = [(t, a + (" " + extra_args if extra_args else "")) for t, a in RUNS[mode]]
+    if not juliet:  # PrimeVul-only build: no NIST download
+        runs = [(t, a.replace("--train primevul+juliet", "--train primevul")) for t, a in runs
+                if mode == "probe" or "juliet" not in t]
     cells = [md(f"""
 # memsafe Phase 4: Qwen3-0.6B memory-bug classifier ({mode})
 
@@ -69,11 +72,12 @@ MODE = {mode!r}
 REPO = "https://github.com/boyatoid/Qwen-0.6b-Projects"
 BRANCH = "Sec-Suite"
 COMMIT = {commit!r}          # "" = branch head
+JULIET = {juliet!r}           # False: PrimeVul only (skips the NIST Juliet download)
 SRC = "/tmp/repo"             # code + data stay out of /kaggle/working (which is saved)
 RAW = "/tmp/memsafe-raw"
 OUT = "/kaggle/working/outputs"
 RUNS = {runs!r}
-COMPARISONS = {COMPARISONS if mode == "full" else []!r}
+COMPARISONS = {[c for c in COMPARISONS if juliet or "juliet" not in c[0] + c[1]] if mode == "full" else []!r}
 """),
              code("""
 import os, subprocess, sys, time, json, glob
@@ -113,8 +117,14 @@ S = "tasks/memsafe/scripts"
              md("## Data: rebuild from the sources, then prove it is the committed data"),
              code("""
 t0 = time.time()
-sh(f"python3 {S}/prepare_data.py --raw {RAW} --download --workers {os.cpu_count()}")
-sh(f"python3 {S}/verify_splits.py")   # exits 1 (and stops the notebook) on any mismatch
+if JULIET:
+    sh(f"python3 {S}/prepare_data.py --raw {RAW} --download --workers {os.cpu_count()}")
+    # prepare_data rewrites MANIFEST.json: it must come out identical to the committed one
+    sh("git diff --exit-code --stat -- tasks/memsafe/data/processed/MANIFEST.json")
+    sh(f"python3 {S}/verify_splits.py")   # exits 1 (and stops the notebook) on any mismatch
+else:
+    sh(f"python3 {S}/prepare_data.py --raw {RAW} --download --skip-juliet")
+    sh(f"python3 {S}/verify_splits.py --only primevul")   # hashes vs the committed MANIFEST.json
 print(f"data ready in {(time.time() - t0) / 60:.1f} min")
 """),
              md("## Training runs (one per GPU at a time; progress lines are streamed below)"),
@@ -216,14 +226,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--commit", default=None, help="pin the repo commit (default: current HEAD)")
     ap.add_argument("--extra-args", default="", help="appended to every train_qwen.py call")
+    ap.add_argument("--no-juliet", action="store_true",
+                    help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
     a = ap.parse_args()
     commit = a.commit if a.commit is not None else subprocess.run(
         ["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     for mode, name in (("probe", "memsafe_qwen_probe.ipynb"), ("full", "memsafe_qwen.ipynb")):
         with open(os.path.join(HERE, name), "w") as f:
-            json.dump(build(mode, commit, a.extra_args), f, indent=1)
+            json.dump(build(mode, commit, a.extra_args, juliet=not a.no_juliet), f, indent=1)
             f.write("\n")
-        print(f"wrote {name} (commit {commit[:12] or 'branch head'})")
+        print(f"wrote {name} (commit {commit[:12] or 'branch head'}, juliet={not a.no_juliet})")
 
 
 if __name__ == "__main__":

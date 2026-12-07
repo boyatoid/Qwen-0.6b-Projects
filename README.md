@@ -32,6 +32,7 @@ deserialisation, secrets.
   - TF-IDF: AUC 0.838. Length alone: 0.810. Static analysers: near chance.
   - **No baseline beats chance on buggy-vs-fixed pairs.** That's the bar for Qwen.
 - [ ] Phase 4: Qwen3-0.6B (on Kaggle) and a ~125M encoder; more languages; GLM 5.3 distillation if needed
+  - In progress: `train_qwen.py` and the Kaggle notebooks are built; GPU runs are under way.
 - [ ] Phase 5: packaging (CLI + MCP) and the caller-lift evaluation
 - [ ] Phase 6: line-level hints
 - [ ] Phase 7: attacks and defences

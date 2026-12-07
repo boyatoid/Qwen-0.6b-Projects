@@ -32,6 +32,8 @@ import os
 import random
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -60,27 +62,45 @@ def say(key, value, label=None):
     print(f"  {label or key}: {value}")
 
 
-def fetch(url, dest):
+def fetch(url, dest, tries=6):
+    """Download url to dest (skipped if present). Retries with backoff: HF's CDN returns
+    occasional 5xx (a 502 stopped the first Kaggle run)."""
     if os.path.exists(dest):
         return
-    req = urllib.request.Request(url)
-    if os.environ.get("HF_TOKEN"):
-        req.add_header("Authorization", f"Bearer {os.environ['HF_TOKEN']}")
     tmp = dest + ".part"
-    with urllib.request.urlopen(req) as r, open(tmp, "wb") as f:
-        while chunk := r.read(1 << 20):
-            f.write(chunk)
-    os.replace(tmp, dest)
+    for k in range(tries):
+        req = urllib.request.Request(url)
+        if os.environ.get("HF_TOKEN"):
+            req.add_header("Authorization", f"Bearer {os.environ['HF_TOKEN']}")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+                while chunk := r.read(1 << 20):
+                    f.write(chunk)
+            os.replace(tmp, dest)
+            return
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if k == tries - 1 or (isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429):
+                raise
+            wait = 5 * 2 ** k
+            print(f"    {e}; retry {k + 1}/{tries - 1} in {wait}s", flush=True)
+            time.sleep(wait)
 
 
-def download(d):
+def download(d, parts=("primevul", "assert_kth", "juliet", "tokenizer"), jsonl_only=False):
+    """Fetch the pinned raw files. prepare_data.py needs only the PrimeVul jsonl files
+    (parts=("primevul",), jsonl_only=True)."""
     for sub, base, files in (("primevul", PV, PV_FILES), ("assert_kth", AK, AK_FILES),
                              ("juliet", JU, JU_FILES)):
+        if sub not in parts:
+            continue
         os.makedirs(os.path.join(d, sub), exist_ok=True)
         for local, remote in files.items():
-            print(f"  fetching {sub}/{local}")
+            if jsonl_only and not local.endswith(".jsonl"):
+                continue
+            print(f"  fetching {sub}/{local}", flush=True)
             fetch(HF + base + remote, os.path.join(d, sub, local))
-    fetch(QWEN_TOK, os.path.join(d, "qwen3_tokenizer.json"))
+    if "tokenizer" in parts:
+        fetch(QWEN_TOK, os.path.join(d, "qwen3_tokenizer.json"))
 
 
 def strip_c(t):

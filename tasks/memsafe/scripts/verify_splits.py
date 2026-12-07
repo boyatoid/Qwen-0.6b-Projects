@@ -68,9 +68,13 @@ def sha256(p):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=ROOT)
+    ap.add_argument("--only", choices=["primevul"], help="check only these files (built with "
+                    "prepare_data.py --skip-juliet), against the committed MANIFEST.json")
     a = ap.parse_args()
     with open(os.path.join(a.root, "MANIFEST.json")) as f:
         man = json.load(f)
+    if a.only:
+        man["files"] = {k: v for k, v in man["files"].items() if k.startswith(a.only + "/")}
 
     print("integrity")
     for rel, meta in sorted(man["files"].items()):
@@ -119,10 +123,12 @@ def main():
              ("juliet/clean/train.jsonl", "primevul/test.jsonl"),
              ("juliet/shortcut/train.jsonl", "primevul/test.jsonl")]
     for x, y in pairs:
-        o = len(set(N[x]) & set(N[y]))
-        check(o == 0, f"{x} ∩ {y}: {o} shared texts")
-    st = {r["stem"] for r in D["juliet/clean/train.jsonl"]} & {r["stem"] for r in D["juliet/clean/valid.jsonl"]}
-    check(not st, f"juliet train/valid share no test-case stem ({len(st)} shared)")
+        if x in N and y in N:
+            o = len(set(N[x]) & set(N[y]))
+            check(o == 0, f"{x} ∩ {y}: {o} shared texts")
+    if "juliet/clean/train.jsonl" in D:
+        st = {r["stem"] for r in D["juliet/clean/train.jsonl"]} & {r["stem"] for r in D["juliet/clean/valid.jsonl"]}
+        check(not st, f"juliet train/valid share no test-case stem ({len(st)} shared)")
 
     print("pairs")
     for s in ("train", "valid", "test"):
@@ -136,6 +142,9 @@ def main():
     check(tp == [r["id"] for r in D["primevul/test_paired.jsonl"]],
           "test_paired.jsonl is exactly the paired rows of test.jsonl")
 
+    if "juliet/clean/train.jsonl" not in D:
+        print(f"\n{'FAILED: ' + str(len(FAILS)) + ' check(s)' if FAILS else 'all checks passed'} (--only {a.only})")
+        sys.exit(1 if FAILS else 0)
     print("scrubbing")
     C, S = D["juliet/clean/train.jsonl"] + D["juliet/clean/valid.jsonl"], \
         D["juliet/shortcut/train.jsonl"] + D["juliet/shortcut/valid.jsonl"]

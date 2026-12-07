@@ -202,6 +202,23 @@ The original Phase 1 spec:
   - Scores come back as `<model>_{valid,test}.npy` plus a metrics JSON from
     `metrics.evaluate()`, so `compare_models.py` can test them against the baselines.
   - The training loop **shuffles** (PrimeVul's row order).
+  - **Built:** `notebooks/_build_notebook.py` writes a *probe* notebook (two 25-step runs:
+    tokens/s and peak memory at 8k vs 16k tokens per micro-batch) and the *full* notebook
+    (`qwen-pv`, `qwen-pv-juliet`, `qwen-pv-juliet-shortcut`, one per GPU, then the paired
+    comparisons). Both are pinned to a repo commit. `notebooks/kaggle_run.py` pushes them as
+    private GPU kernels over Kaggle's REST API, polls them, and downloads the outputs.
+- **`train_qwen.py` as built** (smoke-tested on CPU):
+  - LoRA r=32 on all attention/MLP projections + the 6-class score head; fp16 autocast on T4;
+    gradient checkpointing.
+  - Each epoch: all 1,881 train pairs (both sides in the same micro-batch), the unpaired
+    vulnerable functions, 8x fresh random safe functions; optionally capped Juliet.
+  - Loss: CE (bug classes sqrt-inverse-frequency weighted) + a pairwise ranking term
+    `softplus(-(s_vuln - s_patched))`, s = log-odds of "some bug". This is the term aimed
+    at pair accuracy.
+  - Long functions: a pair's training window is centred on where the two sides differ; eval
+    max-pools P(vulnerable) over sliding 2048-token windows.
+  - Best epoch by mean(pair_acc, AUC) on a fixed valid subset; final numbers from
+    `metrics.evaluate()` on full valid + test.
 - **Qwen3-0.6B (primary):**
   - Port `train_qwen.py` (same hand-written loop, LoRA, `--smoke`, metrics JSON). Change the
     labels, set `max_len` to 2048, and add sliding windows with max-pooling for longer functions
