@@ -60,13 +60,14 @@ validation set picks the epoch.
 | vs TF-IDF, Δpair acc | **+0.113** [+0.031, +0.198] | **+0.110** [+0.025, +0.194] |
 | vs TF-IDF, ΔAUC | −0.057 [−0.083, −0.031]: TF-IDF better | −0.040 [−0.067, −0.015]: TF-IDF better |
 | vs TF-IDF, ΔAP | −0.074 [−0.109, −0.042]: TF-IDF better | −0.067 [−0.102, −0.036]: TF-IDF better |
-| vs length, ΔAUC | −0.028 [−0.053, −0.005]: length better | −0.012 (point estimate) |
-| vs length, Δpair acc | +0.477 [+0.402, +0.546] | – |
+| vs length, ΔAUC | −0.028 [−0.053, −0.005]: length better | −0.012 [−0.035, +0.010]: not resolved |
+| vs length, Δpair acc | +0.477 [+0.402, +0.546] | +0.475 [+0.406, +0.542] |
 
 **Bar 1 (pair accuracy above chance) is passed. Bar 2 (beat TF-IDF on AUC, AP and recall@5%)
 is not.** The encoder is the first model in this project that reliably tells a buggy function
 from its own fix on unseen code. No baseline could. But it ranks buggy functions among
-*all* functions worse than TF-IDF, and on AUC even worse than function length.
+*all* functions worse than TF-IDF. On AUC, enc-pv is even worse than function length, and
+enc-pv-juliet only ties it.
 
 ### Does Juliet help? (enc-pv-juliet vs enc-pv, paired)
 
