@@ -8,8 +8,12 @@
                             shortcut (control), spread over the available GPUs,
                             then paired comparisons against the baselines.
 
-Every notebook rebuilds the data from the sources and refuses to train unless
-verify_splits.py confirms it is byte-identical to the committed MANIFEST.json.
+  memsafe_data_raw.ipynb        CPU only. Output = the private Kaggle dataset memsafe-raw
+  memsafe_data_processed.ipynb  (raw sources) and memsafe-processed (the built splits).
+
+Training notebooks take their data from an attached memsafe-processed dataset, else build it
+from an attached memsafe-raw, else from downloads. Every path ends in verify_splits.py: no
+training unless the data is byte-identical to the committed MANIFEST.json.
 The code is pinned to COMMIT so a notebook run is reproducible from the repo.
 
 Usage
@@ -132,18 +136,51 @@ sh(f"git -C {SRC} log --oneline -1")
 os.chdir(SRC)
 S = "tasks/memsafe/scripts"
 """),
-             md("## Data: rebuild from the sources, then prove it is the committed data"),
+             md("## Data: from an attached Kaggle dataset if there is one, else rebuilt from the sources; "
+                "either way proven to be the committed data"),
              code("""
 t0 = time.time()
-if JULIET:
-    sh(f"python3 {S}/prepare_data.py --raw {RAW} --download --workers {os.cpu_count()}")
-    # prepare_data rewrites MANIFEST.json: it must come out identical to the committed one
-    sh("git diff --exit-code --stat -- tasks/memsafe/data/processed/MANIFEST.json")
-    sh(f"python3 {S}/verify_splits.py")   # exits 1 (and stops the notebook) on any mismatch
+PROC = "tasks/memsafe/data/processed"
+committed = json.load(open(f"{PROC}/MANIFEST.json"))["files"]
+
+def find_input(marker):
+    # attached datasets are mounted read-only somewhere under /kaggle/input (layout varies)
+    hits = sorted(glob.glob(f"/kaggle/input/**/{marker}", recursive=True))
+    return os.path.dirname(hits[0]) if hits else None
+
+need = [f for f in committed if JULIET or f.startswith("primevul/")]
+proc_in = find_input("primevul/test_paired.jsonl")      # .../primevul
+proc_in = os.path.dirname(proc_in) if proc_in else None
+raw_in = find_input("primevul/primevul_train.jsonl")    # .../primevul
+raw_in = os.path.dirname(raw_in) if raw_in else None
+
+if proc_in and all(os.path.exists(f"{proc_in}/{f}") for f in need):
+    # 1) the memsafe-processed dataset: copy the split files in; verify_splits.py checks each one
+    #    against the committed MANIFEST.json's sha256, so a stale dataset stops the notebook here
+    SOURCE = "processed dataset " + proc_in
+    for f in need:
+        os.makedirs(os.path.dirname(f"{PROC}/{f}"), exist_ok=True)
+        sh(f"cp {proc_in}/{f} {PROC}/{f}")
+    sh(f"python3 {S}/verify_splits.py" + ("" if JULIET else " --only primevul"))
 else:
-    sh(f"python3 {S}/prepare_data.py --raw {RAW} --download --skip-juliet")
-    sh(f"python3 {S}/verify_splits.py --only primevul")   # hashes vs the committed MANIFEST.json
-print(f"data ready in {(time.time() - t0) / 60:.1f} min")
+    if proc_in:
+        print("processed dataset found but incomplete, ignoring it:", proc_in)
+    if raw_in:
+        # 2) the memsafe-raw dataset (raw-cache layout): prepare_data.py re-checks each pinned
+        #    sha256 and downloads only what is missing or wrong. Inputs are read-only: copy.
+        SOURCE = "raw dataset " + raw_in
+        sh(f"mkdir -p {RAW} && cp -r {raw_in}/. {RAW}/")
+    else:
+        SOURCE = "downloads (Hugging Face + NIST)"     # 3) no dataset attached
+    if JULIET:
+        sh(f"python3 {S}/prepare_data.py --raw {RAW} --download --workers {os.cpu_count()}")
+        # prepare_data rewrites MANIFEST.json: it must come out identical to the committed one
+        sh("git diff --exit-code --stat -- tasks/memsafe/data/processed/MANIFEST.json")
+        sh(f"python3 {S}/verify_splits.py")   # exits 1 (and stops the notebook) on any mismatch
+    else:
+        sh(f"python3 {S}/prepare_data.py --raw {RAW} --download --skip-juliet")
+        sh(f"python3 {S}/verify_splits.py --only primevul")   # hashes vs the committed MANIFEST.json
+print(f"data from {SOURCE}: ready in {(time.time() - t0) / 60:.1f} min")
 """),
              md("## Training runs (one per GPU at a time; progress lines are streamed below)"),
              code("""
@@ -240,6 +277,116 @@ print("total wall time so far: see run logs; outputs in", OUT)
     return nb
 
 
+DATA_README = {
+    "raw": """# memsafe-raw
+
+Raw sources for the memsafe datasets, in the layout `prepare_data.py --raw <dir>` reads:
+
+- `primevul/primevul_{train,valid,test}{,_paired}.jsonl`: PrimeVul v0.1 from the Hugging Face
+  dataset `Andrefty/PrimeVul-v0.1-hf` at revision `c1d8f5c5ce52955f9921a76f0d24706f7fe379a6`.
+  Each file's sha256 is pinned in `audit_code_data.PV_SHA256` and was checked on download.
+- `juliet_nist/juliet-1.3.zip`: the Juliet C/C++ 1.3 test suite from NIST SARD
+  (https://samate.nist.gov/SARD/test-suites/112), sha256 `ada9d7e1...f38eb` checked on download.
+
+`SHA256SUMS` lists every file. Built by `memsafe_data_raw.ipynb` from
+https://github.com/boyatoid/Qwen-0.6b-Projects (branch `Sec-Suite`, commit `{commit}`).
+The sources' own terms apply; this copy is kept private.
+""",
+    "processed": """# memsafe-processed
+
+The memsafe function-level splits (`primevul/{train,valid,test,test_paired}.jsonl`,
+`juliet/{clean,shortcut}/{train,valid}.jsonl`) and their `MANIFEST.json`.
+
+Built by `memsafe_data_processed.ipynb` from the raw sources with `prepare_data.py`, from
+https://github.com/boyatoid/Qwen-0.6b-Projects (branch `Sec-Suite`, commit `{commit}`). The
+build's MANIFEST.json was byte-identical to the committed one, and `verify_splits.py` passed.
+Notebooks that use this dataset re-check every file against the committed MANIFEST.json.
+How the splits were made: `tasks/memsafe/reports/data_splits.md`. The sources' own terms
+apply; this copy is kept private.
+""",
+}
+
+
+def build_data(kind, commit):
+    """CPU notebook whose /kaggle/working output becomes the memsafe-<kind> Kaggle dataset."""
+    readme = DATA_README[kind].replace("{commit}", commit or "branch head")
+    cells = [md(f"""
+# memsafe data: build the `memsafe-{kind}` dataset (CPU only, no GPU needed)
+
+Settings: **Accelerator None, Internet on**, then *Save & Run All*. When it finishes, open the
+notebook's **Output** and choose **New Dataset** (private), named `memsafe-{kind}`. The training
+notebooks look for it under `/kaggle/input` and check every file against the committed
+`MANIFEST.json` before using it.
+"""),
+             code(f"""
+REPO = "https://github.com/boyatoid/Qwen-0.6b-Projects"
+BRANCH = "Sec-Suite"
+COMMIT = {commit!r}
+SRC = "/tmp/repo"
+W = "/kaggle/working"
+README = {readme!r}
+"""),
+             code("""
+import glob, hashlib, json, os, subprocess, sys, time
+
+def sh(cmd, check=True):
+    print("$", cmd, flush=True)
+    p = subprocess.run(cmd, shell=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(p.stdout[-20000:], flush=True)
+    if check and p.returncode:
+        raise SystemExit(f"command failed ({p.returncode}): {cmd}")
+    return p
+
+if not os.path.isdir(SRC):
+    sh(f"git clone -q --branch {BRANCH} {REPO} {SRC}")
+if COMMIT:
+    sh(f"git -C {SRC} checkout -q {COMMIT}")
+sh(f"git -C {SRC} log --oneline -1")
+os.chdir(SRC)
+S = "tasks/memsafe/scripts"
+sys.path.insert(0, S)
+"""),
+             ]
+    if kind == "raw":
+        cells.append(code("""
+import audit_code_data as audit, prepare_data as prep
+t0 = time.time()
+audit.download(W, parts=("primevul",), jsonl_only=True)   # each file checked against its pinned sha256
+prep.download_juliet(W)                                   # curl, then NIST's published sha256
+print(f"downloaded in {(time.time() - t0) / 60:.1f} min")
+"""))
+    else:
+        cells.append(code("""
+# tree-sitter versions are pinned: Juliet function extraction must match MANIFEST.json byte for byte
+sh(f"{sys.executable} -m pip install -q tree-sitter==0.27.0 tree-sitter-c==0.24.2 tree-sitter-cpp==0.23.4")
+t0 = time.time()
+sh(f"python3 {S}/prepare_data.py --raw /tmp/memsafe-raw --download --workers {os.cpu_count()}")
+sh("git diff --exit-code --stat -- tasks/memsafe/data/processed/MANIFEST.json")  # identical to committed
+sh(f"python3 {S}/verify_splits.py")
+sh(f"cp -r tasks/memsafe/data/processed/. {W}/")
+print(f"built and verified in {(time.time() - t0) / 60:.1f} min")
+"""))
+    cells.append(code("""
+def sha256(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        while b := f.read(1 << 20):
+            h.update(b)
+    return h.hexdigest()
+
+files = sorted(os.path.relpath(p, W) for p in glob.glob(f"{W}/**/*", recursive=True)
+               if os.path.isfile(p) and not p.endswith((".ipynb", "SHA256SUMS", "README.md")))
+with open(f"{W}/SHA256SUMS", "w") as f:
+    for r in files:
+        f.write(f"{sha256(os.path.join(W, r))}  {r}\\n")
+open(f"{W}/README.md", "w").write(README)
+sh(f"cat {W}/SHA256SUMS; du -sh {W}/*")
+"""))
+    return {"cells": cells, "metadata": {
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--commit", default=None, help="pin the repo commit (default: current HEAD)")
@@ -254,6 +401,12 @@ def main():
             json.dump(build(mode, commit, a.extra_args, juliet=not a.no_juliet), f, indent=1)
             f.write("\n")
         print(f"wrote {name} (commit {commit[:12] or 'branch head'}, juliet={not a.no_juliet})")
+    for kind in ("raw", "processed"):
+        name = f"memsafe_data_{kind}.ipynb"
+        with open(os.path.join(HERE, name), "w") as f:
+            json.dump(build_data(kind, commit), f, indent=1)
+            f.write("\n")
+        print(f"wrote {name} (CPU; its output becomes the memsafe-{kind} dataset)")
 
 
 if __name__ == "__main__":

@@ -10,6 +10,9 @@ Kaggle's public REST API, standard library only. Auth, first found:
   python3 tasks/memsafe/notebooks/kaggle_run.py status --user U --slug memsafe-qwen-probe
   python3 tasks/memsafe/notebooks/kaggle_run.py output --user U --slug memsafe-qwen-probe --dest DIR
 
+Data notebooks run on CPU (--cpu). Attach datasets to a training notebook with
+--dataset U/memsafe-processed [--dataset U/memsafe-raw].
+
 A pushed version can sit in "queued" for hours, holding one of the account's 2 batch-GPU
 slots ("Maximum batch GPU session count of 2 reached"). The API cannot cancel or restart
 it; in the web UI, Edit then "Save & Run All" gets it going.
@@ -52,10 +55,10 @@ def push(a):
     text = open(a.notebook, encoding="utf-8").read()
     body = {"slug": f"{a.user}/{a.slug}", "newTitle": a.title or a.slug, "text": text,
             "language": "python", "kernelType": "notebook", "isPrivate": not a.public,
-            "enableGpu": True, "enableTpu": False, "enableInternet": True,
-            "datasetDataSources": [], "competitionDataSources": [], "kernelDataSources": [],
+            "enableGpu": not a.cpu, "enableTpu": False, "enableInternet": True,
+            "datasetDataSources": a.dataset or [], "competitionDataSources": [], "kernelDataSources": [],
             "modelDataSources": [], "categoryIds": []}
-    if a.machine_shape:
+    if a.machine_shape and not a.cpu:
         body["machineShape"] = a.machine_shape
     r = call("POST", "/kernels/push", body)
     print(json.dumps(r, indent=1))
@@ -107,6 +110,9 @@ def main():
             p.add_argument("--title")
             p.add_argument("--public", action="store_true")
             p.add_argument("--machine-shape", default="NvidiaTeslaT4")
+            p.add_argument("--cpu", action="store_true", help="no accelerator (data notebooks)")
+            p.add_argument("--dataset", action="append", metavar="OWNER/SLUG",
+                           help="attach a Kaggle dataset (repeatable), mounted under /kaggle/input")
         if name == "output":
             p.add_argument("--dest", required=True)
             p.add_argument("--only", nargs="*", help="download only files whose name contains one of these")
