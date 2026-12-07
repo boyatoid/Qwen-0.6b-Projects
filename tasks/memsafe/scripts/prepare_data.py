@@ -335,10 +335,29 @@ def juliet(raw, workers):
 
 
 def download_juliet(raw):
+    """Fetch the NIST zip with the curl binary (NIST's CDN refuses Python's urllib but
+    serves curl). curl's own User-Agent is used, unchanged. The sha256 decides validity."""
+    import shutil
+    import subprocess
     zp = os.path.join(raw, JULIET_ZIP)
-    if not os.path.exists(zp):
-        os.makedirs(os.path.dirname(zp), exist_ok=True)
-        audit.fetch(JULIET_URL, zp)
+    if os.path.exists(zp):
+        return
+    if not shutil.which("curl"):
+        sys.exit("curl not found: install it, or place the Juliet zip at " + zp)
+    os.makedirs(os.path.dirname(zp), exist_ok=True)
+    tmp = zp + ".part"
+    r = subprocess.run(["curl", "-fsSL", "--retry", "5", "--retry-delay", "10",
+                        "--connect-timeout", "60", "-o", tmp, JULIET_URL])
+    if r.returncode != 0:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        sys.exit(f"curl failed (exit {r.returncode}) fetching {JULIET_URL}. If the site blocks "
+                 f"this machine, upload the zip as a dataset and place it at {zp}")
+    if sha256(tmp) != JULIET_SHA256:
+        os.remove(tmp)
+        sys.exit("downloaded Juliet zip does not match NIST's published sha256; removed it")
+    os.replace(tmp, zp)
+    print(f"juliet: {zp} ({os.path.getsize(zp) / 1e6:.0f} MB, sha256 ok)")
 
 
 def main():
