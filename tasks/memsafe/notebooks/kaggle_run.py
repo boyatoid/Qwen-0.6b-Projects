@@ -9,6 +9,10 @@ Kaggle's public REST API, standard library only. Auth, first found:
       --notebook tasks/memsafe/notebooks/memsafe_qwen_probe.ipynb
   python3 tasks/memsafe/notebooks/kaggle_run.py status --user U --slug memsafe-qwen-probe
   python3 tasks/memsafe/notebooks/kaggle_run.py output --user U --slug memsafe-qwen-probe --dest DIR
+
+A pushed version can sit in "queued" for hours, holding one of the account's 2 batch-GPU
+slots ("Maximum batch GPU session count of 2 reached"). The API cannot cancel or restart
+it; in the web UI, Edit then "Save & Run All" gets it going.
 """
 import argparse
 import base64

@@ -27,6 +27,8 @@ Writes reports/code_data_audit.json (numbers only; the narrative is the .md).
 """
 import argparse
 import collections
+import hashlib
+import http.client
 import json
 import os
 import random
@@ -47,6 +49,16 @@ PV_FILES = {f"primevul_{s}.jsonl": f"non-paired/primevul_{s}.jsonl" for s in ("t
 PV_FILES.update({f"primevul_{s}_paired.jsonl": f"paired/primevul_{s}_paired.jsonl"
                  for s in ("train", "valid", "test")})
 PV_FILES["file_info.json"] = "file_info.json"
+# sha256 of the raw files at that revision (equal to HF's X-Linked-Etag); fetch() checks them,
+# because a truncated download once reached prepare_data.py without any error
+PV_SHA256 = {
+    "primevul_train.jsonl": "5cadee7f3383124cc26ef6e67c8dd76c321e5461c94bef399a2f03a28767e6f5",
+    "primevul_valid.jsonl": "7f0b4d05b063c20d5cf57478128538b8c0c36354e8def7f2d4febe6773b9dc7c",
+    "primevul_test.jsonl": "c9dcab5ee897da36eccf0dbb3b510de2dab66a7dec681af29a7a28c8a53331c4",
+    "primevul_train_paired.jsonl": "1b2853c09ac10b5b60d8e995cbf4461b65414dcf90e0cc5086b788caeae1aaaa",
+    "primevul_valid_paired.jsonl": "14516b7168e8d158e1e9fbeb163b655dd704eafd82c734e86cddc84c564b4285",
+    "primevul_test_paired.jsonl": "384758c25142b640f1768bb0d334c43f315c580022ae94973c66e77128fb3821",
+}
 AK = "ASSERT-KTH/PrimeVul/resolve/27ad85f5b7213e219891b6f0c6f03639f24e8c8b/data/"
 AK_FILES = {f"{s}_{t}.parquet": f"{s}_{t}-00000-of-00001.parquet"
             for s in ("train", "valid", "test") for t in ("paired", "unpaired")}
@@ -62,24 +74,51 @@ def say(key, value, label=None):
     print(f"  {label or key}: {value}")
 
 
-def fetch(url, dest, tries=6):
-    """Download url to dest (skipped if present). Retries with backoff: HF's CDN returns
-    occasional 5xx (a 502 stopped the first Kaggle run)."""
+class Incomplete(Exception):
+    pass
+
+
+def file_sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while chunk := f.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def fetch(url, dest, tries=6, sha256=None):
+    """Download url to dest. Retries with backoff on 5xx/429 (a 502 stopped the first Kaggle
+    run) and on incomplete files: short of Content-Length, or not matching `sha256` (a
+    silently truncated jsonl stopped a later one). An existing dest is kept only if it
+    passes the sha256 check."""
     if os.path.exists(dest):
-        return
+        if sha256 is None or file_sha256(dest) == sha256:
+            return
+        print(f"    {dest}: sha256 mismatch, downloading again", flush=True)
+        os.remove(dest)
     tmp = dest + ".part"
     for k in range(tries):
         req = urllib.request.Request(url)
         if os.environ.get("HF_TOKEN"):
             req.add_header("Authorization", f"Bearer {os.environ['HF_TOKEN']}")
         try:
+            n = 0
             with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+                want = r.headers.get("Content-Length")
                 while chunk := r.read(1 << 20):
                     f.write(chunk)
+                    n += len(chunk)
+            if want is not None and n != int(want):
+                raise Incomplete(f"got {n} of {want} bytes")
+            if sha256 is not None and (got := file_sha256(tmp)) != sha256:
+                raise Incomplete(f"sha256 {got[:12]}… != pinned {sha256[:12]}…")
             os.replace(tmp, dest)
             return
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, Incomplete,
+                http.client.IncompleteRead) as e:
             if k == tries - 1 or (isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429):
+                if os.path.exists(tmp):
+                    os.remove(tmp)
                 raise
             wait = 5 * 2 ** k
             print(f"    {e}; retry {k + 1}/{tries - 1} in {wait}s", flush=True)
@@ -98,7 +137,8 @@ def download(d, parts=("primevul", "assert_kth", "juliet", "tokenizer"), jsonl_o
             if jsonl_only and not local.endswith(".jsonl"):
                 continue
             print(f"  fetching {sub}/{local}", flush=True)
-            fetch(HF + base + remote, os.path.join(d, sub, local))
+            fetch(HF + base + remote, os.path.join(d, sub, local),
+                  sha256=PV_SHA256.get(local) if sub == "primevul" else None)
     if "tokenizer" in parts:
         fetch(QWEN_TOK, os.path.join(d, "qwen3_tokenizer.json"))
 
