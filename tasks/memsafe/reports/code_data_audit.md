@@ -49,6 +49,9 @@ than chance* on pairs.
 **Decisions:**
 - **Pair-wise accuracy is a primary metric**, not a secondary one. It's the only metric here
   that length can't inflate.
+  - *Correction (Dec 8):* "longer is buggy" can't inflate it, but the inverse rule ("shorter
+    is buggy") scores 0.879. See `signal.md` and the length-balanced pair accuracy in
+    `metrics.py`.
 - Report a **length-only baseline** next to TF-IDF and cppcheck. Every model must beat it on
   *both* unpaired AUC and pairs.
 - Report unpaired metrics **within length bands** (e.g. quartiles), so a model's score can't

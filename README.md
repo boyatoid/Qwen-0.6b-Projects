@@ -36,8 +36,8 @@ deserialisation, secrets.
     - [Qwen3-0.6B](tasks/memsafe/reports/qwen.md) done (LoRA r=32, 2 epochs, ~10 h on Kaggle).
       - Test pair accuracy is 0.642 [0.583, 0.702], +0.16 over TF-IDF.
       - It ties TF-IDF and length on AUC (0.824) but loses to TF-IDF on AP.
-      - It is **not significantly better than the 125M encoder on pairs or AP**, at about 10×
-        the cost. Its AUC gain only reaches length's level.
+      - It is **not significantly better than the 125M encoder on anything**, at about 10× the
+        cost. Its AUC gain was within seed noise ([`signal.md`](tasks/memsafe/reports/signal.md)).
       - Juliet doesn't help on real code, and its shortcuts don't leak into it.
       - Seven runs on four base models land at 0.56–0.66 pair accuracy, so the training signal
         is the bottleneck.
@@ -46,9 +46,17 @@ deserialisation, secrets.
       - The rule gives the model only 5% weight.
       - Result: TF-IDF plus a nudge. AUC +0.005 and recall@5% +0.03 (both significant), AP
         unchanged, pair accuracy back to chance.
-    - Training-signal experiments on UniXcoder are running on Kaggle
-      (`memsafe-encoder-signal`): matched negatives, identifier renaming, a line-level loss,
-      and a reseeded control.
+    - [Training-signal experiments](tasks/memsafe/reports/signal.md) on UniXcoder (matched
+      negatives, identifier renaming, a line-level loss, all three, and a reseeded control).
+      - **No intervention is a demonstrated improvement.** The pre-registered pick (all
+        three, raw test pair accuracy 0.704) is mostly an inverse-length shortcut, with AUC
+        0.24.
+      - Matched negatives give the most consistent buggy-vs-fixed signal but wreck population
+        ranking.
+      - **Seed noise is ±0.04 AUC**, so Qwen's AUC edge over the encoder is noise. Qwen ties
+        the reseeded encoder on everything.
+      - **Raw pair accuracy is shortcut-prone**: "the shorter side is buggy" scores 0.879.
+        `metrics.py` now also reports length-balanced pair accuracy.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.
       - Test pair accuracy is 0.60 [0.54, 0.66]: **the first model to beat chance on
         buggy-vs-fixed pairs**.

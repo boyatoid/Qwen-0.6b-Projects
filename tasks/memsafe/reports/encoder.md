@@ -1,5 +1,15 @@
 # Phase 4: encoder tier (UniXcoder-base, 125M)
 
+> **Correction (Dec 8, [`signal.md`](signal.md)):**
+> - **Seed noise.** enc-pv re-run with seed 43 (`enc-sig-ctrl`) scored test AUC 0.823 against
+>   0.781. Single-seed AUC differences of up to ~0.04 between fine-tuned models, including the
+>   base-model comparison below, are not evidence.
+> - **Pair accuracy and length.** "The shorter side is buggy" scores raw pair accuracy 0.879.
+>   On the length-balanced version (both length rules score 0.5), enc-pv scores 0.509
+>   [0.414, 0.609] on test, so its bar-1 pass does not survive. The reseeded run scores 0.633
+>   [0.533, 0.724]. Both are 0.613 on validation. With only 24 buggy-longer test pairs, these
+>   numbers can't rank models.
+
 The "how small can it go" comparison for Qwen3-0.6B. `microsoft/unixcoder-base`, full
 fine-tune, trained by `scripts/train_encoder.py`. That is `train_qwen.py`'s loop with
 `--arch encoder`, so sampling, the CE + pair loss, windowing, best-epoch selection and

@@ -287,6 +287,161 @@
      15
     ]
    ]
+  },
+  "enc-sig-ctrl": {
+   "auc": 0.8228,
+   "ap": 0.0641,
+   "auc_rest": 0.8094,
+   "ap_rest": 0.0488,
+   "ap_rest_ci95": [
+    0.0381,
+    0.0674
+   ],
+   "auc_repeat": 0.7421,
+   "top1pct_hits": 26,
+   "top1pct_hits_repeat": 11,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     30
+    ],
+    [
+     "gpac",
+     27
+    ],
+    [
+     "vim",
+     25
+    ],
+    [
+     "ImageMagick",
+     20
+    ]
+   ]
+  },
+  "enc-sig-matched": {
+   "auc": 0.5632,
+   "ap": 0.019,
+   "auc_rest": 0.5559,
+   "ap_rest": 0.0156,
+   "ap_rest_ci95": [
+    0.0121,
+    0.0239
+   ],
+   "auc_repeat": 0.5883,
+   "top1pct_hits": 8,
+   "top1pct_hits_repeat": 1,
+   "top1pct_projects": [
+    [
+     "server",
+     39
+    ],
+    [
+     "gpac",
+     16
+    ],
+    [
+     "LibRaw",
+     15
+    ],
+    [
+     "radare2",
+     13
+    ]
+   ]
+  },
+  "enc-sig-rename": {
+   "auc": 0.7738,
+   "ap": 0.0553,
+   "auc_rest": 0.7659,
+   "ap_rest": 0.0415,
+   "ap_rest_ci95": [
+    0.0327,
+    0.0561
+   ],
+   "auc_repeat": 0.6956,
+   "top1pct_hits": 24,
+   "top1pct_hits_repeat": 8,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     38
+    ],
+    [
+     "vim",
+     28
+    ],
+    [
+     "ImageMagick",
+     20
+    ],
+    [
+     "radare2",
+     14
+    ]
+   ]
+  },
+  "enc-sig-lines": {
+   "auc": 0.8149,
+   "ap": 0.0593,
+   "auc_rest": 0.799,
+   "ap_rest": 0.0429,
+   "ap_rest_ci95": [
+    0.0347,
+    0.0557
+   ],
+   "auc_repeat": 0.7373,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 10,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     53
+    ],
+    [
+     "ImageMagick",
+     22
+    ],
+    [
+     "gpac",
+     19
+    ],
+    [
+     "radare2",
+     14
+    ]
+   ]
+  },
+  "enc-sig-all": {
+   "auc": 0.2368,
+   "ap": 0.0075,
+   "auc_rest": 0.253,
+   "ap_rest": 0.0063,
+   "ap_rest_ci95": [
+    0.0056,
+    0.0072
+   ],
+   "auc_repeat": 0.3142,
+   "top1pct_hits": 0,
+   "top1pct_hits_repeat": 0,
+   "top1pct_projects": [
+    [
+     "server",
+     145
+    ],
+    [
+     "Chrome",
+     19
+    ],
+    [
+     "tensorflow",
+     14
+    ],
+    [
+     "gpac",
+     11
+    ]
+   ]
   }
  }
 }

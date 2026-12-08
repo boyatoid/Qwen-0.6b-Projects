@@ -1,0 +1,38 @@
+[
+ {
+  "a": "tfidf",
+  "b": "enc-sig-ctrl",
+  "mcnemar": {
+   "only_a_right": 684,
+   "only_b_right": 220,
+   "p": 4.926628831159329e-56
+  },
+  "auc": {
+   "diff": -0.0152,
+   "ci95": [
+    -0.0349,
+    0.0046
+   ],
+   "p_diff_le_0": 0.937,
+   "verdict": "not resolved"
+  },
+  "ap": {
+   "diff": -0.067,
+   "ci95": [
+    -0.1021,
+    -0.0352
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.1042,
+   "ci95": [
+    0.025,
+    0.1854
+   ],
+   "p_diff_le_0": 0.0085,
+   "verdict": "B better"
+  }
+ }
+]

@@ -1,5 +1,15 @@
 # Phase 4: Qwen3-0.6B (primary tier)
 
+> **Correction (Dec 8, after the training-signal job, [`signal.md`](signal.md)):**
+> - **Qwen's AUC gain over the encoder is within seed noise.** Re-running enc-pv with only the
+>   seed changed moved its test AUC by +0.042, which the paired test also calls significant.
+>   Against that reseeded encoder (`enc-sig-ctrl`), qwen-pv differs on nothing: ΔAUC +0.002,
+>   ΔAP −0.008, Δpair +0.052, all n.s.
+> - **Raw pair accuracy can be inflated by an inverse length rule.** "The shorter side is
+>   buggy" scores 0.879. On the length-balanced version (both length rules score 0.5),
+>   qwen-pv scores 0.642 [0.543, 0.740] on test and still clears chance; qwen-pv-juliet
+>   (0.572 [0.468, 0.681]) does not.
+
 `Qwen/Qwen3-0.6B` as a 6-class function classifier: LoRA r=32 on every attention and MLP
 projection, plus the score head. It is trained by `scripts/train_qwen.py`, the same loop the
 encoder tier uses ([`encoder.md`](encoder.md)). Sampling, the CE + pair loss, the diff-centred

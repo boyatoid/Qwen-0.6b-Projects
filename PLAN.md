@@ -243,7 +243,9 @@ The original Phase 1 spec:
     - Recall@5% 0.27 against 0.37.
     - On AUC it ties length.
   - **vs UniXcoder (paired):**
-    - ΔAUC +0.043 [+0.026, +0.062], Qwen better.
+    - ΔAUC +0.043 [+0.026, +0.062], Qwen better. **Later shown to be seed noise**: reseeding
+      the encoder moved its AUC by +0.042, and qwen-pv ties the reseeded encoder on everything
+      (`signal.md`).
     - Δpair +0.044 [−0.027, +0.117], not resolved.
     - ΔAP −0.001.
     - Cost: ~12× slower to train and ~10× slower to score.
@@ -260,7 +262,25 @@ The original Phase 1 spec:
   - Test, against TF-IDF: AUC +0.005 and recall@5% +0.03 (significant); AP unchanged; pair
     accuracy back to chance.
   - The AP objective keeps TF-IDF's repeat-offender hits at the top.
-- **Training-signal experiments** (`memsafe-encoder-signal` @ `01dbeeb`, running).
+- **Training-signal experiments** (`memsafe-encoder-signal` @ `01dbeeb`, ✅ done:
+  [`reports/signal.md`](tasks/memsafe/reports/signal.md)).
+  - **Result:** no intervention is a demonstrated improvement.
+    - The pre-registered pick (`enc-sig-all`, test raw pair 0.704) is an inverse-length
+      detector: AUC 0.24, Spearman with length −0.93.
+    - Matched negatives are the most consistent (length-balanced pair 0.67 valid / 0.66
+      test), but AUC falls to 0.56, and against the reseeded control the balanced Δ is n.s.
+    - Renaming and the line loss show nothing.
+  - **Post-hoc findings:**
+    - "Shorter is buggy" scores raw pair accuracy 0.879. This led to **length-balanced pair
+      accuracy** in `metrics.py`/`compare_models.py` (`scripts/length_balanced_pairs.py`).
+    - Seed noise is about ±0.04 AUC.
+    - Within project × length decile, no model beats TF-IDF (`scripts/stratified_auc.py`).
+  - **Open for the user** (no GPU launched):
+    - switch selection and bar 1 to the balanced metric;
+    - mixed negatives;
+    - two-stage scoring;
+    - ≥ 2 seeds per arm;
+    - a held-out line-hit check of the `lines` token head.
   - New trainer flags:
     - `--select pair`;
     - `--neg-sampling matched` (same project, nearest length);

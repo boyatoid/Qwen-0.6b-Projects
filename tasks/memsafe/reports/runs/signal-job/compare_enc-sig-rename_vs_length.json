@@ -1,0 +1,38 @@
+[
+ {
+  "a": "length",
+  "b": "enc-sig-rename",
+  "mcnemar": {
+   "only_a_right": 631,
+   "only_b_right": 737,
+   "p": 0.00450996517093345
+  },
+  "auc": {
+   "diff": -0.0357,
+   "ci95": [
+    -0.0607,
+    -0.0115
+   ],
+   "p_diff_le_0": 0.999,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0125,
+   "ci95": [
+    -0.0311,
+    0.0041
+   ],
+   "p_diff_le_0": 0.9225,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.4688,
+   "ci95": [
+    0.4,
+    0.5396
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  }
+ }
+]

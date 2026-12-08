@@ -1,5 +1,11 @@
 # Phase 3: baselines, the bar Qwen has to clear
 
+> **Correction (Dec 8, [`signal.md`](signal.md)):** pair accuracy *can* be inflated by length.
+> "Longer is buggy" scores 0.121, but the inverse rule "shorter is buggy" scores **0.879**,
+> because fixes usually add code. A pair loss can teach that rule. `metrics.py` now also reports
+> **length-balanced pair accuracy**: the mean over buggy-shorter and buggy-longer pairs, where
+> both length rules and a coin score 0.5. Proposed: bar 1 should use it.
+
 Reproduce:
 ```bash
 python3 tasks/memsafe/scripts/train_baseline.py        # ~12 min, 4 CPUs

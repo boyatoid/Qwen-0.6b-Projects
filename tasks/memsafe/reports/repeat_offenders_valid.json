@@ -287,6 +287,161 @@
      12
     ]
    ]
+  },
+  "enc-sig-ctrl": {
+   "auc": 0.7817,
+   "ap": 0.0558,
+   "auc_rest": 0.7651,
+   "ap_rest": 0.0442,
+   "ap_rest_ci95": [
+    0.0345,
+    0.0595
+   ],
+   "auc_repeat": 0.6304,
+   "top1pct_hits": 23,
+   "top1pct_hits_repeat": 4,
+   "top1pct_projects": [
+    [
+     "gpac",
+     33
+    ],
+    [
+     "fontforge",
+     28
+    ],
+    [
+     "ImageMagick",
+     16
+    ],
+    [
+     "linux",
+     9
+    ]
+   ]
+  },
+  "enc-sig-matched": {
+   "auc": 0.5289,
+   "ap": 0.0199,
+   "auc_rest": 0.5472,
+   "ap_rest": 0.0176,
+   "ap_rest_ci95": [
+    0.0139,
+    0.0237
+   ],
+   "auc_repeat": 0.5014,
+   "top1pct_hits": 9,
+   "top1pct_hits_repeat": 0,
+   "top1pct_projects": [
+    [
+     "fontforge",
+     39
+    ],
+    [
+     "server",
+     15
+    ],
+    [
+     "cpio",
+     14
+    ],
+    [
+     "hhvm",
+     13
+    ]
+   ]
+  },
+  "enc-sig-rename": {
+   "auc": 0.7428,
+   "ap": 0.0481,
+   "auc_rest": 0.7434,
+   "ap_rest": 0.0378,
+   "ap_rest_ci95": [
+    0.0298,
+    0.0505
+   ],
+   "auc_repeat": 0.5789,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 7,
+   "top1pct_projects": [
+    [
+     "fontforge",
+     30
+    ],
+    [
+     "gpac",
+     19
+    ],
+    [
+     "ImageMagick",
+     14
+    ],
+    [
+     "vim",
+     13
+    ]
+   ]
+  },
+  "enc-sig-lines": {
+   "auc": 0.7839,
+   "ap": 0.0597,
+   "auc_rest": 0.7668,
+   "ap_rest": 0.0462,
+   "ap_rest_ci95": [
+    0.0377,
+    0.0639
+   ],
+   "auc_repeat": 0.6341,
+   "top1pct_hits": 24,
+   "top1pct_hits_repeat": 8,
+   "top1pct_projects": [
+    [
+     "ImageMagick",
+     27
+    ],
+    [
+     "ImageMagick6",
+     21
+    ],
+    [
+     "fontforge",
+     19
+    ],
+    [
+     "gpac",
+     18
+    ]
+   ]
+  },
+  "enc-sig-all": {
+   "auc": 0.2658,
+   "ap": 0.0087,
+   "auc_rest": 0.2932,
+   "ap_rest": 0.0073,
+   "ap_rest_ci95": [
+    0.0065,
+    0.0084
+   ],
+   "auc_repeat": 0.3811,
+   "top1pct_hits": 1,
+   "top1pct_hits_repeat": 0,
+   "top1pct_projects": [
+    [
+     "server",
+     105
+    ],
+    [
+     "hhvm",
+     26
+    ],
+    [
+     "tensorflow",
+     14
+    ],
+    [
+     "linux",
+     13
+    ]
+   ]
   }
  }
 }

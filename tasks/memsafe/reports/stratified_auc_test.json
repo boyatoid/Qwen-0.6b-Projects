@@ -1,0 +1,220 @@
+{
+ "test": {
+  "length": {
+   "stratified_auc": 0.5599,
+   "ci95": [
+    0.512,
+    0.5963
+   ],
+   "spearman_length": 1.0,
+   "strata_used": 152
+  },
+  "cppcheck": {
+   "stratified_auc": 0.5046,
+   "ci95": [
+    0.4985,
+    0.5112
+   ],
+   "spearman_length": 0.075,
+   "strata_used": 152
+  },
+  "enc-ettin-pv": {
+   "stratified_auc": 0.6307,
+   "ci95": [
+    0.5569,
+    0.6891
+   ],
+   "spearman_length": 0.577,
+   "strata_used": 152
+  },
+  "enc-mbert-pv": {
+   "stratified_auc": 0.6278,
+   "ci95": [
+    0.5656,
+    0.6772
+   ],
+   "spearman_length": 0.804,
+   "strata_used": 152
+  },
+  "enc-pv": {
+   "stratified_auc": 0.602,
+   "ci95": [
+    0.5462,
+    0.6696
+   ],
+   "spearman_length": 0.636,
+   "strata_used": 152
+  },
+  "enc-pv-juliet": {
+   "stratified_auc": 0.644,
+   "ci95": [
+    0.5764,
+    0.7216
+   ],
+   "spearman_length": 0.619,
+   "strata_used": 152
+  },
+  "enc-sig-all": {
+   "stratified_auc": 0.5412,
+   "ci95": [
+    0.4923,
+    0.5831
+   ],
+   "spearman_length": -0.927,
+   "strata_used": 152
+  },
+  "enc-sig-ctrl": {
+   "stratified_auc": 0.6389,
+   "ci95": [
+    0.5924,
+    0.6934
+   ],
+   "spearman_length": 0.728,
+   "strata_used": 152
+  },
+  "enc-sig-lines": {
+   "stratified_auc": 0.6039,
+   "ci95": [
+    0.563,
+    0.6587
+   ],
+   "spearman_length": 0.732,
+   "strata_used": 152
+  },
+  "enc-sig-matched": {
+   "stratified_auc": 0.5893,
+   "ci95": [
+    0.5234,
+    0.6591
+   ],
+   "spearman_length": -0.314,
+   "strata_used": 152
+  },
+  "enc-sig-rename": {
+   "stratified_auc": 0.6014,
+   "ci95": [
+    0.5318,
+    0.6768
+   ],
+   "spearman_length": 0.627,
+   "strata_used": 152
+  },
+  "ens-enc-pv": {
+   "stratified_auc": 0.6583,
+   "ci95": [
+    0.6098,
+    0.7038
+   ],
+   "spearman_length": 0.622,
+   "strata_used": 152
+  },
+  "ens-enc-pv-juliet": {
+   "stratified_auc": 0.6583,
+   "ci95": [
+    0.6098,
+    0.7038
+   ],
+   "spearman_length": 0.622,
+   "strata_used": 152
+  },
+  "ens-qwen-pv": {
+   "stratified_auc": 0.6675,
+   "ci95": [
+    0.6204,
+    0.7118
+   ],
+   "spearman_length": 0.635,
+   "strata_used": 152
+  },
+  "ens-qwen-pv-juliet": {
+   "stratified_auc": 0.6645,
+   "ci95": [
+    0.6184,
+    0.7074
+   ],
+   "spearman_length": 0.635,
+   "strata_used": 152
+  },
+  "flawfinder": {
+   "stratified_auc": 0.5384,
+   "ci95": [
+    0.4989,
+    0.576
+   ],
+   "spearman_length": 0.27,
+   "strata_used": 152
+  },
+  "juliet-only-clean": {
+   "stratified_auc": 0.4986,
+   "ci95": [
+    0.4375,
+    0.5723
+   ],
+   "spearman_length": 0.224,
+   "strata_used": 152
+  },
+  "juliet-only-shortcut": {
+   "stratified_auc": 0.4823,
+   "ci95": [
+    0.4189,
+    0.5255
+   ],
+   "spearman_length": 0.579,
+   "strata_used": 152
+  },
+  "majority": {
+   "stratified_auc": 0.5,
+   "ci95": [
+    0.5,
+    0.5
+   ],
+   "spearman_length": null,
+   "strata_used": 152
+  },
+  "qwen-pv": {
+   "stratified_auc": 0.6611,
+   "ci95": [
+    0.6055,
+    0.73
+   ],
+   "spearman_length": 0.622,
+   "strata_used": 152
+  },
+  "qwen-pv-juliet": {
+   "stratified_auc": 0.6577,
+   "ci95": [
+    0.5914,
+    0.7277
+   ],
+   "spearman_length": 0.619,
+   "strata_used": 152
+  },
+  "qwen-pv-juliet-shortcut": {
+   "stratified_auc": 0.6536,
+   "ci95": [
+    0.5908,
+    0.7169
+   ],
+   "spearman_length": 0.598,
+   "strata_used": 152
+  },
+  "tfidf": {
+   "stratified_auc": 0.6583,
+   "ci95": [
+    0.6098,
+    0.7038
+   ],
+   "spearman_length": 0.622,
+   "strata_used": 152
+  },
+  "tfidf+juliet": {
+   "stratified_auc": 0.6577,
+   "ci95": [
+    0.6148,
+    0.7023
+   ],
+   "spearman_length": 0.609,
+   "strata_used": 152
+  }
+ }
+}

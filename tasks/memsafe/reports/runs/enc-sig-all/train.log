@@ -1,0 +1,73 @@
+[04:33:23] device cuda: Tesla T4 cap=(7, 5) -> torch.float16
+[04:33:27] train pool: PrimeVul 1881 pairs + 612 unpaired vulnerable + 19944/168460 safe per epoch; Juliet[-] 0 vulnerable + 0 safe per epoch
+[04:33:27] eval: valid 23562 rows (335 vulnerable), test 24502 (310), per-epoch selection subset 3604
+[04:33:27] class weights safe=1.00 oob=0.64 uaf=1.68 double_free=2.92 null_deref=1.54 int_overflow=1.34
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 9494.17it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: microsoft/unixcoder-base
+Key                        | Status     | 
+---------------------------+------------+-
+pooler.dense.weight        | UNEXPECTED | 
+pooler.dense.bias          | UNEXPECTED | 
+classifier.out_proj.weight | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[04:33:29] trainable 125,934,342 / 125,934,342 (100.00%)
+[04:33:29] line loss x0.5: token head 768 -> 1
+[04:48:01] matched negatives: 19,944 (14,173 distinct), same project 93.2%, median length ratio neg/vulnerable 1.00
+[04:49:39] epoch 1 units: 11,224 of 22,437 renamed (50.0%)
+[04:49:39] epoch 1 line labels: 36,973 of 1,287,538 tokens changed by the fix (2.87%)
+[04:49:39] 432 optimizer steps/epoch x 3 epochs; ~16.34M tokens/epoch
+[04:49:39] line loss: pos_weight 33.8
+[04:51:40] ep 1 step 48/432 ce=0.8506 pair=0.7106 line=1.5424 lr=1.53e-05 15,071 tok/s, peak 5.7 GiB, epoch ETA 16m10s
+[04:53:42] ep 1 step 97/432 ce=0.6750 pair=0.7086 line=1.5423 lr=2.00e-05 15,112 tok/s, peak 5.7 GiB, epoch ETA 13m59s
+[04:55:44] ep 1 step 145/432 ce=0.6102 pair=0.6951 line=1.4815 lr=1.98e-05 15,085 tok/s, peak 5.7 GiB, epoch ETA 12m02s
+[04:57:44] ep 1 step 193/432 ce=0.5823 pair=0.6923 line=1.5302 lr=1.95e-05 15,124 tok/s, peak 5.7 GiB, epoch ETA 10m00s
+[04:59:46] ep 1 step 241/432 ce=0.5667 pair=0.6971 line=1.5214 lr=1.90e-05 15,115 tok/s, peak 5.7 GiB, epoch ETA 8m01s
+[05:01:47] ep 1 step 289/432 ce=0.5525 pair=0.6998 line=1.4881 lr=1.84e-05 15,137 tok/s, peak 5.7 GiB, epoch ETA 6m00s
+[05:03:49] ep 1 step 338/432 ce=0.5460 pair=0.6962 line=1.5048 lr=1.77e-05 15,147 tok/s, peak 5.7 GiB, epoch ETA 3m56s
+[05:05:49] ep 1 step 386/432 ce=0.5390 pair=0.6983 line=1.4600 lr=1.68e-05 15,167 tok/s, peak 5.7 GiB, epoch ETA 1m55s
+[05:07:42] ep 1 step 432/432 ce=0.5310 pair=0.6964 line=1.4337 lr=1.59e-05 15,176 tok/s, peak 5.7 GiB, epoch ETA 0m00s
+[05:08:28] epoch 1/3: {'epoch': 1, 'ce': 0.531, 'pair': 0.6964, 'val_auc': 0.2801, 'val_pair_acc': 0.723, 'minutes': 18.8, 'line': 1.4337}
+[05:22:21] matched negatives: 19,944 (14,182 distinct), same project 93.2%, median length ratio neg/vulnerable 1.00
+[05:23:58] epoch 2 units: 11,305 of 22,437 renamed (50.4%)
+[05:23:58] epoch 2 line labels: 36,988 of 1,287,769 tokens changed by the fix (2.87%)
+[05:26:00] ep 2 step 48/432 ce=0.4679 pair=0.6750 line=1.3339 lr=1.49e-05 14,903 tok/s, peak 5.7 GiB, epoch ETA 16m12s
+[05:28:01] ep 2 step 97/432 ce=0.4617 pair=0.6882 line=1.2310 lr=1.38e-05 15,100 tok/s, peak 5.7 GiB, epoch ETA 14m00s
+[05:30:02] ep 2 step 146/432 ce=0.4514 pair=0.6827 line=1.2258 lr=1.26e-05 15,147 tok/s, peak 5.7 GiB, epoch ETA 11m53s
+[05:32:04] ep 2 step 195/432 ce=0.4456 pair=0.6832 line=1.2398 lr=1.13e-05 15,172 tok/s, peak 5.7 GiB, epoch ETA 9m50s
+[05:34:06] ep 2 step 243/432 ce=0.4448 pair=0.6828 line=1.2103 lr=1.01e-05 15,184 tok/s, peak 5.7 GiB, epoch ETA 7m52s
+[05:36:07] ep 2 step 291/432 ce=0.4466 pair=0.6768 line=1.2069 lr=8.91e-06 15,195 tok/s, peak 5.7 GiB, epoch ETA 5m53s
+[05:38:08] ep 2 step 339/432 ce=0.4459 pair=0.6723 line=1.2161 lr=7.70e-06 15,204 tok/s, peak 5.7 GiB, epoch ETA 3m53s
+[05:40:09] ep 2 step 387/432 ce=0.4421 pair=0.6693 line=1.2438 lr=6.53e-06 15,206 tok/s, peak 5.7 GiB, epoch ETA 1m52s
+[05:42:02] ep 2 step 432/432 ce=0.4490 pair=0.6667 line=1.2672 lr=5.48e-06 15,195 tok/s, peak 5.7 GiB, epoch ETA 0m00s
+[05:42:48] epoch 2/3: {'epoch': 2, 'ce': 0.449, 'pair': 0.6667, 'val_auc': 0.4029, 'val_pair_acc': 0.6691, 'minutes': 18.8, 'line': 1.2672}
+[05:57:05] matched negatives: 19,944 (14,170 distinct), same project 93.2%, median length ratio neg/vulnerable 1.00
+[05:58:45] epoch 3 units: 11,277 of 22,437 renamed (50.3%)
+[05:58:45] epoch 3 line labels: 36,544 of 1,287,428 tokens changed by the fix (2.84%)
+[06:00:46] ep 3 step 47/432 ce=0.4301 pair=0.5976 line=0.8940 lr=4.44e-06 14,980 tok/s, peak 5.7 GiB, epoch ETA 16m26s
+[06:02:47] ep 3 step 95/432 ce=0.4596 pair=0.5855 line=1.0966 lr=3.47e-06 15,134 tok/s, peak 5.7 GiB, epoch ETA 14m15s
+[06:04:48] ep 3 step 143/432 ce=0.4521 pair=0.5893 line=1.1469 lr=2.59e-06 15,109 tok/s, peak 5.7 GiB, epoch ETA 12m12s
+[06:06:48] ep 3 step 192/432 ce=0.4472 pair=0.5997 line=1.1520 lr=1.81e-06 15,187 tok/s, peak 5.7 GiB, epoch ETA 10m03s
+[06:08:49] ep 3 step 241/432 ce=0.4459 pair=0.5943 line=1.1991 lr=1.16e-06 15,209 tok/s, peak 5.7 GiB, epoch ETA 7m57s
+[06:10:50] ep 3 step 290/432 ce=0.4412 pair=0.5879 line=1.1441 lr=6.48e-07 15,250 tok/s, peak 5.7 GiB, epoch ETA 5m54s
+[06:12:50] ep 3 step 339/432 ce=0.4380 pair=0.5874 line=1.2130 lr=2.80e-07 15,275 tok/s, peak 5.7 GiB, epoch ETA 3m51s
+[06:14:51] ep 3 step 388/432 ce=0.4383 pair=0.5816 line=1.1558 lr=6.29e-08 15,303 tok/s, peak 5.7 GiB, epoch ETA 1m49s
+[06:16:39] ep 3 step 432/432 ce=0.4422 pair=0.5821 line=1.1278 lr=0.00e+00 15,323 tok/s, peak 5.7 GiB, epoch ETA 0m00s
+[06:17:26] epoch 3/3: {'epoch': 3, 'ce': 0.4422, 'pair': 0.5821, 'val_auc': 0.4216, 'val_pair_acc': 0.6617, 'minutes': 18.7, 'line': 1.1278}
+[06:17:26] restored best epoch 1 (select=0.7233)
+[06:18:50]   scoring valid: 30% (57,677 tok/s, ETA 2m19s)
+[06:19:50]   scoring valid: 58% (55,763 tok/s, ETA 1m26s)
+[06:20:50]   scoring valid: 87% (55,435 tok/s, ETA 0m27s)
+[06:22:45]   scoring test: 27% (57,744 tok/s, ETA 2m39s)
+[06:23:45]   scoring test: 53% (55,811 tok/s, ETA 1m46s)
+[06:24:45]   scoring test: 79% (55,487 tok/s, ETA 0m47s)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.66it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.66it/s]
+[06:25:59] TEST enc-sig-all: auc=0.2368 [0.2165, 0.2589] ap=0.0075 pair_acc=0.7042 [0.65, 0.7604] f1=0.0250 recall@5%=0.0032 type_macro_f1=0.151
+[06:25:59] bar (reports/baselines.md): pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374
+[06:25:59] wrote /kaggle/working/outputs/enc-sig-all
