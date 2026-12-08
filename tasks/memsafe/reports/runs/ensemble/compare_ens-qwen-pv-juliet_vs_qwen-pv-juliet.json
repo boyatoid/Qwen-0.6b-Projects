@@ -1,0 +1,38 @@
+[
+ {
+  "a": "qwen-pv-juliet",
+  "b": "ens-qwen-pv-juliet",
+  "mcnemar": {
+   "only_a_right": 283,
+   "only_b_right": 914,
+   "p": 7.589220602091267e-78
+  },
+  "auc": {
+   "diff": 0.026,
+   "ci95": [
+    0.0017,
+    0.0514
+   ],
+   "p_diff_le_0": 0.019,
+   "verdict": "B better"
+  },
+  "ap": {
+   "diff": 0.0701,
+   "ci95": [
+    0.0419,
+    0.104
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "pair_acc": {
+   "diff": -0.1271,
+   "ci95": [
+    -0.2021,
+    -0.0583
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  }
+ }
+]

@@ -41,6 +41,14 @@ deserialisation, secrets.
       - Juliet doesn't help on real code, and its shortcuts don't leak into it.
       - Seven runs on four base models land at 0.56–0.66 pair accuracy, so the training signal
         is the bottleneck.
+    - [Score ensemble](tasks/memsafe/reports/ensemble.md) (model + TF-IDF, weight fit on
+      validation AP).
+      - The rule gives the model only 5% weight.
+      - Result: TF-IDF plus a nudge. AUC +0.005 and recall@5% +0.03 (both significant), AP
+        unchanged, pair accuracy back to chance.
+    - Training-signal experiments on UniXcoder are running on Kaggle
+      (`memsafe-encoder-signal`): matched negatives, identifier renaming, a line-level loss,
+      and a reseeded control.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.
       - Test pair accuracy is 0.60 [0.54, 0.66]: **the first model to beat chance on
         buggy-vs-fixed pairs**.

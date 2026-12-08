@@ -254,6 +254,21 @@ The original Phase 1 spec:
   - **Shortcut control:** no difference from clean on PrimeVul. Δpair +0.029 [−0.027, +0.085].
     Juliet-valid AUC 1.000 against 0.990.
   - **Selection:** validation pair accuracy was 0.03–0.10 optimistic on every run.
+- **Score ensemble** (`scripts/ensemble.py`, [`reports/ensemble.md`](tasks/memsafe/reports/ensemble.md)):
+  `w·pct(model) + (1−w)·pct(TF-IDF)`, with w chosen to maximise validation AP (pre-registered).
+  - The rule picks w = 0.05 for Qwen and 0 for the encoders.
+  - Test, against TF-IDF: AUC +0.005 and recall@5% +0.03 (significant); AP unchanged; pair
+    accuracy back to chance.
+  - The AP objective keeps TF-IDF's repeat-offender hits at the top.
+- **Training-signal experiments** (`memsafe-encoder-signal` @ `01dbeeb`, running).
+  - New trainer flags:
+    - `--select pair`;
+    - `--neg-sampling matched` (same project, nearest length);
+    - `--rename-ids` (`scripts/c_rename.py`);
+    - `--line-loss` (a token head on the tokens the fix changed).
+  - Five UniXcoder runs: a reseeded control, then each change alone and all three together.
+  - The winner is the highest validation pair accuracy. Each run is paired-tested against
+    `enc-pv` on test.
   - All three: 2 epochs, 16k tokens per batch, data from the processed dataset, commit
     `3e2c6f3`.
   - Two epochs rather than three, so all three runs fit one 12 h session (~9.5 h). The best
