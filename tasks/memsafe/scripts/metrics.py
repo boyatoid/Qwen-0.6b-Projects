@@ -7,9 +7,15 @@ data/processed/primevul/{valid,test}.jsonl, scores are P(vulnerable)-like
 (higher = more suspicious; any monotone scale works except for F1@threshold).
 
 Headline metrics (reports/code_data_audit.md says why):
-  pair_acc        vulnerable side scored above its patch, ties = 0.5. The
-                  only metric raw length cannot inflate (length is right on
-                  10.8% of test pairs).
+  pair_acc        vulnerable side scored above its patch, ties = 0.5. "Longer is
+                  buggy" scores only 0.121 on test, but the INVERSE rule ("shorter
+                  is buggy": fixes add checks) scores 0.879, and the pair loss
+                  rewards it. So raw pair_acc CAN be inflated by length.
+  pair_acc_len_balanced
+                  mean of pair_acc over pairs where the buggy side is shorter and
+                  over pairs where it is longer (equal lengths left out). Both
+                  length rules and a coin score 0.5. Test has only 24
+                  buggy-longer pairs, so its CI is wide (reports/signal.md).
   auc / ap        unpaired ranking quality
   by_length       AUC within length quartiles: is the score more than length?
   unseen_project  AUC/AP on test projects never seen in training
@@ -91,6 +97,28 @@ def pair_scores(s, pairs, thr=None):
     return out
 
 
+def len_groups(rows, pairs):
+    """Indices into `pairs`: (buggy side shorter, buggy side longer), by n_chars."""
+    dl = np.array([rows[v]["n_chars"] - rows[p]["n_chars"] for v, p in pairs])
+    return np.flatnonzero(dl < 0), np.flatnonzero(dl > 0)
+
+
+def pair_len_balanced(s, pairs, groups):
+    """Length-balanced pair accuracy: mean of the accuracies in the two length groups."""
+    s = np.asarray(s, float)
+    acc = np.array([1.0 if s[v] > s[p] else 0.5 if s[v] == s[p] else 0.0 for v, p in pairs])
+    sh, lo = groups
+    return float(0.5 * (acc[sh].mean() + acc[lo].mean())), acc
+
+
+def len_balanced_ci(acc, groups, n=N_BOOT, seed=SEED):
+    """95% CI, resampling each length group separately (own RNG: other CIs are unchanged)."""
+    rng = np.random.default_rng(seed)
+    sh, lo = groups
+    bs = [0.5 * (acc[rng.choice(sh, len(sh))].mean() + acc[rng.choice(lo, len(lo))].mean()) for _ in range(n)]
+    return [round(float(np.percentile(bs, 2.5)), 4), round(float(np.percentile(bs, 97.5)), 4)]
+
+
 def _safe_auc(y, s):
     return float(roc_auc_score(y, s)) if 0 < np.sum(y) < len(y) else None
 
@@ -153,6 +181,13 @@ def evaluate(name, val_rows, val_scores, test_rows, test_scores, type_pred=None,
            **pair_scores(st, pairs, thr),
            "at_threshold": at_threshold(yt, st, thr),
            "recall_at_budget": {f"{int(b * 100)}%": recall_at_budget(yt, st, b) for b in BUDGETS}}
+    groups = len_groups(test_rows, pairs)
+    if len(groups[0]) and len(groups[1]):
+        out["pair_acc_len_balanced"], acc = pair_len_balanced(st, pairs, groups)
+        out["pair_acc_by_length"] = {"buggy_shorter": float(acc[groups[0]].mean()), "n_shorter": len(groups[0]),
+                                     "buggy_longer": float(acc[groups[1]].mean()), "n_longer": len(groups[1])}
+        if boot:
+            out["pair_acc_len_balanced_ci95"] = len_balanced_ci(acc, groups)
     edges = length_bands(test_rows)
     band = np.digitize([r["n_chars"] for r in test_rows], edges)
     out["by_length"] = {f"Q{q + 1}": {"auc": _safe_auc(yt[band == q], st[band == q]),

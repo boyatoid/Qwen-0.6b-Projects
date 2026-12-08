@@ -9,6 +9,9 @@ two separate CIs is a heuristic, not a test (the Spam-Or-Ham lesson). Tests:
   paired bootstrap    on dAUC and dAP (resampling functions, stratified by
                       label), and on d pair_acc (resampling vulnerable/patched
                       PAIRS as units). Reports the 95% CI and P(d <= 0).
+                      Also d pair_acc_len_balanced (metrics.py), resampling
+                      pairs within each length group, with its own RNG so the
+                      other numbers are unchanged from earlier reports.
 
 Scores come from reports/scores/<name>_test.npy (plus any --scores-dir, e.g. a
 Kaggle run's output folder); thresholds from the model's entry in
@@ -53,7 +56,7 @@ def thresholds(extra):
     return t
 
 
-def compare(a, b, y, S, T, pairs, n_boot, seed):
+def compare(a, b, y, S, T, pairs, n_boot, seed, groups=None):
     sa, sb = S[a], S[b]
     pa, pb = sa >= T[a], sb >= T[b]
     ra, rb = pa == (y == 1), pb == (y == 1)
@@ -70,6 +73,14 @@ def compare(a, b, y, S, T, pairs, n_boot, seed):
     point = {"auc": roc_auc_score(y, sb) - roc_auc_score(y, sa),
              "ap": average_precision_score(y, sb) - average_precision_score(y, sa),
              "pair_acc": M.pair_scores(sb, pairs)["pair_acc"] - M.pair_scores(sa, pairs)["pair_acc"]}
+    if groups is not None and len(groups[0]) and len(groups[1]):
+        _, xa = M.pair_len_balanced(sa, pairs, groups)
+        _, xb = M.pair_len_balanced(sb, pairs, groups)
+        dx, (sh, lo) = xb - xa, groups
+        point["pair_acc_len_balanced"] = 0.5 * (dx[sh].mean() + dx[lo].mean())
+        r2 = np.random.default_rng(seed)
+        d["pair_acc_len_balanced"] = [0.5 * (dx[r2.choice(sh, len(sh))].mean() + dx[r2.choice(lo, len(lo))].mean())
+                                      for _ in range(n_boot)]
     out = {"a": a, "b": b,
            "mcnemar": {"only_a_right": bb, "only_b_right": cc, "p": mcnemar_exact(bb, cc)}}
     for k, v in d.items():
@@ -104,11 +115,12 @@ def main():
     others = sorted(n for n in S if n != g.b and n in T) if g.all else [g.a]
     res = []
     for a in others:
-        r = compare(a, g.b, y, S, T, pairs, g.n_boot, g.seed)
+        r = compare(a, g.b, y, S, T, pairs, g.n_boot, g.seed, M.len_groups(rows, pairs))
         res.append(r)
         print(f"{g.b} vs {a}:")
-        for k in ("auc", "ap", "pair_acc"):
-            print(f"  d{k:9s} {r[k]['diff']:+.4f}  95% CI {r[k]['ci95']}  -> {r[k]['verdict']}")
+        for k in ("auc", "ap", "pair_acc", "pair_acc_len_balanced"):
+            if k in r:
+                print(f"  d{k:9s} {r[k]['diff']:+.4f}  95% CI {r[k]['ci95']}  -> {r[k]['verdict']}")
         m = r["mcnemar"]
         print(f"  McNemar   only {a} right {m['only_a_right']}, only {g.b} right {m['only_b_right']}, p={m['p']:.4g}")
     if g.out:

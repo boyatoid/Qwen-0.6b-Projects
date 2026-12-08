@@ -75,6 +75,8 @@ def output(a):
     tok, n = None, 0
     while True:
         q = {"userName": a.user, "kernelSlug": a.slug}
+        if a.version:  # a specific version: the API's label is "v<N>"; default is the newest version
+            q["versionLabel"] = a.version if str(a.version).startswith("v") else f"v{a.version}"
         if tok:
             q["pageToken"] = tok
         r = call("GET", "/kernels/output", **q)
@@ -116,6 +118,8 @@ def main():
         if name == "output":
             p.add_argument("--dest", required=True)
             p.add_argument("--only", nargs="*", help="download only files whose name contains one of these")
+            p.add_argument("--version", help="version number (default: the newest version, even if it was "
+                                             "cancelled; use this to fetch an older run's output)")
     a = ap.parse_args()
     {"push": push, "status": status, "output": output}[a.cmd](a)
 
