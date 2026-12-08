@@ -4,7 +4,8 @@
 > "Longer is buggy" scores 0.121, but the inverse rule "shorter is buggy" scores **0.879**,
 > because fixes usually add code. A pair loss can teach that rule. `metrics.py` now also reports
 > **length-balanced pair accuracy**: the mean over buggy-shorter and buggy-longer pairs, where
-> both length rules and a coin score 0.5. Proposed: bar 1 should use it.
+> both length rules and a coin score 0.5. **Bar 1 now uses it** (decided Dec 8, before the
+> mixed-negatives job), and new runs select their epoch on it (`--select balanced`).
 
 Reproduce:
 ```bash
@@ -91,7 +92,8 @@ the paired-bootstrap ΔAUC / ΔAP / Δpair_acc for model comparisons.**
 
 | | Must beat (paired bootstrap) | Current best |
 |---|---|---|
-| **Pair accuracy** | CI lower bound > 0.5 | none (TF-IDF 0.485) |
+| **Length-balanced pair accuracy** (bar 1 since Dec 8) | CI lower bound > 0.5 | none (TF-IDF 0.466) |
+| Pair accuracy (raw; reported next to it only) | – | none (TF-IDF 0.485) |
 | AUC | TF-IDF | 0.838 |
 | AP | TF-IDF | 0.131 |
 | Recall @ top 5% | TF-IDF | 0.374 |

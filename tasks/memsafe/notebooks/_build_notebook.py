@@ -76,6 +76,15 @@ RUNS = {
         ("enc-sig-all", "--train primevul --select pair --neg-sampling matched --rename-ids 0.5 "
                         "--line-loss 0.5"),
     ],
+    # mixed negatives (half matched, half random) vs random-negative controls, 2 seeds each;
+    # every run keeps the epoch with the best validation LENGTH-BALANCED pair accuracy
+    # (reports/signal.md). enc-bal-ctrl-s42 trains exactly like enc-pv; only its kept epoch can differ
+    "mixed": [
+        ("enc-bal-ctrl-s42", "--train primevul --select balanced --seed 42"),
+        ("enc-mix-s42", "--train primevul --select balanced --neg-sampling mixed --seed 42"),
+        ("enc-bal-ctrl-s43", "--train primevul --select balanced --seed 43"),
+        ("enc-mix-s43", "--train primevul --select balanced --neg-sampling mixed --seed 43"),
+    ],
 }
 # paired comparisons run after the full notebook: (A, B) -> "does B beat A?"
 COMPARISONS = {
@@ -90,14 +99,19 @@ COMPARISONS = {
     "signal": [(a, b) for b in ("enc-sig-matched", "enc-sig-rename", "enc-sig-lines", "enc-sig-all")
                for a in ("tfidf", "length", "enc-sig-ctrl")]
               + [("tfidf", "enc-sig-ctrl"), ("length", "enc-sig-ctrl")],
+    # same-seed pairs here; the pooled 2-seed test (the pre-registered endpoint) runs locally
+    "mixed": [("enc-bal-ctrl-s42", "enc-mix-s42"), ("enc-bal-ctrl-s43", "enc-mix-s43")]
+             + [(a, b) for b in ("enc-bal-ctrl-s42", "enc-mix-s42", "enc-bal-ctrl-s43", "enc-mix-s43")
+                for a in ("tfidf", "length")],
 }
 TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6B memory-bug classifier",
          "encoder": "UniXcoder-base (125M) encoder tier",
          "bases": "encoder bases: ModernBERT-base vs Ettin-150m",
-         "signal": "UniXcoder training-signal experiments (matched negatives, renaming, line loss)"}
+         "signal": "UniXcoder training-signal experiments (matched negatives, renaming, line loss)",
+         "mixed": "UniXcoder mixed negatives vs control, 2 seeds, length-balanced selection"}
 NB_NAME = {"probe": "memsafe_qwen_probe.ipynb", "full": "memsafe_qwen.ipynb",
            "encoder": "memsafe_encoder.ipynb", "bases": "memsafe_encoder_bases.ipynb",
-           "signal": "memsafe_encoder_signal.ipynb"}
+           "signal": "memsafe_encoder_signal.ipynb", "mixed": "memsafe_encoder_mixed.ipynb"}
 
 
 def build(mode, commit, extra_args, juliet=True):
@@ -113,7 +127,7 @@ Thin wrapper around `tasks/memsafe/scripts/` on the `Sec-Suite` branch of
 commit `{commit or 'branch head'}`. Kaggle settings: **Accelerator GPU T4 x2, Internet on**, then
 *Save & Run All*. Everything this run produces is under `/kaggle/working/outputs`.
 
-{"**Probe run**: measures throughput and memory on two short runs. Its metrics use a subset of valid/test and are **not** results." if mode == "probe" else "Runs: " + ", ".join(f"`{t}`" for t, _ in runs) + ". The bar is in `reports/baselines.md`: pair-accuracy CI above 0.5, and beat TF-IDF (AUC 0.838, AP 0.131) in a paired bootstrap."}
+{"**Probe run**: measures throughput and memory on two short runs. Its metrics use a subset of valid/test and are **not** results." if mode == "probe" else "Runs: " + ", ".join(f"`{t}`" for t, _ in runs) + ". The bar is in `reports/baselines.md`: length-balanced pair-accuracy CI above 0.5, and beat TF-IDF (AUC 0.838, AP 0.131) in a paired bootstrap."}
 """),
              code(f"""
 MODE = {mode!r}
@@ -274,12 +288,14 @@ def fmt(v, ci=None):
         return "-"
     return f"{v:.3f}" + (f" [{ci[0]:.3f}, {ci[1]:.3f}]" if ci else "")
 
-hdr = "| model | AUC | AP | pair acc | F1@thr | recall@5% | AUC Q1 (shortest) | unseen AUC | type macro-F1 | best ep | train min |"
-rows = [hdr, "|" + "---|" * 11]
+hdr = ("| model | AUC | AP | length-balanced pair acc | pair acc (raw) | F1@thr | recall@5% | AUC Q1 (shortest) | "
+       "unseen AUC | type macro-F1 | best ep | train min |")
+rows = [hdr, "|" + "---|" * 12]
 for name, r in [("tfidf (bar)", base["tfidf"]), ("length", base["length"])] + list(res.items()):
     ci = r.get("ci95", {})
     run = r.get("run", {})
     rows.append(f"| {name} | {fmt(r['auc'], ci.get('auc'))} | {fmt(r['ap'], ci.get('ap'))} | "
+                f"{fmt(r.get('pair_acc_len_balanced'), r.get('pair_acc_len_balanced_ci95'))} | "
                 f"{fmt(r['pair_acc'], ci.get('pair_acc'))} | {fmt(r['at_threshold']['f1'])} | "
                 f"{fmt(r['recall_at_budget']['5%'])} | {fmt(r['by_length']['Q1']['auc'])} | "
                 f"{fmt(r.get('unseen_project', {}).get('auc'))} | {fmt(r.get('type_macro_f1'))} | "
@@ -436,14 +452,14 @@ def main():
     ap.add_argument("--extra-args", default="", help="appended to every trainer call")
     ap.add_argument("--no-juliet", action="store_true",
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
-    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "data"],
+    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed", "data"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
                          "so rebuild only what you are about to push")
     a = ap.parse_args()
     commit = a.commit if a.commit is not None else subprocess.run(
         ["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    for mode in ("probe", "full", "encoder", "bases", "signal"):
+    for mode in ("probe", "full", "encoder", "bases", "signal", "mixed"):
         if mode not in a.only:
             continue
         name = NB_NAME[mode]

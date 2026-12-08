@@ -281,6 +281,18 @@ The original Phase 1 spec:
     - two-stage scoring;
     - ≥ 2 seeds per arm;
     - a held-out line-hit check of the `lines` token head.
+- **Mixed negatives, 2 seeds** (`memsafe-encoder-mixed`; pre-registered before launch).
+  - Decided Dec 8 (user): bar 1 and checkpoint selection switch to **length-balanced pair
+    accuracy** (`--select balanced`).
+  - Four UniXcoder runs, enc-pv settings: `enc-bal-ctrl-s42/s43` (random negatives) and
+    `enc-mix-s42/s43` (`--neg-sampling mixed`: half matched, half random).
+  - **Primary endpoint:** pooled test Δ length-balanced pair accuracy, mixed vs control
+    (`compare_models.py --pool`: the mean over seeds of B_s − A_s on shared resamples).
+  - **Mixed helps only if all three hold:**
+    1. the pooled Δbalanced CI excludes 0;
+    2. both same-seed Δbalanced point estimates are > 0;
+    3. the pooled ΔAUC CI lower bound is > −0.04, so ranking stays within seed noise.
+  - Everything else is reported as is, with no re-picking.
   - New trainer flags:
     - `--select pair`;
     - `--neg-sampling matched` (same project, nearest length);

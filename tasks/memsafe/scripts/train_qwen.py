@@ -28,7 +28,10 @@ bucketed), grouped into optimizer steps of >= --tokens-per-step real tokens.
 Model selection: per epoch on a fixed valid subset (all pairs, all vulnerable,
 --val-neg random safe) by mean(pair_acc, auc) (--select mean, the default), or by pair_acc
 with auc only breaking ties (--select pair, the rule for every run after the encoder base
-comparison, which showed the mean rewards the length shortcut). Final numbers come from
+comparison, which showed the mean rewards the length shortcut), or by LENGTH-BALANCED pair_acc
+(--select balanced, the rule since reports/signal.md showed raw pair_acc rewards "the shorter
+side is buggy"; see metrics.pair_len_balanced). Every epoch logs val_pair_bal whatever the
+rule. Final numbers come from
 metrics.evaluate() on the FULL valid (threshold) and test sets, so they are
 directly comparable with reports/baselines.json.
 
@@ -36,6 +39,8 @@ Training-signal options (all off by default; a default run is unchanged):
   * --neg-sampling matched: each vulnerable function's negatives come from the SAME project,
     drawn from the 32 safe functions nearest to it in length (log chars). Random negatives are
     ~4.7x shorter than vulnerable functions, so they teach "long = vulnerable".
+  * --neg-sampling mixed: half the negatives matched as above, half random. Matched alone
+    wrecks population ranking (AUC 0.56); mixed is meant to keep it.
   * --rename-ids P: with probability P per training unit, rename identifiers (c_rename.py);
     a buggy/patched pair shares one mapping. Never applied at evaluation.
   * --line-loss L: an auxiliary token head on the last hidden state, trained with BCE on the
@@ -219,11 +224,12 @@ def main():
                     help="pass the padding attention mask (old behaviour). Default: no mask, which is "
                          "exact for right padding + causal attention and keeps SDPA off its math kernel")
     ap.add_argument("--val-neg", type=int, default=3000)
-    ap.add_argument("--select", default="mean", choices=["mean", "pair"],
-                    help="best-epoch rule on the valid subset: mean(auc, pair_acc), or pair_acc "
-                         "with auc only breaking ties")
-    ap.add_argument("--neg-sampling", default="random", choices=["random", "matched"],
-                    help="matched: negatives from the same project, nearest in length")
+    ap.add_argument("--select", default="mean", choices=["mean", "pair", "balanced"],
+                    help="best-epoch rule on the valid subset: mean(auc, pair_acc); pair_acc, or "
+                         "length-balanced pair_acc (balanced), with auc only breaking ties")
+    ap.add_argument("--neg-sampling", default="random", choices=["random", "matched", "mixed"],
+                    help="matched: negatives from the same project, nearest in length; "
+                         "mixed: half matched, half random")
     ap.add_argument("--rename-ids", type=float, default=0.0,
                     help="probability per training unit of identifier renaming (c_rename.py)")
     ap.add_argument("--line-loss", type=float, default=0.0,
@@ -252,8 +258,8 @@ def main():
         a.tokens_per_batch, a.tokens_per_step, a.eval_tokens_per_batch = 1024, 2048, 2048
         a.no_save_adapter = True
         log("SMOKE MODE: tiny subsets, 1 epoch, max_len=128, r=4")
-    if a.neg_sampling == "matched" and a.train == "juliet":
-        sys.exit("--neg-sampling matched needs PrimeVul training data")
+    if a.neg_sampling != "random" and a.train == "juliet":
+        sys.exit(f"--neg-sampling {a.neg_sampling} needs PrimeVul training data")
     enc = a.arch == "encoder"
     tag = a.tag or ("smoke" if a.smoke else ("enc-" if enc else "qwen-") + a.train.replace("+", "-"))
     od = os.path.join(a.out, tag)
@@ -378,7 +384,7 @@ def main():
 
     # --neg-sampling matched: per project, safe functions sorted by log length
     MATCH_K = 32
-    if a.neg_sampling == "matched":
+    if a.neg_sampling in ("matched", "mixed"):
         import bisect
 
         def nchars(x):
@@ -393,10 +399,12 @@ def main():
         idx_proj = {k: index(v) for k, v in by_proj.items() if len(v) >= MATCH_K}
         idx_all = index(pv_safe)
 
-    def matched_negs(r):
-        """n_neg negatives, spread evenly over the vulnerable functions: each from the same
-        project (else from all projects), uniformly among the MATCH_K nearest in log length."""
-        k_each, extra = divmod(n_neg, len(pv_vul))
+    def matched_negs(r, count=None):
+        """`count` (default n_neg) negatives, spread evenly over the vulnerable functions: each
+        from the same project (else from all projects), uniformly among the MATCH_K nearest in
+        log length."""
+        count = n_neg if count is None else count
+        k_each, extra = divmod(count, len(pv_vul))
         extra = set(r.sample(range(len(pv_vul)), extra))
         out, same, ratio = [], 0, []
         for i, v in enumerate(pv_vul):
@@ -452,7 +460,14 @@ def main():
                 vu = vu + (mk[sv:sv + L],)
                 n_pos += sum(vu[2]); n_lab += len(vu[2])
             units.append([vu, (pi[sp:sp + L], SAFE)])
-        negs = r.sample(pv_safe, n_neg) if a.neg_sampling == "random" else matched_negs(r)
+        if a.neg_sampling == "random":
+            negs = r.sample(pv_safe, n_neg)
+        elif a.neg_sampling == "matched":
+            negs = matched_negs(r)
+        else:  # mixed: half matched, half random (the random half may repeat a matched row)
+            n_m = n_neg // 2
+            negs = matched_negs(r, n_m) + r.sample(pv_safe, n_neg - n_m)
+            log(f"mixed negatives: {n_m:,} matched + {n_neg - n_m:,} random")
         singles = pv_single_vul + negs
         if ju_tr:
             singles += r.sample(ju_v, n_ju_v) + r.sample(ju_s, n_ju_s)
@@ -598,10 +613,17 @@ def main():
     def select_metrics(rows, s):
         y = np.array([x["target"] for x in rows])
         auc = M._safe_auc(y, s)
-        pa = M.pair_scores(s, M.pairs_of(rows))["pair_acc"] if M.pairs_of(rows) else 0.5
+        pairs = M.pairs_of(rows)
+        pa = M.pair_scores(s, pairs)["pair_acc"] if pairs else 0.5
+        groups = M.len_groups(rows, pairs) if pairs else ([], [])
+        # length-balanced pair accuracy; raw pair accuracy if a length group is empty (smoke)
+        pb = M.pair_len_balanced(s, pairs, groups)[0] if len(groups[0]) and len(groups[1]) else pa
+        out = {"auc": auc, "pair_acc": pa, "pair_bal": pb}
         if a.select == "pair":  # pair accuracy; auc only breaks ties (1e-3 < one pair's 1/269)
-            return {"auc": auc, "pair_acc": pa, "select": pa + 1e-3 * (auc or 0.5)}
-        return {"auc": auc, "pair_acc": pa, "select": 0.5 * ((auc or 0.5) + pa)}
+            return {**out, "select": pa + 1e-3 * (auc or 0.5)}
+        if a.select == "balanced":  # one buggy-longer pair moves it by ~1/72 > 1e-3
+            return {**out, "select": pb + 1e-3 * (auc or 0.5)}
+        return {**out, "select": 0.5 * ((auc or 0.5) + pa)}
 
     # ------------------------------------------------------------- train
     plan0 = group_steps(pack(epoch_units(0), a.tokens_per_batch, random.Random(a.seed)), a.tokens_per_step)
@@ -704,7 +726,7 @@ def main():
         sm = select_metrics(val_sel, sv)
         h = {"epoch": ep + 1, "ce": round(ce_sum / len(plan), 4), "pair": round(pl_sum / len(plan), 4),
              "val_auc": round(sm["auc"] or 0, 4), "val_pair_acc": round(sm["pair_acc"], 4),
-             "minutes": round((time.time() - t_ep) / 60, 1)}
+             "val_pair_bal": round(sm["pair_bal"], 4), "minutes": round((time.time() - t_ep) / 60, 1)}
         if thead is not None:
             h["line"] = round(ll_sum / len(plan), 4)
         hist.append(h)
@@ -750,9 +772,10 @@ def main():
                        os.path.join(sd, "token_head.pt"))
     ci = res.get("ci95", {})
     log(f"TEST {tag}: auc={res['auc']:.4f} {ci.get('auc', '')} ap={res['ap']:.4f} "
+        f"pair_bal={res.get('pair_acc_len_balanced') or 0:.4f} {res.get('pair_acc_len_balanced_ci95', '')} "
         f"pair_acc={res['pair_acc']:.4f} {ci.get('pair_acc', '')} f1={res['at_threshold']['f1']:.4f} "
         f"recall@5%={res['recall_at_budget']['5%']:.4f} type_macro_f1={res.get('type_macro_f1', 0):.3f}")
-    log("bar (reports/baselines.md): pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374")
+    log("bar (reports/baselines.md): length-balanced pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374")
     log(f"wrote {od}")
 
 

@@ -21,6 +21,7 @@ metrics JSON via --extra-results).
 Usage
   python3 tasks/memsafe/scripts/compare_models.py --a length --b tfidf
   python3 tasks/memsafe/scripts/compare_models.py --b tfidf --all     # B vs every other model
+  python3 tasks/memsafe/scripts/compare_models.py --pool --a ctrl-s42 ctrl-s43 --b mix-s42 mix-s43
 """
 import argparse
 import glob
@@ -57,32 +58,45 @@ def thresholds(extra):
 
 
 def compare(a, b, y, S, T, pairs, n_boot, seed, groups=None):
-    sa, sb = S[a], S[b]
-    pa, pb = sa >= T[a], sb >= T[b]
-    ra, rb = pa == (y == 1), pb == (y == 1)
-    bb, cc = int((ra & ~rb).sum()), int((~ra & rb).sum())
+    """B vs A. `a` and `b` are model names, or equal-length lists of names (--pool, one per
+    seed, matched by position): every statistic is then the mean over seeds of (B_s - A_s),
+    on the same resamples. With one name each this is exactly the single-model test."""
+    As, Bs = ([a], [b]) if isinstance(a, str) else (list(a), list(b))
+    assert len(As) == len(Bs)
+    SA, SB = [S[x] for x in As], [S[x] for x in Bs]
+
+    def mean_d(f):
+        return float(np.mean([f(sb) - f(sa) for sa, sb in zip(SA, SB)]))
+    mc = []
+    for xa, xb, sa, sb in zip(As, Bs, SA, SB):
+        pa, pb = sa >= T[xa], sb >= T[xb]
+        ra, rb = pa == (y == 1), pb == (y == 1)
+        bb, cc = int((ra & ~rb).sum()), int((~ra & rb).sum())
+        mc.append({"only_a_right": bb, "only_b_right": cc, "p": mcnemar_exact(bb, cc)})
     rng = np.random.default_rng(seed)
     pos, neg = np.flatnonzero(y == 1), np.flatnonzero(y == 0)
     d = {"auc": [], "ap": [], "pair_acc": []}
     for _ in range(n_boot):
         i = np.r_[rng.choice(pos, len(pos)), rng.choice(neg, len(neg))]
-        d["auc"].append(roc_auc_score(y[i], sb[i]) - roc_auc_score(y[i], sa[i]))
-        d["ap"].append(average_precision_score(y[i], sb[i]) - average_precision_score(y[i], sa[i]))
+        d["auc"].append(mean_d(lambda s: roc_auc_score(y[i], s[i])))
+        d["ap"].append(mean_d(lambda s: average_precision_score(y[i], s[i])))
         pi = [pairs[j] for j in rng.integers(0, len(pairs), len(pairs))]
-        d["pair_acc"].append(M.pair_scores(sb, pi)["pair_acc"] - M.pair_scores(sa, pi)["pair_acc"])
-    point = {"auc": roc_auc_score(y, sb) - roc_auc_score(y, sa),
-             "ap": average_precision_score(y, sb) - average_precision_score(y, sa),
-             "pair_acc": M.pair_scores(sb, pairs)["pair_acc"] - M.pair_scores(sa, pairs)["pair_acc"]}
+        d["pair_acc"].append(mean_d(lambda s: M.pair_scores(s, pi)["pair_acc"]))
+    point = {"auc": mean_d(lambda s: roc_auc_score(y, s)),
+             "ap": mean_d(lambda s: average_precision_score(y, s)),
+             "pair_acc": mean_d(lambda s: M.pair_scores(s, pairs)["pair_acc"])}
     if groups is not None and len(groups[0]) and len(groups[1]):
-        _, xa = M.pair_len_balanced(sa, pairs, groups)
-        _, xb = M.pair_len_balanced(sb, pairs, groups)
-        dx, (sh, lo) = xb - xa, groups
+        dx = np.mean([M.pair_len_balanced(sb, pairs, groups)[1] - M.pair_len_balanced(sa, pairs, groups)[1]
+                      for sa, sb in zip(SA, SB)], axis=0)
+        sh, lo = groups
         point["pair_acc_len_balanced"] = 0.5 * (dx[sh].mean() + dx[lo].mean())
         r2 = np.random.default_rng(seed)
         d["pair_acc_len_balanced"] = [0.5 * (dx[r2.choice(sh, len(sh))].mean() + dx[r2.choice(lo, len(lo))].mean())
                                       for _ in range(n_boot)]
-    out = {"a": a, "b": b,
-           "mcnemar": {"only_a_right": bb, "only_b_right": cc, "p": mcnemar_exact(bb, cc)}}
+    if len(As) == 1:
+        out = {"a": As[0], "b": Bs[0], "mcnemar": mc[0]}
+    else:
+        out = {"a": As, "b": Bs, "pooled": "mean over seeds of (B_s - A_s)", "mcnemar": mc}
     for k, v in d.items():
         v = np.array(v)
         lo, hi = np.percentile(v, [2.5, 97.5])
@@ -94,8 +108,11 @@ def compare(a, b, y, S, T, pairs, n_boot, seed, groups=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--a")
-    ap.add_argument("--b", required=True)
+    ap.add_argument("--a", nargs="+")
+    ap.add_argument("--b", nargs="+", required=True)
+    ap.add_argument("--pool", action="store_true",
+                    help="--a/--b name one model per seed (same order): test the mean over seeds "
+                         "of (B_s - A_s) on shared resamples")
     ap.add_argument("--all", action="store_true", help="compare B against every other scored model")
     ap.add_argument("--extra-results", nargs="*", default=[])
     ap.add_argument("--scores-dir", nargs="*", default=[], help="more folders holding <name>_test.npy")
@@ -112,17 +129,28 @@ def main():
          for d in [os.path.join(REPORTS, "scores")] + g.scores_dir
          for p in glob.glob(os.path.join(d, "*_test.npy"))}
     T = thresholds(g.extra_results)
-    others = sorted(n for n in S if n != g.b and n in T) if g.all else [g.a]
+    if g.pool:
+        if g.all or not g.a or len(g.a) != len(g.b):
+            sys.exit("--pool needs --a and --b with the same number of names (and no --all)")
+        jobs = [(g.a, g.b)]
+    else:
+        if len(g.b) != 1 or (g.a and len(g.a) != 1):
+            sys.exit("several names need --pool")
+        b = g.b[0]
+        jobs = [(a, b) for a in (sorted(n for n in S if n != b and n in T) if g.all else g.a)]
     res = []
-    for a in others:
-        r = compare(a, g.b, y, S, T, pairs, g.n_boot, g.seed, M.len_groups(rows, pairs))
+    for a, b in jobs:
+        r = compare(a, b, y, S, T, pairs, g.n_boot, g.seed, M.len_groups(rows, pairs))
         res.append(r)
-        print(f"{g.b} vs {a}:")
+        na, nb = (" + ".join(a), " + ".join(b)) if g.pool else (a, b)
+        print(f"{nb} vs {na}:" + ("  (pooled: mean over seeds of B_s - A_s)" if g.pool else ""))
         for k in ("auc", "ap", "pair_acc", "pair_acc_len_balanced"):
             if k in r:
                 print(f"  d{k:9s} {r[k]['diff']:+.4f}  95% CI {r[k]['ci95']}  -> {r[k]['verdict']}")
-        m = r["mcnemar"]
-        print(f"  McNemar   only {a} right {m['only_a_right']}, only {g.b} right {m['only_b_right']}, p={m['p']:.4g}")
+        mcs = r["mcnemar"] if isinstance(r["mcnemar"], list) else [r["mcnemar"]]
+        for xa, xb, m in zip([a] if isinstance(a, str) else a, [b] if isinstance(b, str) else b, mcs):
+            print(f"  McNemar   only {xa} right {m['only_a_right']}, only {xb} right {m['only_b_right']}, "
+                  f"p={m['p']:.4g}")
     if g.out:
         with open(g.out, "w") as f:
             json.dump(res, f, indent=1)

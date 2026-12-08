@@ -6,7 +6,9 @@ the same way. All functions take plain lists/arrays: rows are the dicts in
 data/processed/primevul/{valid,test}.jsonl, scores are P(vulnerable)-like
 (higher = more suspicious; any monotone scale works except for F1@threshold).
 
-Headline metrics (reports/code_data_audit.md says why):
+Headline metrics (reports/code_data_audit.md and reports/signal.md say why):
+  pair_acc_len_balanced   (headline since Dec 8; bar 1 is its CI lower bound > 0.5)
+                  see below
   pair_acc        vulnerable side scored above its patch, ties = 0.5. "Longer is
                   buggy" scores only 0.121 on test, but the INVERSE rule ("shorter
                   is buggy": fixes add checks) scores 0.879, and the pair loss
