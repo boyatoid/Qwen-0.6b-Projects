@@ -65,6 +65,17 @@ RUNS = {
         ("enc-mbert-pv", "--model answerdotai/ModernBERT-base --lr 5e-5 --train primevul"),
         ("enc-ettin-pv", "--model jhu-clsp/ettin-encoder-150m --lr 5e-5 --train primevul"),
     ],
+    # training-signal experiments on UniXcoder: enc-pv's settings, the best epoch chosen on
+    # validation pair accuracy, plus one change each (all three in enc-sig-all); enc-sig-ctrl
+    # is enc-pv with another seed, to show how far a rerun alone moves the numbers
+    "signal": [
+        ("enc-sig-ctrl", "--train primevul --select pair --seed 43"),
+        ("enc-sig-matched", "--train primevul --select pair --neg-sampling matched"),
+        ("enc-sig-rename", "--train primevul --select pair --rename-ids 0.5"),
+        ("enc-sig-lines", "--train primevul --select pair --line-loss 0.5"),
+        ("enc-sig-all", "--train primevul --select pair --neg-sampling matched --rename-ids 0.5 "
+                        "--line-loss 0.5"),
+    ],
 }
 # paired comparisons run after the full notebook: (A, B) -> "does B beat A?"
 COMPARISONS = {
@@ -75,12 +86,18 @@ COMPARISONS = {
     # each base vs enc-pv (UniXcoder) is tested locally on the committed enc-pv scores
     "bases": [("tfidf", "enc-mbert-pv"), ("length", "enc-mbert-pv"), ("tfidf", "enc-ettin-pv"),
               ("length", "enc-ettin-pv"), ("enc-mbert-pv", "enc-ettin-pv")],
+    # each run vs enc-pv (seed 42, committed scores) is tested locally after the job
+    "signal": [(a, b) for b in ("enc-sig-matched", "enc-sig-rename", "enc-sig-lines", "enc-sig-all")
+               for a in ("tfidf", "length", "enc-sig-ctrl")]
+              + [("tfidf", "enc-sig-ctrl"), ("length", "enc-sig-ctrl")],
 }
 TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6B memory-bug classifier",
          "encoder": "UniXcoder-base (125M) encoder tier",
-         "bases": "encoder bases: ModernBERT-base vs Ettin-150m"}
+         "bases": "encoder bases: ModernBERT-base vs Ettin-150m",
+         "signal": "UniXcoder training-signal experiments (matched negatives, renaming, line loss)"}
 NB_NAME = {"probe": "memsafe_qwen_probe.ipynb", "full": "memsafe_qwen.ipynb",
-           "encoder": "memsafe_encoder.ipynb", "bases": "memsafe_encoder_bases.ipynb"}
+           "encoder": "memsafe_encoder.ipynb", "bases": "memsafe_encoder_bases.ipynb",
+           "signal": "memsafe_encoder_signal.ipynb"}
 
 
 def build(mode, commit, extra_args, juliet=True):
@@ -419,14 +436,14 @@ def main():
     ap.add_argument("--extra-args", default="", help="appended to every trainer call")
     ap.add_argument("--no-juliet", action="store_true",
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
-    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "data"],
+    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "data"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
                          "so rebuild only what you are about to push")
     a = ap.parse_args()
     commit = a.commit if a.commit is not None else subprocess.run(
         ["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    for mode in ("probe", "full", "encoder", "bases"):
+    for mode in ("probe", "full", "encoder", "bases", "signal"):
         if mode not in a.only:
             continue
         name = NB_NAME[mode]

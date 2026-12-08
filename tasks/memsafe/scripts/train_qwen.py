@@ -26,9 +26,21 @@ Batching: micro-batches packed to --tokens-per-batch padded tokens (length
 bucketed), grouped into optimizer steps of >= --tokens-per-step real tokens.
 
 Model selection: per epoch on a fixed valid subset (all pairs, all vulnerable,
---val-neg random safe) by mean(pair_acc, auc). Final numbers come from
+--val-neg random safe) by mean(pair_acc, auc) (--select mean, the default), or by pair_acc
+with auc only breaking ties (--select pair, the rule for every run after the encoder base
+comparison, which showed the mean rewards the length shortcut). Final numbers come from
 metrics.evaluate() on the FULL valid (threshold) and test sets, so they are
 directly comparable with reports/baselines.json.
+
+Training-signal options (all off by default; a default run is unchanged):
+  * --neg-sampling matched: each vulnerable function's negatives come from the SAME project,
+    drawn from the 32 safe functions nearest to it in length (log chars). Random negatives are
+    ~4.7x shorter than vulnerable functions, so they teach "long = vulnerable".
+  * --rename-ids P: with probability P per training unit, rename identifiers (c_rename.py);
+    a buggy/patched pair shares one mapping. Never applied at evaluation.
+  * --line-loss L: an auxiliary token head on the last hidden state, trained with BCE on the
+    vulnerable side of each pair: tokens the fix changed (difflib on token ids) are positive.
+    Saved as token_head.pt. The function score is unchanged.
 
 Encoder tier (--arch encoder; use train_encoder.py, which sets its defaults): the same
 sampling, losses, windows, packing, selection and evaluation, so the two tiers differ only in
@@ -60,6 +72,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import c_rename  # noqa: E402
 import metrics as M  # noqa: E402
 from classes import CLASSES  # noqa: E402
 
@@ -100,6 +113,31 @@ def diff_window(a, b, L):
         c = (p + len(x) - q) // 2
         return max(0, min(c - L // 2, len(x) - L))
     return start(a), start(b)
+
+
+def changed_mask(a, b):
+    """0/1 per token of a: 1 where a differs from b (difflib on the middle part left after the
+    common prefix/suffix). Where b only inserts tokens (a missing check), the two tokens of a
+    around the insertion point are marked."""
+    import difflib
+    n = min(len(a), len(b))
+    p = 0
+    while p < n and a[p] == b[p]:
+        p += 1
+    q = 0
+    while q < n - p and a[-1 - q] == b[-1 - q]:
+        q += 1
+    mask = [0] * len(a)
+    ma, mb = a[p:len(a) - q], b[p:len(b) - q]
+    for tag, i1, i2, _, _ in difflib.SequenceMatcher(None, ma, mb, autojunk=False).get_opcodes():
+        if tag in ("replace", "delete"):
+            for i in range(p + i1, p + i2):
+                mask[i] = 1
+        elif tag == "insert":
+            for i in (p + i1 - 1, p + i1):
+                if 0 <= i < len(a):
+                    mask[i] = 1
+    return mask
 
 
 def eval_windows(ids, L, stride):
@@ -181,6 +219,15 @@ def main():
                     help="pass the padding attention mask (old behaviour). Default: no mask, which is "
                          "exact for right padding + causal attention and keeps SDPA off its math kernel")
     ap.add_argument("--val-neg", type=int, default=3000)
+    ap.add_argument("--select", default="mean", choices=["mean", "pair"],
+                    help="best-epoch rule on the valid subset: mean(auc, pair_acc), or pair_acc "
+                         "with auc only breaking ties")
+    ap.add_argument("--neg-sampling", default="random", choices=["random", "matched"],
+                    help="matched: negatives from the same project, nearest in length")
+    ap.add_argument("--rename-ids", type=float, default=0.0,
+                    help="probability per training unit of identifier renaming (c_rename.py)")
+    ap.add_argument("--line-loss", type=float, default=0.0,
+                    help="weight of the token-level auxiliary loss on fix-changed tokens")
     ap.add_argument("--max-steps", type=int, default=None,
                     help="stop each epoch after N optimizer steps (GPU probe runs)")
     ap.add_argument("--eval-limit", type=int, default=None,
@@ -205,6 +252,8 @@ def main():
         a.tokens_per_batch, a.tokens_per_step, a.eval_tokens_per_batch = 1024, 2048, 2048
         a.no_save_adapter = True
         log("SMOKE MODE: tiny subsets, 1 epoch, max_len=128, r=4")
+    if a.neg_sampling == "matched" and a.train == "juliet":
+        sys.exit("--neg-sampling matched needs PrimeVul training data")
     enc = a.arch == "encoder"
     tag = a.tag or ("smoke" if a.smoke else ("enc-" if enc else "qwen-") + a.train.replace("+", "-"))
     od = os.path.join(a.out, tag)
@@ -319,7 +368,52 @@ def main():
     LW = a.max_len - len(pre) - len(post)  # code tokens per window
     if a.stride > LW:
         sys.exit(f"--stride {a.stride} exceeds the window's {LW} code tokens: windows would skip code")
-    cache = {}
+    cache, mask_cache = {}, {}
+
+    def tok_texts(texts):
+        out = []
+        for i in range(0, len(texts), 2000):
+            out += tok(texts[i:i + 2000], add_special_tokens=False)["input_ids"]
+        return out
+
+    # --neg-sampling matched: per project, safe functions sorted by log length
+    MATCH_K = 32
+    if a.neg_sampling == "matched":
+        import bisect
+
+        def nchars(x):
+            return x.get("n_chars") or len(x["func"])
+
+        def index(rows):
+            rows = sorted(rows, key=nchars)
+            return [math.log1p(nchars(x)) for x in rows], rows
+        by_proj = collections.defaultdict(list)
+        for x in pv_safe:
+            by_proj[x["project"]].append(x)
+        idx_proj = {k: index(v) for k, v in by_proj.items() if len(v) >= MATCH_K}
+        idx_all = index(pv_safe)
+
+    def matched_negs(r):
+        """n_neg negatives, spread evenly over the vulnerable functions: each from the same
+        project (else from all projects), uniformly among the MATCH_K nearest in log length."""
+        k_each, extra = divmod(n_neg, len(pv_vul))
+        extra = set(r.sample(range(len(pv_vul)), extra))
+        out, same, ratio = [], 0, []
+        for i, v in enumerate(pv_vul):
+            keys, rows = idx_proj.get(v["project"], idx_all)
+            lv = math.log1p(nchars(v))
+            j = bisect.bisect_left(keys, lv)
+            lo = max(0, min(j - MATCH_K // 2, len(keys) - MATCH_K))
+            hi = min(len(keys), lo + MATCH_K)
+            for _ in range(k_each + (i in extra)):
+                x = rows[r.randrange(lo, hi)]
+                out.append(x)
+                same += x["project"] == v["project"]
+                ratio.append(nchars(x) / max(1, nchars(v)))
+        log(f"matched negatives: {len(out):,} ({len({id(x) for x in out}):,} distinct), "
+            f"same project {same / max(1, len(out)):.1%}, median length ratio neg/vulnerable "
+            f"{float(np.median(ratio)):.2f}")
+        return out
 
     def ids_of(rows):
         need = [x for x in rows if x["id"] not in cache]
@@ -331,27 +425,62 @@ def main():
 
     def epoch_units(ep):
         r = random.Random(a.seed * 1000 + ep)
+        rr = random.Random(a.seed * 7919 + ep)  # renaming only: the sampling draws stay the same
         L = LW
         units = []
-        for k in sorted(pv_pairs):
+        keys = sorted(pv_pairs)
+        ren = {k for k in keys if a.rename_ids > 0 and rr.random() < a.rename_ids}
+        if ren:  # a pair shares one mapping, so the two sides still differ only where the fix did
+            texts = []
+            for k in keys:
+                if k in ren:
+                    texts += c_rename.rename_group([pv_pairs[k][1]["func"], pv_pairs[k][0]["func"]], rr)
+            rids = iter(tok_texts(texts))
+        n_pos = n_lab = 0
+        for k in keys:
             v, p = pv_pairs[k][1], pv_pairs[k][0]
-            vi, pi = ids_of([v, p])
+            vi, pi = (next(rids), next(rids)) if k in ren else ids_of([v, p])
             sv, sp = diff_window(vi, pi, L)
-            units.append([(vi[sv:sv + L], CI[v["label"]]), (pi[sp:sp + L], SAFE)])
-        singles = pv_single_vul + r.sample(pv_safe, n_neg)
+            vu = (vi[sv:sv + L], CI[v["label"]])
+            if a.line_loss > 0:
+                if k in ren:
+                    mk = changed_mask(vi, pi)
+                else:
+                    if k not in mask_cache:
+                        mask_cache[k] = changed_mask(vi, pi)
+                    mk = mask_cache[k]
+                vu = vu + (mk[sv:sv + L],)
+                n_pos += sum(vu[2]); n_lab += len(vu[2])
+            units.append([vu, (pi[sp:sp + L], SAFE)])
+        negs = r.sample(pv_safe, n_neg) if a.neg_sampling == "random" else matched_negs(r)
+        singles = pv_single_vul + negs
         if ju_tr:
             singles += r.sample(ju_v, n_ju_v) + r.sample(ju_s, n_ju_s)
-        for x, ids in zip(singles, ids_of(singles)):
+        sids = ids_of(singles)
+        n_ren = len(ren)
+        if a.rename_ids > 0:
+            idx = [i for i in range(len(singles)) if rr.random() < a.rename_ids]
+            new = tok_texts([c_rename.rename_group([singles[i]["func"]], rr)[0] for i in idx])
+            for i, ids in zip(idx, new):
+                sids[i] = ids
+            n_ren += len(idx)
+        for x, ids in zip(singles, sids):
             s = r.randint(0, len(ids) - L) if len(ids) > L else 0
             units.append([(ids[s:s + L], CI[x["label"]])])
         for x in singles:  # keep the cache to PrimeVul pairs (reused every epoch)
             cache.pop(x["id"], None)
+        if a.rename_ids > 0:
+            log(f"epoch {ep + 1} units: {n_ren:,} of {len(units):,} renamed ({n_ren / len(units):.1%})")
+        if a.line_loss > 0:
+            log(f"epoch {ep + 1} line labels: {n_pos:,} of {n_lab:,} tokens changed by the fix "
+                f"({n_pos / max(1, n_lab):.2%})")
         return units
 
     # ------------------------------------------------------------- model
     model = AutoModelForSequenceClassification.from_pretrained(
         a.model, num_labels=len(CLASSES), dtype=torch.float32, attn_implementation="sdpa")
     model.config.pad_token_id = tok.pad_token_id
+    hidden_size = model.config.hidden_size
     model.config.use_cache = False
     model.config.id2label = dict(enumerate(CLASSES))
     model.config.label2id = CI
@@ -369,6 +498,11 @@ def main():
     total = sum(p.numel() for p in model.parameters())
     log(f"trainable {trainable:,} / {total:,} ({100 * trainable / total:.2f}%)")
     w = w.to(dev)
+    thead = None
+    if a.line_loss > 0:  # token head for the auxiliary line loss (fp32; trained with the model)
+        thead = torch.nn.Linear(hidden_size, 1).to(dev)
+        params += list(thead.parameters())
+        log(f"line loss x{a.line_loss}: token head {hidden_size} -> 1")
 
     def to_batch(seqs):
         if enc:
@@ -381,17 +515,23 @@ def main():
             m[i, :len(s)] = 1
         return x.to(dev), m.to(dev)
 
-    def forward(x, m):
+    def forward(x, m, hidden=False):
         # Right padding + causal attention: a real token only attends to earlier tokens, never to the
         # padding after it, and Qwen3ForSequenceClassification pools the last non-pad token by
         # input_ids, not by the mask. So dropping the mask leaves every used logit unchanged
         # (mask_free_check() below verifies this at startup). An encoder always gets the mask.
         if not a.pad_mask and not enc:
             m = None
+
+        def run():
+            if not hidden:
+                return model(input_ids=x, attention_mask=m).logits.float()
+            out = model(input_ids=x, attention_mask=m, output_hidden_states=True)
+            return out.logits.float(), out.hidden_states[-1]
         if amp:
             with torch.autocast("cuda", dtype=amp):
-                return model(input_ids=x, attention_mask=m).logits.float()
-        return model(input_ids=x, attention_mask=m).logits.float()
+                return run()
+        return run()
 
     @torch.no_grad()
     def mask_free_check():
@@ -459,6 +599,8 @@ def main():
         y = np.array([x["target"] for x in rows])
         auc = M._safe_auc(y, s)
         pa = M.pair_scores(s, M.pairs_of(rows))["pair_acc"] if M.pairs_of(rows) else 0.5
+        if a.select == "pair":  # pair accuracy; auc only breaks ties (1e-3 < one pair's 1/269)
+            return {"auc": auc, "pair_acc": pa, "select": pa + 1e-3 * (auc or 0.5)}
         return {"auc": auc, "pair_acc": pa, "select": 0.5 * ((auc or 0.5) + pa)}
 
     # ------------------------------------------------------------- train
@@ -476,6 +618,12 @@ def main():
     scaler = torch.amp.GradScaler("cuda", enabled=amp == torch.float16)
     ep_tokens = sum(len(x[0]) for st in plan0 for b in st for u in b for x in u)
     log(f"{steps_per_epoch} optimizer steps/epoch x {a.epochs} epochs; ~{ep_tokens / 1e6:.2f}M tokens/epoch")
+    pw = None
+    if a.line_loss > 0:
+        tl_all = [t for st in plan0 for b in st for u in b for it in u if len(it) > 2 for t in it[2]]
+        pos = sum(tl_all)
+        pw = torch.tensor(min(50.0, (len(tl_all) - pos) / max(1, pos)), device=dev)
+        log(f"line loss: pos_weight {pw.item():.1f}")
 
     hist, best = [], {"select": -1.0, "epoch": 0, "state": None}
     t_start = time.time()
@@ -486,19 +634,25 @@ def main():
         plan = plan[:steps_per_epoch]
         model.train()
         t_ep, seen_tok, ce_sum, pl_sum, last = time.time(), 0, 0.0, 0.0, time.time()
+        ll_sum = 0.0
         for si, st in enumerate(plan):
             n_seq = sum(len(u) for b in st for u in b)
             n_pair = sum(1 for b in st for u in b if len(u) == 2)
+            n_tl = sum(len(it[2]) for b in st for u in b for it in u if len(it) > 2)
             opt.zero_grad(set_to_none=True)
             for b in st:
-                seqs, labs, pidx = [], [], []
+                seqs, labs, pidx, tls = [], [], [], []
                 for u in b:
                     if len(u) == 2:
                         pidx.append((len(seqs), len(seqs) + 1))
-                    for ids, lab in u:
-                        seqs.append(ids); labs.append(lab)
+                    for it in u:
+                        seqs.append(it[0]); labs.append(it[1])
+                        tls.append(it[2] if len(it) > 2 else None)
                 x, m = to_batch(seqs)
-                lg = forward(x, m)
+                if thead is not None:
+                    lg, hid = forward(x, m, hidden=True)
+                else:
+                    lg = forward(x, m)
                 lab = torch.tensor(labs, device=dev)
                 ce = (F.cross_entropy(lg, lab, reduction="none") * w[lab]).sum() / n_seq
                 loss = ce
@@ -509,11 +663,25 @@ def main():
                     ip = torch.tensor([p[1] for p in pidx], device=dev)
                     pl = F.softplus(-(s[iv] - s[ip])).sum() / max(1, n_pair)
                     loss = loss + a.pair_loss * pl
+                ll = torch.zeros((), device=dev)
+                if thead is not None and n_tl and any(t for t in tls):
+                    off = len(pre)
+                    tgt = torch.zeros(x.shape, device=dev)
+                    msk = torch.zeros(x.shape, dtype=torch.bool, device=dev)
+                    for i, t in enumerate(tls):
+                        if t:
+                            tgt[i, off:off + len(t)] = torch.tensor(t, dtype=torch.float, device=dev)
+                            msk[i, off:off + len(t)] = True
+                    tlog = thead(hid[msk].float()).squeeze(-1)
+                    ll = F.binary_cross_entropy_with_logits(tlog, tgt[msk], pos_weight=pw,
+                                                            reduction="sum") / n_tl
+                    loss = loss + a.line_loss * ll
                 if scaler.is_enabled():
                     scaler.scale(loss).backward()
                 else:
                     loss.backward()
                 ce_sum += ce.item(); pl_sum += pl.item()  # each is already a per-step mean share
+                ll_sum += ll.item()
                 seen_tok += int(m.sum())
             if scaler.is_enabled():
                 scaler.unscale_(opt)
@@ -527,7 +695,9 @@ def main():
                 el = time.time() - t_ep
                 mem = f", peak {torch.cuda.max_memory_allocated(dev) / 2**30:.1f} GiB" if amp else ""
                 log(f"ep {ep + 1} step {si + 1}/{len(plan)} ce={ce_sum / (si + 1):.4f} "
-                    f"pair={pl_sum / (si + 1):.4f} lr={sched.get_last_lr()[0]:.2e} "
+                    f"pair={pl_sum / (si + 1):.4f} "
+                    + (f"line={ll_sum / (si + 1):.4f} " if thead is not None else "")
+                    + f"lr={sched.get_last_lr()[0]:.2e} "
                     f"{seen_tok / el:,.0f} tok/s{mem}, epoch ETA {hms(el * (len(plan) - si - 1) / (si + 1))}")
                 last = time.time()
         sv, _ = score(val_sel, "valid subset")
@@ -535,15 +705,21 @@ def main():
         h = {"epoch": ep + 1, "ce": round(ce_sum / len(plan), 4), "pair": round(pl_sum / len(plan), 4),
              "val_auc": round(sm["auc"] or 0, 4), "val_pair_acc": round(sm["pair_acc"], 4),
              "minutes": round((time.time() - t_ep) / 60, 1)}
+        if thead is not None:
+            h["line"] = round(ll_sum / len(plan), 4)
         hist.append(h)
         log(f"epoch {ep + 1}/{a.epochs}: {h}")
         if sm["select"] > best["select"]:
             best = {"select": sm["select"], "epoch": ep + 1,
                     "state": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()
-                              if enc or any(t in k for t in ("lora_", "modules_to_save"))}}
+                              if enc or any(t in k for t in ("lora_", "modules_to_save"))},
+                    "thead": ({k: v.detach().cpu().clone() for k, v in thead.state_dict().items()}
+                              if thead is not None else None)}
     train_min = (time.time() - t_start) / 60
     if best["state"] is not None and best["epoch"] != a.epochs:
         model.load_state_dict(best["state"], strict=False)
+        if thead is not None:
+            thead.load_state_dict(best["thead"])
         log(f"restored best epoch {best['epoch']} (select={best['select']:.4f})")
 
     # ------------------------------------------------------------- final eval
@@ -569,6 +745,9 @@ def main():
         sd = os.path.join(od, "model" if enc else "adapter")
         model.save_pretrained(sd)
         tok.save_pretrained(sd)
+        if thead is not None:  # token head for line hints: logit per token of the last hidden state
+            torch.save({"state": thead.state_dict(), "hidden_size": hidden_size, "offset": len(pre)},
+                       os.path.join(sd, "token_head.pt"))
     ci = res.get("ci95", {})
     log(f"TEST {tag}: auc={res['auc']:.4f} {ci.get('auc', '')} ap={res['ap']:.4f} "
         f"pair_acc={res['pair_acc']:.4f} {ci.get('pair_acc', '')} f1={res['at_threshold']['f1']:.4f} "
