@@ -198,7 +198,7 @@ gain over TF-IDF is not resolved (+0.077 [0.000, +0.156]). Ettin beats TF-IDF on
   rose every epoch (0.517 → 0.667 → 0.693) and its test numbers match UniXcoder's. It is the best
   encoder at bug types (null deref 0.41, int overflow 0.23).
 - **Four very different models land in the same narrow band on pairs**: UniXcoder 0.598,
-  Ettin 0.596, ModernBERT 0.562, and Qwen3-0.6B (qwen-pv; report pending) 0.642. The base model and its
+  Ettin 0.596, ModernBERT 0.562, and Qwen3-0.6B 0.642 ([`qwen.md`](qwen.md)). The base model and its
   size aren't the bottleneck. The training signal is. The next experiments go after it:
   length- and project-matched negatives, identifier renaming, and line-level supervision
   from the fix diffs.
@@ -207,8 +207,9 @@ gain over TF-IDF is not resolved (+0.077 [0.000, +0.156]). Ettin beats TF-IDF on
   **UniXcoder stays the encoder of choice.**
 
 ## Next
-- **Qwen3-0.6B** (job `memsafe-qwen`, ends ~01:30 UTC Dec 8). Write `qwen.md`, including the
-  paired Qwen-vs-encoder tests and the repeat-offender columns.
+- **Qwen3-0.6B: done**, see [`qwen.md`](qwen.md). Against UniXcoder, Qwen's AUC is +0.043
+  (significant), its pair accuracy +0.044 (not resolved) and its AP the same. It also ties
+  length on AUC.
 - **Score ensemble** (model + TF-IDF, weights fit on validation only). It would combine the
   pair signal with TF-IDF's whole-population ranking. Proposed, not run.
 - **Encoder batch size.** The 8k-token batch used only 5.4 of 15 GiB. A rerun could use 16k.

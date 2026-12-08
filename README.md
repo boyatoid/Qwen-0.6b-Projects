@@ -33,15 +33,20 @@ deserialisation, secrets.
   - **No baseline beats chance on buggy-vs-fixed pairs.** That's the bar for Qwen.
 - [ ] Phase 4: Qwen3-0.6B (on Kaggle) and a ~125M encoder; more languages; GLM 5.3 distillation if needed
   - In progress:
-    - The Qwen runs (PrimeVul; + Juliet clean; + Juliet shortcut control) are training on
-      Kaggle.
+    - [Qwen3-0.6B](tasks/memsafe/reports/qwen.md) done (LoRA r=32, 2 epochs, ~10 h on Kaggle).
+      - Test pair accuracy is 0.642 [0.583, 0.702], +0.16 over TF-IDF.
+      - It ties TF-IDF and length on AUC (0.824) but loses to TF-IDF on AP.
+      - It is **not significantly better than the 125M encoder on pairs or AP**, at about 10×
+        the cost. Its AUC gain only reaches length's level.
+      - Juliet doesn't help on real code, and its shortcuts don't leak into it.
+      - Seven runs on four base models land at 0.56–0.66 pair accuracy, so the training signal
+        is the bottleneck.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.
       - Test pair accuracy is 0.60 [0.54, 0.66]: **the first model to beat chance on
         buggy-vs-fixed pairs**.
       - It loses to TF-IDF on AUC/AP. Most of TF-IDF's AP comes from function names that were
         vulnerable in train ("repeat offenders").
       - Newer bases (ModernBERT-base, Ettin-150m) did no better on pairs than UniXcoder.
-    - Qwen test so far: `qwen-pv` pair accuracy 0.642 [0.583, 0.702], AUC 0.825, AP 0.056.
     - Data comes from private Kaggle datasets that are verified against `MANIFEST.json`.
     - The setup fixes and probe numbers are in `PLAN.md`, Phase 4.
 - [ ] Phase 5: packaging (CLI + MCP) and the caller-lift evaluation

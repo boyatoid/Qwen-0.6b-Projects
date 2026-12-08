@@ -1,0 +1,38 @@
+[
+ {
+  "a": "qwen-pv-juliet",
+  "b": "qwen-pv-juliet-shortcut",
+  "mcnemar": {
+   "only_a_right": 451,
+   "only_b_right": 476,
+   "p": 0.4305583933845003
+  },
+  "auc": {
+   "diff": -0.0021,
+   "ci95": [
+    -0.0163,
+    0.0115
+   ],
+   "p_diff_le_0": 0.6235,
+   "verdict": "not resolved"
+  },
+  "ap": {
+   "diff": -0.0026,
+   "ci95": [
+    -0.0138,
+    0.0073
+   ],
+   "p_diff_le_0": 0.6775,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.0292,
+   "ci95": [
+    -0.0271,
+    0.0854
+   ],
+   "p_diff_le_0": 0.171,
+   "verdict": "not resolved"
+  }
+ }
+]

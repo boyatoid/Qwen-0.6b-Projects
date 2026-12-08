@@ -1,0 +1,162 @@
+{
+ "qwen-pv-juliet-shortcut": {
+  "model": "qwen-pv-juliet-shortcut",
+  "threshold": 0.5463377833366394,
+  "auc": 0.8147923467101894,
+  "ap": 0.058847847159428646,
+  "pair_acc": 0.65625,
+  "pairs": 240,
+  "P-C": 0.04583333333333333,
+  "P-V": 0.24166666666666667,
+  "P-B": 0.6916666666666667,
+  "P-R": 0.020833333333333332,
+  "at_threshold": {
+   "precision": 0.07890070921985816,
+   "recall": 0.2870967741935484,
+   "f1": 0.12378303198887344,
+   "fpr": 0.04294808201058201,
+   "flagged": 1128,
+   "tp": 89,
+   "fp": 1039,
+   "fn": 221,
+   "tn": 23153
+  },
+  "recall_at_budget": {
+   "1%": 0.06451612903225806,
+   "5%": 0.31290322580645163,
+   "10%": 0.4838709677419355
+  },
+  "by_length": {
+   "Q1": {
+    "auc": 0.7958882272961695,
+    "vulnerable": 7,
+    "n": 6101
+   },
+   "Q2": {
+    "auc": 0.6608317299832749,
+    "vulnerable": 26,
+    "n": 6143
+   },
+   "Q3": {
+    "auc": 0.735809149599414,
+    "vulnerable": 58,
+    "n": 6131
+   },
+   "Q4": {
+    "auc": 0.7115972305951531,
+    "vulnerable": 219,
+    "n": 6127
+   }
+  },
+  "unseen_project": {
+   "auc": 0.8131528964862299,
+   "ap": 0.047651213406811936,
+   "pair_acc": 0.6764705882352942,
+   "pairs": 34
+  },
+  "type_macro_f1": 0.3168600215456726,
+  "type_accuracy": 0.4870967741935484,
+  "type_f1": {
+   "double_free": 0.0,
+   "int_overflow": 0.2623,
+   "null_deref": 0.2975,
+   "oob": 0.6467,
+   "uaf": 0.3778
+  },
+  "type_support": {
+   "int_overflow": 26,
+   "null_deref": 47,
+   "oob": 187,
+   "uaf": 38,
+   "double_free": 12
+  },
+  "ci95": {
+   "auc": [
+    0.7918,
+    0.8379
+   ],
+   "ap": [
+    0.0502,
+    0.0725
+   ],
+   "f1": [
+    0.1039,
+    0.1454
+   ],
+   "recall": [
+    0.2387,
+    0.3387
+   ],
+   "precision": [
+    0.0664,
+    0.0929
+   ],
+   "pair_acc": [
+    0.5958,
+    0.7125
+   ]
+  },
+  "juliet_valid_auc": 1.0,
+  "run": {
+   "config": {
+    "model": "Qwen/Qwen3-0.6B",
+    "data": "/tmp/repo/tasks/memsafe/data/processed",
+    "train": "primevul+juliet",
+    "juliet_variant": "shortcut",
+    "juliet_cap": 1.0,
+    "neg_ratio": 8.0,
+    "pair_loss": 1.0,
+    "type_weight": "sqrt",
+    "epochs": 2,
+    "lr": 0.0002,
+    "warmup": 0.05,
+    "wd": 0.01,
+    "max_len": 2048,
+    "stride": 1792,
+    "tokens_per_batch": 16384,
+    "tokens_per_step": 32768,
+    "eval_tokens_per_batch": 32768,
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "no_grad_ckpt": false,
+    "pad_mask": false,
+    "val_neg": 3000,
+    "max_steps": null,
+    "eval_limit": null,
+    "no_boot": false,
+    "no_save_adapter": false,
+    "device": null,
+    "seed": 42,
+    "tag": "qwen-pv-juliet-shortcut",
+    "out": "/kaggle/working/outputs",
+    "smoke": false
+   },
+   "device": "cuda",
+   "trainable_params": 20191232,
+   "history": [
+    {
+     "epoch": 1,
+     "ce": 0.6921,
+     "pair": 0.7002,
+     "val_auc": 0.8033,
+     "val_pair_acc": 0.7026,
+     "minutes": 131.9
+    },
+    {
+     "epoch": 2,
+     "ce": 0.5338,
+     "pair": 0.4737,
+     "val_auc": 0.7601,
+     "val_pair_acc": 0.7528,
+     "minutes": 133.3
+    }
+   ],
+   "best_epoch": 2,
+   "train_minutes": 265.6,
+   "eval_minutes": 49.7,
+   "optimizer_steps": 556,
+   "comparable_to_baselines": true
+  }
+ }
+}

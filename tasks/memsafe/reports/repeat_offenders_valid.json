@@ -102,14 +102,45 @@
     ]
    ]
   },
+  "enc-pv-juliet": {
+   "auc": 0.7689,
+   "ap": 0.0543,
+   "auc_rest": 0.7643,
+   "ap_rest": 0.044,
+   "ap_rest_ci95": [
+    0.0331,
+    0.0622
+   ],
+   "auc_repeat": 0.6135,
+   "top1pct_hits": 27,
+   "top1pct_hits_repeat": 11,
+   "top1pct_projects": [
+    [
+     "fontforge",
+     20
+    ],
+    [
+     "linux",
+     20
+    ],
+    [
+     "gpac",
+     19
+    ],
+    [
+     "openjpeg",
+     13
+    ]
+   ]
+  },
   "enc-mbert-pv": {
    "auc": 0.7917,
    "ap": 0.0529,
    "auc_rest": 0.7689,
    "ap_rest": 0.0399,
    "ap_rest_ci95": [
-    0.0311,
-    0.0546
+    0.032,
+    0.0531
    ],
    "auc_repeat": 0.6729,
    "top1pct_hits": 21,
@@ -139,8 +170,8 @@
    "auc_rest": 0.7315,
    "ap_rest": 0.0365,
    "ap_rest_ci95": [
-    0.0293,
-    0.0477
+    0.0297,
+    0.047
    ],
    "auc_repeat": 0.6573,
    "top1pct_hits": 20,
@@ -161,6 +192,99 @@
     [
      "bash",
      10
+    ]
+   ]
+  },
+  "qwen-pv": {
+   "auc": 0.7966,
+   "ap": 0.0572,
+   "auc_rest": 0.7782,
+   "ap_rest": 0.0422,
+   "ap_rest_ci95": [
+    0.0339,
+    0.0553
+   ],
+   "auc_repeat": 0.6835,
+   "top1pct_hits": 22,
+   "top1pct_hits_repeat": 3,
+   "top1pct_projects": [
+    [
+     "fontforge",
+     34
+    ],
+    [
+     "gpac",
+     18
+    ],
+    [
+     "ImageMagick",
+     16
+    ],
+    [
+     "linux",
+     12
+    ]
+   ]
+  },
+  "qwen-pv-juliet": {
+   "auc": 0.7812,
+   "ap": 0.0617,
+   "auc_rest": 0.7598,
+   "ap_rest": 0.0397,
+   "ap_rest_ci95": [
+    0.032,
+    0.053
+   ],
+   "auc_repeat": 0.6367,
+   "top1pct_hits": 22,
+   "top1pct_hits_repeat": 8,
+   "top1pct_projects": [
+    [
+     "tensorflow",
+     31
+    ],
+    [
+     "fontforge",
+     25
+    ],
+    [
+     "libavif",
+     10
+    ],
+    [
+     "php-src",
+     9
+    ]
+   ]
+  },
+  "qwen-pv-juliet-shortcut": {
+   "auc": 0.773,
+   "ap": 0.0528,
+   "auc_rest": 0.7506,
+   "ap_rest": 0.0383,
+   "ap_rest_ci95": [
+    0.0305,
+    0.0483
+   ],
+   "auc_repeat": 0.6628,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 5,
+   "top1pct_projects": [
+    [
+     "fontforge",
+     40
+    ],
+    [
+     "tensorflow",
+     17
+    ],
+    [
+     "php-src",
+     14
+    ],
+    [
+     "ImageMagick",
+     12
     ]
    ]
   }

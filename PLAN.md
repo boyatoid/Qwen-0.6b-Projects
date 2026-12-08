@@ -232,8 +232,28 @@ The original Phase 1 spec:
       10.2 GiB).
   - Kaggle can leave a pushed version `queued` for hours, holding one of the 2 batch-GPU slots.
     Edit → Save & Run All in the web UI starts it.
-- **Running (started 2026-12-07 16:01 UTC):** `qwen-pv`, `qwen-pv-juliet` (clean, capped 1:1),
-  then `qwen-pv-juliet-shortcut`.
+- **Trained (2026-12-07 16:01 → 01:57 UTC Dec 8):** `qwen-pv`, `qwen-pv-juliet` (clean, capped 1:1),
+  then `qwen-pv-juliet-shortcut`. Full report: [`reports/qwen.md`](tasks/memsafe/reports/qwen.md).
+  - **Bar 1 passed:** test pair accuracy 0.642 [0.583, 0.702] (qwen-pv), +0.156 [+0.077, +0.235]
+    over TF-IDF.
+  - **Bar 2 failed:**
+    - ΔAUC vs TF-IDF −0.014 [−0.038, +0.010], not resolved. Qwen is the first model TF-IDF
+      doesn't significantly beat on AUC.
+    - ΔAP −0.075 (TF-IDF better).
+    - Recall@5% 0.27 against 0.37.
+    - On AUC it ties length.
+  - **vs UniXcoder (paired):**
+    - ΔAUC +0.043 [+0.026, +0.062], Qwen better.
+    - Δpair +0.044 [−0.027, +0.117], not resolved.
+    - ΔAP −0.001.
+    - Cost: ~12× slower to train and ~10× slower to score.
+    - Neither tier ships yet. Training-signal experiments run on the encoder, and the winner is
+      re-run on Qwen.
+  - **Juliet:** no PrimeVul effect (all Δ not resolved). Type macro-F1 0.30 → 0.37, and the
+    first correct `double_free`.
+  - **Shortcut control:** no difference from clean on PrimeVul. Δpair +0.029 [−0.027, +0.085].
+    Juliet-valid AUC 1.000 against 0.990.
+  - **Selection:** validation pair accuracy was 0.03–0.10 optimistic on every run.
   - All three: 2 epochs, 16k tokens per batch, data from the processed dataset, commit
     `3e2c6f3`.
   - Two epochs rather than three, so all three runs fit one 12 h session (~9.5 h). The best
