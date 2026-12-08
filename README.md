@@ -57,8 +57,11 @@ deserialisation, secrets.
         the reseeded encoder on everything.
       - **Raw pair accuracy is shortcut-prone**: "the shorter side is buggy" scores 0.879.
         `metrics.py` now also reports length-balanced pair accuracy.
-    - Next, on Kaggle: mixed negatives (half matched, half random) vs control, 2 seeds each,
-      selected and judged on length-balanced pair accuracy (the new bar 1).
+    - [Mixed negatives](tasks/memsafe/reports/mixed.md) (half matched, half random) vs
+      control, 2 seeds each, judged on length-balanced pair accuracy (the new bar 1):
+      **no help by the pre-registered rule.** The pooled pair gain only just clears zero
+      (+0.070 [+0.003, +0.143]) and AUC falls by 0.09. Mixing takes away the length cue
+      without adding bug signal.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.
       - Test pair accuracy is 0.60 [0.54, 0.66]: **the first model to beat chance on
         buggy-vs-fixed pairs**.

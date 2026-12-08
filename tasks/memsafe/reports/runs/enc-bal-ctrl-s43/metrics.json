@@ -1,0 +1,191 @@
+{
+ "enc-bal-ctrl-s43": {
+  "model": "enc-bal-ctrl-s43",
+  "threshold": 0.25987744331359863,
+  "auc": 0.8228841312510667,
+  "ap": 0.0641461995970966,
+  "pair_acc": 0.5916666666666667,
+  "pairs": 240,
+  "P-C": 0.029166666666666667,
+  "P-V": 0.20833333333333334,
+  "P-B": 0.7541666666666667,
+  "P-R": 0.008333333333333333,
+  "at_threshold": {
+   "precision": 0.09234507897934387,
+   "recall": 0.24516129032258063,
+   "f1": 0.13415710503089145,
+   "fpr": 0.030877976190476192,
+   "flagged": 823,
+   "tp": 76,
+   "fp": 747,
+   "fn": 234,
+   "tn": 23445
+  },
+  "recall_at_budget": {
+   "1%": 0.08387096774193549,
+   "5%": 0.31290322580645163,
+   "10%": 0.4612903225806452
+  },
+  "pair_acc_len_balanced": 0.6245954692556634,
+  "pair_acc_by_length": {
+   "buggy_shorter": 0.5825242718446602,
+   "n_shorter": 206,
+   "buggy_longer": 0.6666666666666666,
+   "n_longer": 24
+  },
+  "pair_acc_len_balanced_ci95": [
+   0.526,
+   0.7157
+  ],
+  "by_length": {
+   "Q1": {
+    "auc": 0.7343171269164048,
+    "vulnerable": 7,
+    "n": 6101
+   },
+   "Q2": {
+    "auc": 0.7172759396888873,
+    "vulnerable": 26,
+    "n": 6143
+   },
+   "Q3": {
+    "auc": 0.7052044947392927,
+    "vulnerable": 58,
+    "n": 6131
+   },
+   "Q4": {
+    "auc": 0.7004514426688679,
+    "vulnerable": 219,
+    "n": 6127
+   }
+  },
+  "unseen_project": {
+   "auc": 0.811880585384859,
+   "ap": 0.0836283336923777,
+   "pair_acc": 0.6470588235294118,
+   "pairs": 34
+  },
+  "type_macro_f1": 0.2431918873894495,
+  "type_accuracy": 0.5967741935483871,
+  "type_f1": {
+   "double_free": 0.0,
+   "int_overflow": 0.129,
+   "null_deref": 0.0408,
+   "oob": 0.7566,
+   "uaf": 0.2895
+  },
+  "type_support": {
+   "int_overflow": 26,
+   "null_deref": 47,
+   "oob": 187,
+   "uaf": 38,
+   "double_free": 12
+  },
+  "ci95": {
+   "auc": [
+    0.8018,
+    0.8432
+   ],
+   "ap": [
+    0.0526,
+    0.0827
+   ],
+   "f1": [
+    0.1094,
+    0.1598
+   ],
+   "recall": [
+    0.2,
+    0.2935
+   ],
+   "precision": [
+    0.0752,
+    0.1104
+   ],
+   "pair_acc": [
+    0.5354,
+    0.6479
+   ]
+  },
+  "run": {
+   "config": {
+    "arch": "encoder",
+    "model": "microsoft/unixcoder-base",
+    "data": "/tmp/repo/tasks/memsafe/data/processed",
+    "train": "primevul",
+    "juliet_variant": "clean",
+    "juliet_cap": 1.0,
+    "neg_ratio": 8.0,
+    "pair_loss": 1.0,
+    "type_weight": "sqrt",
+    "epochs": 3,
+    "lr": 2e-05,
+    "warmup": 0.05,
+    "wd": 0.01,
+    "max_len": 1024,
+    "stride": 896,
+    "tokens_per_batch": 8192,
+    "tokens_per_step": 32768,
+    "eval_tokens_per_batch": 32768,
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "no_grad_ckpt": false,
+    "grad_ckpt": false,
+    "pad_mask": false,
+    "val_neg": 3000,
+    "select": "balanced",
+    "neg_sampling": "random",
+    "rename_ids": 0.0,
+    "line_loss": 0.0,
+    "max_steps": null,
+    "eval_limit": null,
+    "no_boot": false,
+    "no_save_adapter": false,
+    "device": null,
+    "seed": 43,
+    "tag": "enc-bal-ctrl-s43",
+    "out": "/kaggle/working/outputs",
+    "smoke": false
+   },
+   "device": "cuda",
+   "trainable_params": 125934342,
+   "total_params": 125934342,
+   "window_code_tokens": 1020,
+   "history": [
+    {
+     "epoch": 1,
+     "ce": 0.5972,
+     "pair": 0.7126,
+     "val_auc": 0.7811,
+     "val_pair_acc": 0.4628,
+     "val_pair_bal": 0.5621,
+     "minutes": 9.6
+    },
+    {
+     "epoch": 2,
+     "ce": 0.4922,
+     "pair": 0.6985,
+     "val_auc": 0.7752,
+     "val_pair_acc": 0.6227,
+     "val_pair_bal": 0.5751,
+     "minutes": 9.8
+    },
+    {
+     "epoch": 3,
+     "ce": 0.4717,
+     "pair": 0.6187,
+     "val_auc": 0.7678,
+     "val_pair_acc": 0.6617,
+     "val_pair_bal": 0.6129,
+     "minutes": 9.6
+    }
+   ],
+   "best_epoch": 3,
+   "train_minutes": 29.6,
+   "eval_minutes": 7.4,
+   "optimizer_steps": 729,
+   "comparable_to_baselines": true
+  }
+ }
+}

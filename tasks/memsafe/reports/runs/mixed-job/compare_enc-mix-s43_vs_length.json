@@ -1,0 +1,47 @@
+[
+ {
+  "a": "length",
+  "b": "enc-mix-s43",
+  "mcnemar": {
+   "only_a_right": 572,
+   "only_b_right": 833,
+   "p": 3.4996155846800232e-12
+  },
+  "auc": {
+   "diff": -0.0893,
+   "ci95": [
+    -0.1221,
+    -0.0582
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0225,
+   "ci95": [
+    -0.0411,
+    -0.0079
+   ],
+   "p_diff_le_0": 0.997,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.5583,
+   "ci95": [
+    0.4917,
+    0.623
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "pair_acc_len_balanced": {
+   "diff": 0.1339,
+   "ci95": [
+    0.0341,
+    0.2263
+   ],
+   "p_diff_le_0": 0.0045,
+   "verdict": "B better"
+  }
+ }
+]

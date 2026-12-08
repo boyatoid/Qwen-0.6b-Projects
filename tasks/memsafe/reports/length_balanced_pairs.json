@@ -25,6 +25,26 @@
     "acc_buggy_shorter": 0.5,
     "acc_buggy_longer": 0.5
    },
+   "enc-bal-ctrl-s42": {
+    "pair_acc": 0.5958,
+    "balanced": 0.5074,
+    "balanced_ci95": [
+     0.4124,
+     0.6077
+    ],
+    "acc_buggy_shorter": 0.6189,
+    "acc_buggy_longer": 0.3958
+   },
+   "enc-bal-ctrl-s43": {
+    "pair_acc": 0.5917,
+    "balanced": 0.6246,
+    "balanced_ci95": [
+     0.526,
+     0.7157
+    ],
+    "acc_buggy_shorter": 0.5825,
+    "acc_buggy_longer": 0.6667
+   },
    "enc-ettin-pv": {
     "pair_acc": 0.5958,
     "balanced": 0.565,
@@ -44,6 +64,26 @@
     ],
     "acc_buggy_shorter": 0.5558,
     "acc_buggy_longer": 0.6458
+   },
+   "enc-mix-s42": {
+    "pair_acc": 0.6333,
+    "balanced": 0.6372,
+    "balanced_ci95": [
+     0.5423,
+     0.7271
+    ],
+    "acc_buggy_shorter": 0.6286,
+    "acc_buggy_longer": 0.6458
+   },
+   "enc-mix-s43": {
+    "pair_acc": 0.6792,
+    "balanced": 0.6339,
+    "balanced_ci95": [
+     0.5341,
+     0.7263
+    ],
+    "acc_buggy_shorter": 0.6845,
+    "acc_buggy_longer": 0.5833
    },
    "enc-pv": {
     "pair_acc": 0.5979,
@@ -283,6 +323,26 @@
     "acc_buggy_shorter": 0.5,
     "acc_buggy_longer": 0.5
    },
+   "enc-bal-ctrl-s42": {
+    "pair_acc": 0.6487,
+    "balanced": 0.6106,
+    "balanced_ci95": [
+     0.5292,
+     0.6918
+    ],
+    "acc_buggy_shorter": 0.6795,
+    "acc_buggy_longer": 0.5417
+   },
+   "enc-bal-ctrl-s43": {
+    "pair_acc": 0.6617,
+    "balanced": 0.6129,
+    "balanced_ci95": [
+     0.5281,
+     0.697
+    ],
+    "acc_buggy_shorter": 0.6841,
+    "acc_buggy_longer": 0.5417
+   },
    "enc-ettin-pv": {
     "pair_acc": 0.6933,
     "balanced": 0.6646,
@@ -302,6 +362,26 @@
     ],
     "acc_buggy_shorter": 0.7114,
     "acc_buggy_longer": 0.5833
+   },
+   "enc-mix-s42": {
+    "pair_acc": 0.6543,
+    "balanced": 0.5885,
+    "balanced_ci95": [
+     0.5056,
+     0.6714
+    ],
+    "acc_buggy_shorter": 0.6909,
+    "acc_buggy_longer": 0.4861
+   },
+   "enc-mix-s43": {
+    "pair_acc": 0.6636,
+    "balanced": 0.6174,
+    "balanced_ci95": [
+     0.5374,
+     0.6996
+    ],
+    "acc_buggy_shorter": 0.6932,
+    "acc_buggy_longer": 0.5417
    },
    "enc-pv": {
     "pair_acc": 0.6524,

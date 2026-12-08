@@ -89,7 +89,6 @@ def main():
            "models": {}}
     print(f"{a.split}: {len(y)} functions, {y.sum()} vulnerable. Repeat offenders: {rep.sum()} "
           f"({y[rep].sum()} vulnerable, rate {y[rep].mean():.3f}); the rest: rate {y[~rep].mean():.4f}")
-    rng = np.random.default_rng(0)
     idx_rest = np.flatnonzero(~rep)
     hdr = (f"{'model':24s} {'AUC':>6s} {'AP':>6s} | {'AUC rest':>8s} {'AP rest':>7s} {'AP rest 95% CI':>16s} | "
            f"{'AUC rep.':>8s} | top-1% hits (repeat offenders)")
@@ -97,6 +96,7 @@ def main():
     for n in names:
         s = S[n]
         boots = []
+        rng = np.random.default_rng(0)  # per model, so a CI doesn't depend on which other models are scored
         for _ in range(a.boot):
             b = rng.choice(idx_rest, len(idx_rest))
             if y[b].sum():

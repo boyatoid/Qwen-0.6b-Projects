@@ -293,6 +293,16 @@ The original Phase 1 spec:
     2. both same-seed Δbalanced point estimates are > 0;
     3. the pooled ΔAUC CI lower bound is > −0.04, so ranking stays within seed noise.
   - Everything else is reported as is, with no re-picking.
+  - **Result** ([`reports/mixed.md`](tasks/memsafe/reports/mixed.md)): **mixed does not help.**
+    Criteria 1 and 2 pass (pooled Δbalanced +0.070 [+0.003, +0.143]; per seed +0.130 and
+    +0.009), but criterion 3 fails (pooled ΔAUC −0.091 [−0.106, −0.078]).
+    - Post hoc: the pair gain is mostly seed 42's weak control, and on validation mixed and
+      control are tied. Stratified AUC doesn't rise, so mixing takes away the length cue
+      without adding bug signal.
+    - Under the new bar 1, both mixed runs and the seed-43 control pass; the seed-42 control
+      (≈ enc-pv) does not. Bar 2 fails for all four.
+    - Open for the user (nothing launched): two-stage scoring (CPU), a second paired benchmark
+      to make the balanced metric precise, and the line-hit check.
   - New trainer flags:
     - `--select pair`;
     - `--neg-sampling matched` (same project, nearest length);

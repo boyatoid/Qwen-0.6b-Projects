@@ -18,6 +18,24 @@
    "spearman_length": 0.066,
    "strata_used": 177
   },
+  "enc-bal-ctrl-s42": {
+   "stratified_auc": 0.5775,
+   "ci95": [
+    0.4942,
+    0.6345
+   ],
+   "spearman_length": 0.596,
+   "strata_used": 177
+  },
+  "enc-bal-ctrl-s43": {
+   "stratified_auc": 0.6196,
+   "ci95": [
+    0.569,
+    0.6595
+   ],
+   "spearman_length": 0.694,
+   "strata_used": 177
+  },
   "enc-ettin-pv": {
    "stratified_auc": 0.5719,
    "ci95": [
@@ -34,6 +52,24 @@
     0.6651
    ],
    "spearman_length": 0.778,
+   "strata_used": 177
+  },
+  "enc-mix-s42": {
+   "stratified_auc": 0.5515,
+   "ci95": [
+    0.4845,
+    0.6039
+   ],
+   "spearman_length": 0.414,
+   "strata_used": 177
+  },
+  "enc-mix-s43": {
+   "stratified_auc": 0.5915,
+   "ci95": [
+    0.5322,
+    0.6436
+   ],
+   "spearman_length": 0.179,
    "strata_used": 177
   },
   "enc-pv": {

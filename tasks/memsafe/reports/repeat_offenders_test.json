@@ -9,6 +9,800 @@
   "rest_vuln_rate": 0.0105
  },
  "models": {
+  "cppcheck": {
+   "auc": 0.5141,
+   "ap": 0.0189,
+   "auc_rest": 0.5118,
+   "ap_rest": 0.0157,
+   "ap_rest_ci95": [
+    0.0105,
+    0.0304
+   ],
+   "auc_repeat": 0.5208,
+   "top1pct_hits": 10,
+   "top1pct_hits_repeat": 3,
+   "top1pct_projects": [
+    [
+     "Chrome",
+     134
+    ],
+    [
+     "radare2",
+     11
+    ],
+    [
+     "LibRaw",
+     8
+    ],
+    [
+     "linux",
+     6
+    ]
+   ]
+  },
+  "enc-bal-ctrl-s42": {
+   "auc": 0.7845,
+   "ap": 0.0576,
+   "auc_rest": 0.774,
+   "ap_rest": 0.044,
+   "ap_rest_ci95": [
+    0.0343,
+    0.0614
+   ],
+   "auc_repeat": 0.7139,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 8,
+   "top1pct_projects": [
+    [
+     "gpac",
+     35
+    ],
+    [
+     "ImageMagick6",
+     30
+    ],
+    [
+     "vim",
+     19
+    ],
+    [
+     "ImageMagick",
+     15
+    ]
+   ]
+  },
+  "enc-bal-ctrl-s43": {
+   "auc": 0.8229,
+   "ap": 0.0641,
+   "auc_rest": 0.8095,
+   "ap_rest": 0.0488,
+   "ap_rest_ci95": [
+    0.0381,
+    0.0676
+   ],
+   "auc_repeat": 0.7424,
+   "top1pct_hits": 26,
+   "top1pct_hits_repeat": 11,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     31
+    ],
+    [
+     "gpac",
+     27
+    ],
+    [
+     "vim",
+     25
+    ],
+    [
+     "ImageMagick",
+     20
+    ]
+   ]
+  },
+  "enc-ettin-pv": {
+   "auc": 0.774,
+   "ap": 0.0614,
+   "auc_rest": 0.7677,
+   "ap_rest": 0.0456,
+   "ap_rest_ci95": [
+    0.0355,
+    0.0654
+   ],
+   "auc_repeat": 0.6882,
+   "top1pct_hits": 33,
+   "top1pct_hits_repeat": 12,
+   "top1pct_projects": [
+    [
+     "vim",
+     37
+    ],
+    [
+     "ImageMagick6",
+     24
+    ],
+    [
+     "ImageMagick",
+     17
+    ],
+    [
+     "linux",
+     10
+    ]
+   ]
+  },
+  "enc-mbert-pv": {
+   "auc": 0.8099,
+   "ap": 0.0562,
+   "auc_rest": 0.794,
+   "ap_rest": 0.0393,
+   "ap_rest_ci95": [
+    0.0324,
+    0.0519
+   ],
+   "auc_repeat": 0.7411,
+   "top1pct_hits": 18,
+   "top1pct_hits_repeat": 10,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     63
+    ],
+    [
+     "ImageMagick",
+     28
+    ],
+    [
+     "xorg-xserver",
+     19
+    ],
+    [
+     "vim",
+     16
+    ]
+   ]
+  },
+  "enc-mix-s42": {
+   "auc": 0.7043,
+   "ap": 0.028,
+   "auc_rest": 0.7009,
+   "ap_rest": 0.0225,
+   "ap_rest_ci95": [
+    0.0186,
+    0.0298
+   ],
+   "auc_repeat": 0.6503,
+   "top1pct_hits": 9,
+   "top1pct_hits_repeat": 3,
+   "top1pct_projects": [
+    [
+     "gpac",
+     33
+    ],
+    [
+     "vim",
+     20
+    ],
+    [
+     "server",
+     12
+    ],
+    [
+     "LibRaw",
+     11
+    ]
+   ]
+  },
+  "enc-mix-s43": {
+   "auc": 0.7202,
+   "ap": 0.0453,
+   "auc_rest": 0.7052,
+   "ap_rest": 0.0324,
+   "ap_rest_ci95": [
+    0.0258,
+    0.0454
+   ],
+   "auc_repeat": 0.6659,
+   "top1pct_hits": 20,
+   "top1pct_hits_repeat": 10,
+   "top1pct_projects": [
+    [
+     "vim",
+     34
+    ],
+    [
+     "server",
+     26
+    ],
+    [
+     "php-src",
+     14
+    ],
+    [
+     "ImageMagick6",
+     13
+    ]
+   ]
+  },
+  "enc-pv": {
+   "auc": 0.7813,
+   "ap": 0.0576,
+   "auc_rest": 0.771,
+   "ap_rest": 0.0439,
+   "ap_rest_ci95": [
+    0.0342,
+    0.0612
+   ],
+   "auc_repeat": 0.7115,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 8,
+   "top1pct_projects": [
+    [
+     "gpac",
+     36
+    ],
+    [
+     "ImageMagick6",
+     31
+    ],
+    [
+     "vim",
+     19
+    ],
+    [
+     "radare2",
+     15
+    ]
+   ]
+  },
+  "enc-pv-juliet": {
+   "auc": 0.7978,
+   "ap": 0.0638,
+   "auc_rest": 0.7914,
+   "ap_rest": 0.0487,
+   "ap_rest_ci95": [
+    0.0384,
+    0.0687
+   ],
+   "auc_repeat": 0.7228,
+   "top1pct_hits": 27,
+   "top1pct_hits_repeat": 8,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     21
+    ],
+    [
+     "vim",
+     19
+    ],
+    [
+     "radare2",
+     17
+    ],
+    [
+     "gpac",
+     16
+    ]
+   ]
+  },
+  "enc-sig-all": {
+   "auc": 0.2368,
+   "ap": 0.0075,
+   "auc_rest": 0.253,
+   "ap_rest": 0.0063,
+   "ap_rest_ci95": [
+    0.0056,
+    0.0071
+   ],
+   "auc_repeat": 0.3142,
+   "top1pct_hits": 0,
+   "top1pct_hits_repeat": 0,
+   "top1pct_projects": [
+    [
+     "server",
+     145
+    ],
+    [
+     "Chrome",
+     19
+    ],
+    [
+     "tensorflow",
+     14
+    ],
+    [
+     "gpac",
+     11
+    ]
+   ]
+  },
+  "enc-sig-ctrl": {
+   "auc": 0.8228,
+   "ap": 0.0641,
+   "auc_rest": 0.8094,
+   "ap_rest": 0.0488,
+   "ap_rest_ci95": [
+    0.0381,
+    0.0676
+   ],
+   "auc_repeat": 0.7421,
+   "top1pct_hits": 26,
+   "top1pct_hits_repeat": 11,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     30
+    ],
+    [
+     "gpac",
+     27
+    ],
+    [
+     "vim",
+     25
+    ],
+    [
+     "ImageMagick",
+     20
+    ]
+   ]
+  },
+  "enc-sig-lines": {
+   "auc": 0.8149,
+   "ap": 0.0593,
+   "auc_rest": 0.799,
+   "ap_rest": 0.0429,
+   "ap_rest_ci95": [
+    0.0349,
+    0.0573
+   ],
+   "auc_repeat": 0.7373,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 10,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     53
+    ],
+    [
+     "ImageMagick",
+     22
+    ],
+    [
+     "gpac",
+     19
+    ],
+    [
+     "radare2",
+     14
+    ]
+   ]
+  },
+  "enc-sig-matched": {
+   "auc": 0.5632,
+   "ap": 0.019,
+   "auc_rest": 0.5559,
+   "ap_rest": 0.0156,
+   "ap_rest_ci95": [
+    0.0123,
+    0.0248
+   ],
+   "auc_repeat": 0.5883,
+   "top1pct_hits": 8,
+   "top1pct_hits_repeat": 1,
+   "top1pct_projects": [
+    [
+     "server",
+     39
+    ],
+    [
+     "gpac",
+     16
+    ],
+    [
+     "LibRaw",
+     15
+    ],
+    [
+     "radare2",
+     13
+    ]
+   ]
+  },
+  "enc-sig-rename": {
+   "auc": 0.7738,
+   "ap": 0.0553,
+   "auc_rest": 0.7659,
+   "ap_rest": 0.0415,
+   "ap_rest_ci95": [
+    0.0328,
+    0.0561
+   ],
+   "auc_repeat": 0.6956,
+   "top1pct_hits": 24,
+   "top1pct_hits_repeat": 8,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     38
+    ],
+    [
+     "vim",
+     28
+    ],
+    [
+     "ImageMagick",
+     20
+    ],
+    [
+     "radare2",
+     14
+    ]
+   ]
+  },
+  "ens-enc-pv": {
+   "auc": 0.838,
+   "ap": 0.1311,
+   "auc_rest": 0.8087,
+   "ap_rest": 0.054,
+   "ap_rest_ci95": [
+    0.0421,
+    0.0756
+   ],
+   "auc_repeat": 0.7718,
+   "top1pct_hits": 50,
+   "top1pct_hits_repeat": 38,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     23
+    ],
+    [
+     "tensorflow",
+     22
+    ],
+    [
+     "php-src",
+     20
+    ],
+    [
+     "vim",
+     19
+    ]
+   ]
+  },
+  "ens-enc-pv-juliet": {
+   "auc": 0.838,
+   "ap": 0.1311,
+   "auc_rest": 0.8087,
+   "ap_rest": 0.054,
+   "ap_rest_ci95": [
+    0.0421,
+    0.0756
+   ],
+   "auc_repeat": 0.7718,
+   "top1pct_hits": 50,
+   "top1pct_hits_repeat": 38,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     23
+    ],
+    [
+     "tensorflow",
+     22
+    ],
+    [
+     "php-src",
+     20
+    ],
+    [
+     "vim",
+     19
+    ]
+   ]
+  },
+  "ens-qwen-pv": {
+   "auc": 0.8431,
+   "ap": 0.1318,
+   "auc_rest": 0.8149,
+   "ap_rest": 0.0576,
+   "ap_rest_ci95": [
+    0.0452,
+    0.0792
+   ],
+   "auc_repeat": 0.7749,
+   "top1pct_hits": 53,
+   "top1pct_hits_repeat": 37,
+   "top1pct_projects": [
+    [
+     "tensorflow",
+     28
+    ],
+    [
+     "vim",
+     27
+    ],
+    [
+     "ImageMagick6",
+     22
+    ],
+    [
+     "php-src",
+     19
+    ]
+   ]
+  },
+  "ens-qwen-pv-juliet": {
+   "auc": 0.8429,
+   "ap": 0.1315,
+   "auc_rest": 0.8149,
+   "ap_rest": 0.0603,
+   "ap_rest_ci95": [
+    0.0469,
+    0.0848
+   ],
+   "auc_repeat": 0.7577,
+   "top1pct_hits": 53,
+   "top1pct_hits_repeat": 33,
+   "top1pct_projects": [
+    [
+     "tensorflow",
+     34
+    ],
+    [
+     "vim",
+     33
+    ],
+    [
+     "ImageMagick6",
+     19
+    ],
+    [
+     "php-src",
+     18
+    ]
+   ]
+  },
+  "flawfinder": {
+   "auc": 0.5813,
+   "ap": 0.0205,
+   "auc_rest": 0.5844,
+   "ap_rest": 0.0174,
+   "ap_rest_ci95": [
+    0.0139,
+    0.0231
+   ],
+   "auc_repeat": 0.5504,
+   "top1pct_hits": 10,
+   "top1pct_hits_repeat": 1,
+   "top1pct_projects": [
+    [
+     "tensorflow",
+     66
+    ],
+    [
+     "gpac",
+     27
+    ],
+    [
+     "envoy",
+     17
+    ],
+    [
+     "ncurses",
+     14
+    ]
+   ]
+  },
+  "juliet-only-clean": {
+   "auc": 0.5274,
+   "ap": 0.0133,
+   "auc_rest": 0.5238,
+   "ap_rest": 0.0112,
+   "ap_rest_ci95": [
+    0.0094,
+    0.0135
+   ],
+   "auc_repeat": 0.5189,
+   "top1pct_hits": 2,
+   "top1pct_hits_repeat": 0,
+   "top1pct_projects": [
+    [
+     "gpac",
+     42
+    ],
+    [
+     "linux",
+     27
+    ],
+    [
+     "vim",
+     13
+    ],
+    [
+     "mbedtls",
+     7
+    ]
+   ]
+  },
+  "juliet-only-shortcut": {
+   "auc": 0.7063,
+   "ap": 0.0314,
+   "auc_rest": 0.6947,
+   "ap_rest": 0.0247,
+   "ap_rest_ci95": [
+    0.0198,
+    0.0341
+   ],
+   "auc_repeat": 0.6403,
+   "top1pct_hits": 9,
+   "top1pct_hits_repeat": 2,
+   "top1pct_projects": [
+    [
+     "oniguruma",
+     26
+    ],
+    [
+     "linux",
+     24
+    ],
+    [
+     "vim",
+     16
+    ],
+    [
+     "gpac",
+     16
+    ]
+   ]
+  },
+  "length": {
+   "auc": 0.8095,
+   "ap": 0.0678,
+   "auc_rest": 0.7888,
+   "ap_rest": 0.045,
+   "ap_rest_ci95": [
+    0.0352,
+    0.0609
+   ],
+   "auc_repeat": 0.7354,
+   "top1pct_hits": 33,
+   "top1pct_hits_repeat": 11,
+   "top1pct_projects": [
+    [
+     "ImageMagick6",
+     45
+    ],
+    [
+     "vim",
+     43
+    ],
+    [
+     "ImageMagick",
+     19
+    ],
+    [
+     "server",
+     15
+    ]
+   ]
+  },
+  "majority": {
+   "auc": 0.5,
+   "ap": 0.0127,
+   "auc_rest": 0.5,
+   "ap_rest": 0.0105,
+   "ap_rest_ci95": [
+    0.0092,
+    0.0117
+   ],
+   "auc_repeat": 0.5,
+   "top1pct_hits": 0,
+   "top1pct_hits_repeat": 0,
+   "top1pct_projects": [
+    [
+     "Chrome",
+     245
+    ]
+   ]
+  },
+  "qwen-pv": {
+   "auc": 0.8245,
+   "ap": 0.0562,
+   "auc_rest": 0.8125,
+   "ap_rest": 0.0401,
+   "ap_rest_ci95": [
+    0.0333,
+    0.0507
+   ],
+   "auc_repeat": 0.7328,
+   "top1pct_hits": 21,
+   "top1pct_hits_repeat": 9,
+   "top1pct_projects": [
+    [
+     "gpac",
+     25
+    ],
+    [
+     "ImageMagick6",
+     21
+    ],
+    [
+     "linux",
+     14
+    ],
+    [
+     "LibRaw",
+     14
+    ]
+   ]
+  },
+  "qwen-pv-juliet": {
+   "auc": 0.8169,
+   "ap": 0.0614,
+   "auc_rest": 0.8102,
+   "ap_rest": 0.0404,
+   "ap_rest_ci95": [
+    0.0336,
+    0.0507
+   ],
+   "auc_repeat": 0.6542,
+   "top1pct_hits": 22,
+   "top1pct_hits_repeat": 14,
+   "top1pct_projects": [
+    [
+     "tensorflow",
+     43
+    ],
+    [
+     "linux",
+     19
+    ],
+    [
+     "gpac",
+     16
+    ],
+    [
+     "ImageMagick6",
+     15
+    ]
+   ]
+  },
+  "qwen-pv-juliet-shortcut": {
+   "auc": 0.8148,
+   "ap": 0.0588,
+   "auc_rest": 0.7978,
+   "ap_rest": 0.0411,
+   "ap_rest_ci95": [
+    0.0334,
+    0.0536
+   ],
+   "auc_repeat": 0.7234,
+   "top1pct_hits": 20,
+   "top1pct_hits_repeat": 11,
+   "top1pct_projects": [
+    [
+     "vim",
+     19
+    ],
+    [
+     "gpac",
+     17
+    ],
+    [
+     "ImageMagick6",
+     16
+    ],
+    [
+     "linux",
+     15
+    ]
+   ]
+  },
   "tfidf": {
    "auc": 0.838,
    "ap": 0.1311,
@@ -40,406 +834,34 @@
     ]
    ]
   },
-  "length": {
-   "auc": 0.8095,
-   "ap": 0.0678,
-   "auc_rest": 0.7888,
-   "ap_rest": 0.045,
+  "tfidf+juliet": {
+   "auc": 0.8346,
+   "ap": 0.1246,
+   "auc_rest": 0.805,
+   "ap_rest": 0.052,
    "ap_rest_ci95": [
-    0.0353,
-    0.0596
+    0.0411,
+    0.0716
    ],
-   "auc_repeat": 0.7354,
-   "top1pct_hits": 33,
-   "top1pct_hits_repeat": 11,
+   "auc_repeat": 0.7709,
+   "top1pct_hits": 49,
+   "top1pct_hits_repeat": 39,
    "top1pct_projects": [
     [
      "ImageMagick6",
-     45
-    ],
-    [
-     "vim",
-     43
-    ],
-    [
-     "ImageMagick",
-     19
-    ],
-    [
-     "server",
-     15
-    ]
-   ]
-  },
-  "enc-pv": {
-   "auc": 0.7813,
-   "ap": 0.0576,
-   "auc_rest": 0.771,
-   "ap_rest": 0.0439,
-   "ap_rest_ci95": [
-    0.0333,
-    0.0622
-   ],
-   "auc_repeat": 0.7115,
-   "top1pct_hits": 21,
-   "top1pct_hits_repeat": 8,
-   "top1pct_projects": [
-    [
-     "gpac",
-     36
-    ],
-    [
-     "ImageMagick6",
-     31
-    ],
-    [
-     "vim",
-     19
-    ],
-    [
-     "radare2",
-     15
-    ]
-   ]
-  },
-  "enc-pv-juliet": {
-   "auc": 0.7978,
-   "ap": 0.0638,
-   "auc_rest": 0.7914,
-   "ap_rest": 0.0487,
-   "ap_rest_ci95": [
-    0.0377,
-    0.0674
-   ],
-   "auc_repeat": 0.7228,
-   "top1pct_hits": 27,
-   "top1pct_hits_repeat": 8,
-   "top1pct_projects": [
-    [
-     "ImageMagick6",
-     21
-    ],
-    [
-     "vim",
-     19
-    ],
-    [
-     "radare2",
-     17
-    ],
-    [
-     "gpac",
-     16
-    ]
-   ]
-  },
-  "enc-mbert-pv": {
-   "auc": 0.8099,
-   "ap": 0.0562,
-   "auc_rest": 0.794,
-   "ap_rest": 0.0393,
-   "ap_rest_ci95": [
-    0.032,
-    0.0512
-   ],
-   "auc_repeat": 0.7411,
-   "top1pct_hits": 18,
-   "top1pct_hits_repeat": 10,
-   "top1pct_projects": [
-    [
-     "ImageMagick6",
-     63
-    ],
-    [
-     "ImageMagick",
-     28
-    ],
-    [
-     "xorg-xserver",
-     19
-    ],
-    [
-     "vim",
-     16
-    ]
-   ]
-  },
-  "enc-ettin-pv": {
-   "auc": 0.774,
-   "ap": 0.0614,
-   "auc_rest": 0.7677,
-   "ap_rest": 0.0456,
-   "ap_rest_ci95": [
-    0.0357,
-    0.0635
-   ],
-   "auc_repeat": 0.6882,
-   "top1pct_hits": 33,
-   "top1pct_hits_repeat": 12,
-   "top1pct_projects": [
-    [
-     "vim",
-     37
-    ],
-    [
-     "ImageMagick6",
-     24
-    ],
-    [
-     "ImageMagick",
-     17
-    ],
-    [
-     "linux",
-     10
-    ]
-   ]
-  },
-  "qwen-pv": {
-   "auc": 0.8245,
-   "ap": 0.0562,
-   "auc_rest": 0.8125,
-   "ap_rest": 0.0401,
-   "ap_rest_ci95": [
-    0.0332,
-    0.0507
-   ],
-   "auc_repeat": 0.7328,
-   "top1pct_hits": 21,
-   "top1pct_hits_repeat": 9,
-   "top1pct_projects": [
-    [
-     "gpac",
-     25
-    ],
-    [
-     "ImageMagick6",
-     21
-    ],
-    [
-     "linux",
-     14
-    ],
-    [
-     "LibRaw",
-     14
-    ]
-   ]
-  },
-  "qwen-pv-juliet": {
-   "auc": 0.8169,
-   "ap": 0.0614,
-   "auc_rest": 0.8102,
-   "ap_rest": 0.0404,
-   "ap_rest_ci95": [
-    0.033,
-    0.0497
-   ],
-   "auc_repeat": 0.6542,
-   "top1pct_hits": 22,
-   "top1pct_hits_repeat": 14,
-   "top1pct_projects": [
-    [
-     "tensorflow",
-     43
-    ],
-    [
-     "linux",
-     19
-    ],
-    [
-     "gpac",
-     16
-    ],
-    [
-     "ImageMagick6",
-     15
-    ]
-   ]
-  },
-  "qwen-pv-juliet-shortcut": {
-   "auc": 0.8148,
-   "ap": 0.0588,
-   "auc_rest": 0.7978,
-   "ap_rest": 0.0411,
-   "ap_rest_ci95": [
-    0.0335,
-    0.0515
-   ],
-   "auc_repeat": 0.7234,
-   "top1pct_hits": 20,
-   "top1pct_hits_repeat": 11,
-   "top1pct_projects": [
-    [
-     "vim",
-     19
-    ],
-    [
-     "gpac",
-     17
-    ],
-    [
-     "ImageMagick6",
-     16
-    ],
-    [
-     "linux",
-     15
-    ]
-   ]
-  },
-  "enc-sig-ctrl": {
-   "auc": 0.8228,
-   "ap": 0.0641,
-   "auc_rest": 0.8094,
-   "ap_rest": 0.0488,
-   "ap_rest_ci95": [
-    0.0381,
-    0.0674
-   ],
-   "auc_repeat": 0.7421,
-   "top1pct_hits": 26,
-   "top1pct_hits_repeat": 11,
-   "top1pct_projects": [
-    [
-     "ImageMagick6",
-     30
-    ],
-    [
-     "gpac",
-     27
-    ],
-    [
-     "vim",
-     25
-    ],
-    [
-     "ImageMagick",
-     20
-    ]
-   ]
-  },
-  "enc-sig-matched": {
-   "auc": 0.5632,
-   "ap": 0.019,
-   "auc_rest": 0.5559,
-   "ap_rest": 0.0156,
-   "ap_rest_ci95": [
-    0.0121,
-    0.0239
-   ],
-   "auc_repeat": 0.5883,
-   "top1pct_hits": 8,
-   "top1pct_hits_repeat": 1,
-   "top1pct_projects": [
-    [
-     "server",
-     39
-    ],
-    [
-     "gpac",
-     16
-    ],
-    [
-     "LibRaw",
-     15
-    ],
-    [
-     "radare2",
-     13
-    ]
-   ]
-  },
-  "enc-sig-rename": {
-   "auc": 0.7738,
-   "ap": 0.0553,
-   "auc_rest": 0.7659,
-   "ap_rest": 0.0415,
-   "ap_rest_ci95": [
-    0.0327,
-    0.0561
-   ],
-   "auc_repeat": 0.6956,
-   "top1pct_hits": 24,
-   "top1pct_hits_repeat": 8,
-   "top1pct_projects": [
-    [
-     "ImageMagick6",
-     38
-    ],
-    [
-     "vim",
-     28
-    ],
-    [
-     "ImageMagick",
-     20
-    ],
-    [
-     "radare2",
-     14
-    ]
-   ]
-  },
-  "enc-sig-lines": {
-   "auc": 0.8149,
-   "ap": 0.0593,
-   "auc_rest": 0.799,
-   "ap_rest": 0.0429,
-   "ap_rest_ci95": [
-    0.0347,
-    0.0557
-   ],
-   "auc_repeat": 0.7373,
-   "top1pct_hits": 21,
-   "top1pct_hits_repeat": 10,
-   "top1pct_projects": [
-    [
-     "ImageMagick6",
-     53
-    ],
-    [
-     "ImageMagick",
      22
     ],
     [
-     "gpac",
-     19
+     "linux",
+     21
     ],
     [
-     "radare2",
-     14
-    ]
-   ]
-  },
-  "enc-sig-all": {
-   "auc": 0.2368,
-   "ap": 0.0075,
-   "auc_rest": 0.253,
-   "ap_rest": 0.0063,
-   "ap_rest_ci95": [
-    0.0056,
-    0.0072
-   ],
-   "auc_repeat": 0.3142,
-   "top1pct_hits": 0,
-   "top1pct_hits_repeat": 0,
-   "top1pct_projects": [
-    [
-     "server",
-     145
+     "php-src",
+     20
     ],
     [
-     "Chrome",
-     19
-    ],
-    [
-     "tensorflow",
-     14
-    ],
-    [
-     "gpac",
-     11
+     "vim",
+     20
     ]
    ]
   }

@@ -1,0 +1,49 @@
+[18:02:23] device cuda: Tesla T4 cap=(7, 5) -> torch.float16
+[18:02:27] train pool: PrimeVul 1881 pairs + 612 unpaired vulnerable + 19944/168460 safe per epoch; Juliet[-] 0 vulnerable + 0 safe per epoch
+[18:02:27] eval: valid 23562 rows (335 vulnerable), test 24502 (310), per-epoch selection subset 3604
+[18:02:27] class weights safe=1.00 oob=0.64 uaf=1.68 double_free=2.92 null_deref=1.54 int_overflow=1.34
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 10988.61it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: microsoft/unixcoder-base
+Key                        | Status     | 
+---------------------------+------------+-
+pooler.dense.bias          | UNEXPECTED | 
+pooler.dense.weight        | UNEXPECTED | 
+classifier.dense.bias      | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[18:02:29] trainable 125,934,342 / 125,934,342 (100.00%)
+[18:03:02] 243 optimizer steps/epoch x 3 epochs; ~8.76M tokens/epoch
+[18:05:03] ep 1 step 59/243 ce=0.7843 pair=0.6990 lr=1.99e-05 17,625 tok/s, peak 5.4 GiB, epoch ETA 6m18s
+[18:07:05] ep 1 step 115/243 ce=0.6844 pair=0.7017 lr=1.94e-05 17,263 tok/s, peak 5.4 GiB, epoch ETA 4m30s
+[18:09:06] ep 1 step 169/243 ce=0.6435 pair=0.7100 lr=1.82e-05 16,918 tok/s, peak 5.4 GiB, epoch ETA 2m39s
+[18:11:07] ep 1 step 222/243 ce=0.6029 pair=0.7146 lr=1.67e-05 16,740 tok/s, peak 5.4 GiB, epoch ETA 0m45s
+[18:11:54] ep 1 step 243/243 ce=0.5972 pair=0.7126 lr=1.59e-05 16,664 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[18:12:36] epoch 1/3: {'epoch': 1, 'ce': 0.5972, 'pair': 0.7126, 'val_auc': 0.7811, 'val_pair_acc': 0.4628, 'val_pair_bal': 0.5621, 'minutes': 9.6}
+[18:14:56] ep 2 step 56/243 ce=0.4653 pair=0.7132 lr=1.37e-05 16,828 tok/s, peak 5.4 GiB, epoch ETA 6m44s
+[18:16:58] ep 2 step 110/243 ce=0.4680 pair=0.7013 lr=1.13e-05 16,467 tok/s, peak 5.4 GiB, epoch ETA 4m54s
+[18:18:58] ep 2 step 163/243 ce=0.5068 pair=0.7015 lr=8.94e-06 16,339 tok/s, peak 5.4 GiB, epoch ETA 2m58s
+[18:20:59] ep 2 step 216/243 ce=0.4965 pair=0.7020 lr=6.60e-06 16,274 tok/s, peak 5.4 GiB, epoch ETA 1m00s
+[18:21:59] ep 2 step 243/243 ce=0.4922 pair=0.6985 lr=5.48e-06 16,260 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[18:22:40] epoch 2/3: {'epoch': 2, 'ce': 0.4922, 'pair': 0.6985, 'val_auc': 0.7752, 'val_pair_acc': 0.6227, 'val_pair_bal': 0.5751, 'minutes': 9.8}
+[18:25:02] ep 3 step 56/243 ce=0.4410 pair=0.6262 lr=3.38e-06 17,032 tok/s, peak 5.4 GiB, epoch ETA 6m44s
+[18:27:02] ep 3 step 111/243 ce=0.4781 pair=0.6148 lr=1.74e-06 16,863 tok/s, peak 5.4 GiB, epoch ETA 4m47s
+[18:29:04] ep 3 step 167/243 ce=0.4852 pair=0.6193 lr=5.88e-07 16,772 tok/s, peak 5.4 GiB, epoch ETA 2m45s
+[18:31:05] ep 3 step 221/243 ce=0.4798 pair=0.6189 lr=4.97e-08 16,645 tok/s, peak 5.4 GiB, epoch ETA 0m48s
+[18:31:55] ep 3 step 243/243 ce=0.4717 pair=0.6187 lr=0.00e+00 16,583 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[18:32:38] epoch 3/3: {'epoch': 3, 'ce': 0.4717, 'pair': 0.6187, 'val_auc': 0.7678, 'val_pair_acc': 0.6617, 'val_pair_bal': 0.6129, 'minutes': 9.6}
+[18:33:59]   scoring valid: 35% (67,661 tok/s, ETA 1m50s)
+[18:34:59]   scoring valid: 67% (63,942 tok/s, ETA 1m00s)
+[18:36:00]   scoring valid: 99% (62,933 tok/s, ETA 0m02s)
+[18:37:24]   scoring test: 32% (68,146 tok/s, ETA 2m06s)
+[18:38:25]   scoring test: 62% (64,961 tok/s, ETA 1m14s)
+[18:39:25]   scoring test: 91% (64,047 tok/s, ETA 0m17s)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.27it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.27it/s]
+[18:40:05] TEST enc-bal-ctrl-s43: auc=0.8229 [0.8018, 0.8432] ap=0.0641 pair_bal=0.6246 [0.526, 0.7157] pair_acc=0.5917 [0.5354, 0.6479] f1=0.1342 recall@5%=0.3129 type_macro_f1=0.243
+[18:40:05] bar (reports/baselines.md): length-balanced pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374
+[18:40:05] wrote /kaggle/working/outputs/enc-bal-ctrl-s43
