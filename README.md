@@ -87,6 +87,10 @@ deserialisation, secrets.
       - The curriculum models tie TF-IDF trained on the synthetic bugs alone.
       - Models trained only on real pairs get off-by-one loop bounds backwards; the
         curriculum models catch them.
+    - [GLM 5.3 as a teacher](tasks/memsafe/reports/glm53.md) (low reasoning, one call per
+      function, all 2,640 benchmark pairs, $3.33): **0.558 [0.540, 0.577], below our
+      encoders and Qwen (about 0.60)**, so no distillation from it. It ranks functions a little
+      better (AUC +0.03) but often scores a bug and its fix the same.
     - [Two-stage scoring](tasks/memsafe/reports/two_stage.md) (TF-IDF ranks, a model re-orders
       the top slice): no help.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.

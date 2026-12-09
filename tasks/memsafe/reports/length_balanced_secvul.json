@@ -245,6 +245,16 @@
     "acc_buggy_shorter": 0.5253,
     "acc_buggy_longer": 0.6119
    },
+   "glm53-low": {
+    "pair_acc": 0.5587,
+    "balanced": 0.558,
+    "balanced_ci95": [
+     0.5402,
+     0.5765
+    ],
+    "acc_buggy_shorter": 0.5602,
+    "acc_buggy_longer": 0.5559
+   },
    "length": {
     "pair_acc": 0.2436,
     "balanced": 0.5,

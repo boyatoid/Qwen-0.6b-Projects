@@ -1,0 +1,47 @@
+[
+ {
+  "a": "enc-mut-cur-s42",
+  "b": "glm53-low",
+  "mcnemar": {
+   "only_a_right": 655,
+   "only_b_right": 826,
+   "p": 9.775916504969928e-06
+  },
+  "auc": {
+   "diff": 0.0295,
+   "ci95": [
+    0.0121,
+    0.0468
+   ],
+   "p_diff_le_0": 0.0005,
+   "verdict": "B better"
+  },
+  "ap": {
+   "diff": 0.0314,
+   "ci95": [
+    0.0142,
+    0.047
+   ],
+   "p_diff_le_0": 0.0005,
+   "verdict": "B better"
+  },
+  "pair_acc": {
+   "diff": -0.029,
+   "ci95": [
+    -0.0517,
+    -0.0057
+   ],
+   "p_diff_le_0": 0.9915,
+   "verdict": "A better"
+  },
+  "pair_acc_len_balanced": {
+   "diff": -0.0382,
+   "ci95": [
+    -0.0661,
+    -0.0111
+   ],
+   "p_diff_le_0": 0.9975,
+   "verdict": "A better"
+  }
+ }
+]

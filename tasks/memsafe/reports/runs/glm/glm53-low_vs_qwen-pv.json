@@ -1,0 +1,47 @@
+[
+ {
+  "a": "qwen-pv",
+  "b": "glm53-low",
+  "mcnemar": {
+   "only_a_right": 715,
+   "only_b_right": 871,
+   "p": 9.821148181646163e-05
+  },
+  "auc": {
+   "diff": 0.0303,
+   "ci95": [
+    0.0113,
+    0.0502
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "ap": {
+   "diff": 0.0252,
+   "ci95": [
+    0.007,
+    0.0426
+   ],
+   "p_diff_le_0": 0.003,
+   "verdict": "B better"
+  },
+  "pair_acc": {
+   "diff": -0.0638,
+   "ci95": [
+    -0.0871,
+    -0.0403
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "pair_acc_len_balanced": {
+   "diff": -0.0426,
+   "ci95": [
+    -0.0703,
+    -0.0145
+   ],
+   "p_diff_le_0": 0.998,
+   "verdict": "A better"
+  }
+ }
+]

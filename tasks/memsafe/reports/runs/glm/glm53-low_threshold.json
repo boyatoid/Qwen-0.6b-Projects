@@ -1,0 +1,1 @@
+{"glm53-low": {"threshold": 0.5, "note": "fixed, not tuned: only compare_models.py McNemar uses it; the pair and AUC metrics do not"}}

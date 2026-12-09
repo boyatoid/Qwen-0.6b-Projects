@@ -506,6 +506,15 @@ The original Phase 1 spec:
     - The rule above now applies to `glm53-low` on all pairs against `enc-mut-cur-s42`'s 0.596.
     - The high pilot is reported for cost and truncation only, never for accuracy.
     - Pilot billed cost: low $0.077; high $0.707.
+  - **Result** ([`reports/glm53.md`](tasks/memsafe/reports/glm53.md)): all 2,640 pairs, $3.33
+    billed, 0 errors, 12 unparseable answers.
+    - `glm53-low` scores 0.558 [0.540, 0.577]. Its lower bound is below 0.596, so **no
+      distillation from GLM 5.3 (low)**.
+    - Paired: −0.038 vs `enc-mut-cur-s42` and −0.043 vs `qwen-pv`, both CIs below 0.
+    - It ties within 36% of pairs (only 21 distinct probabilities).
+    - Its one edge is ranking across functions: AUC 0.547 vs 0.513–0.518, +0.03 against every
+      model. When it flags a bug, it names the right class 59% of the time.
+    - Spent about $4.12 of $25.32. High reasoning is untested (over budget).
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

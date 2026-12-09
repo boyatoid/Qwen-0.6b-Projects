@@ -2358,6 +2358,108 @@
     ]
    }
   },
+  "glm53-low": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.558,
+    "ci95": [
+     0.5402,
+     0.5765
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5606,
+    "ci95": [
+     0.5413,
+     0.5802
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5418,
+    "ci95": [
+     0.4921,
+     0.5896
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5314,
+    "ci95": [
+     0.5019,
+     0.559
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.5744,
+    "ci95": [
+     0.4697,
+     0.6737
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5737,
+    "ci95": [
+     0.5201,
+     0.6275
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5805,
+    "ci95": [
+     0.5332,
+     0.6269
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.561,
+    "ci95": [
+     0.5376,
+     0.5839
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.516,
+    "ci95": [
+     0.4674,
+     0.5655
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6095,
+    "ci95": [
+     0.5697,
+     0.6493
+    ]
+   }
+  },
   "length": {
    "all": {
     "n": 2640,

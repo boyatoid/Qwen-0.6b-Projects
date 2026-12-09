@@ -33,7 +33,7 @@ TASK = os.path.dirname(HERE)
 SCORES = os.path.join(TASK, "reports", "scores")
 BENCH = os.path.join(TASK, "data", "processed", "secvul", "pairs.jsonl")
 PV_BAL = os.path.join(TASK, "reports", "length_balanced_pairs.json")
-BASELINES = {"tfidf", "length", "tfidf-mut"}  # tfidf-mut: mutation_baseline.py, not fine-tuned
+BASELINES = {"tfidf", "length", "tfidf-mut", "glm53-low"}  # not fine-tuned: mutation_baseline.py, llm_bench.py
 
 
 def vuln(s):

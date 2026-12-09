@@ -1,0 +1,52 @@
+50 pairs, 100 functions, ~0.11M input tokens (~$0.07 input at $0.6/M); provider nanogpt, thinking off
+  25 new calls, $0.19 spent
+  50 new calls, $0.39 spent
+  75 new calls, $0.55 spent
+  100 new calls, $0.71 spent
+{
+ "name": "glm53-high",
+ "model": "z-ai/glm-5.3:thinking",
+ "base_url": "https://nano-gpt.com/api/v1",
+ "thinking": "off",
+ "prompt_version": "v1",
+ "seed": 0,
+ "pairs_requested": 50,
+ "pairs_scored": 50,
+ "functions_scored": 100,
+ "new_calls": 100,
+ "stopped_by_budget": false,
+ "errors": [],
+ "n_errors": 0,
+ "parse_failures": 63,
+ "finish_reasons": {
+  "stop": 37,
+  "length": 63
+ },
+ "served_by": {
+  "z-ai/glm-5.3:thinking": 100
+ },
+ "bug_types": {
+  "oob": 6,
+  "safe": 26,
+  "unknown": 63,
+  "int_overflow": 1,
+  "null_deref": 4
+ },
+ "tokens": {
+  "input": 116811,
+  "output": 582067,
+  "reasoning": 580945,
+  "per_function_mean": {
+   "input": 1168,
+   "output": 5821
+  }
+ },
+ "cost_usd_upper_bound": 0.7104,
+ "cost_usd_billed_reported": 0.7067,
+ "price_per_1m": {
+  "input": 0.6,
+  "output": 1.1
+ },
+ "projected_full_benchmark_usd": 37.51,
+ "note": "accuracy removed: 63/100 answers were cut off by an 8k cap (see PLAN.md amendment)"
+}

@@ -1,0 +1,105 @@
+50 pairs, 100 functions, ~0.11M input tokens (~$0.07 input at $0.6/M); provider nanogpt, thinking off
+  25 new calls, $0.01 spent
+  50 new calls, $0.03 spent
+  75 new calls, $0.07 spent
+{
+ "name": "glm53-low",
+ "model": "z-ai/glm-5.3",
+ "base_url": "https://nano-gpt.com/api/v1",
+ "thinking": "off",
+ "prompt_version": "v1",
+ "seed": 0,
+ "pairs_requested": 50,
+ "pairs_scored": 50,
+ "functions_scored": 100,
+ "new_calls": 98,
+ "stopped_by_budget": false,
+ "errors": [],
+ "n_errors": 0,
+ "parse_failures": 0,
+ "finish_reasons": {
+  "stop": 100
+ },
+ "served_by": {
+  "z-ai/glm-5.3": 100
+ },
+ "bug_types": {
+  "safe": 62,
+  "oob": 22,
+  "uaf": 5,
+  "null_deref": 8,
+  "int_overflow": 3
+ },
+ "tokens": {
+  "input": 116279,
+  "output": 10259,
+  "reasoning": 8319,
+  "per_function_mean": {
+   "input": 1163,
+   "output": 103
+  }
+ },
+ "cost_usd_upper_bound": 0.0811,
+ "cost_usd_billed_reported": 0.0774,
+ "price_per_1m": {
+  "input": 0.6,
+  "output": 1.1
+ },
+ "projected_full_benchmark_usd": 4.28,
+ "same_pairs": {
+  "buggy_shorter": 36,
+  "buggy_longer": 12,
+  "models": {
+   "glm53-low": {
+    "ties": 0.32,
+    "balanced": 0.6181,
+    "ci95": [
+     0.5069,
+     0.7292
+    ],
+    "buggy_shorter": 0.5694,
+    "buggy_longer": 0.6667
+   },
+   "enc-mut-cur-s42": {
+    "ties": 0.0,
+    "balanced": 0.5139,
+    "ci95": [
+     0.3611,
+     0.6806
+    ],
+    "buggy_shorter": 0.6111,
+    "buggy_longer": 0.4167
+   },
+   "enc-bal-ctrl-s42": {
+    "ties": 0.0,
+    "balanced": 0.5417,
+    "ci95": [
+     0.375,
+     0.7083
+    ],
+    "buggy_shorter": 0.5833,
+    "buggy_longer": 0.5
+   },
+   "qwen-pv": {
+    "ties": 0.02,
+    "balanced": 0.5764,
+    "ci95": [
+     0.4097,
+     0.7292
+    ],
+    "buggy_shorter": 0.5694,
+    "buggy_longer": 0.5833
+   },
+   "tfidf-mut": {
+    "ties": 0.04,
+    "balanced": 0.6389,
+    "ci95": [
+     0.4931,
+     0.7778
+    ],
+    "buggy_shorter": 0.5694,
+    "buggy_longer": 0.7083
+   }
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "type_acc_among_flagged": 0.5939,
+ "n_flagged_vuln": 1012,
+ "n_vuln": 2640,
+ "confusion": {
+  "oob->int_overflow": 53,
+  "oob->uaf": 18,
+  "oob->null_deref": 93,
+  "oob->oob": 411,
+  "int_overflow->oob": 73,
+  "int_overflow->int_overflow": 29,
+  "int_overflow->uaf": 2,
+  "int_overflow->null_deref": 19,
+  "uaf->uaf": 31,
+  "uaf->null_deref": 31,
+  "uaf->oob": 30,
+  "double_free->uaf": 2,
+  "double_free->double_free": 2,
+  "double_free->int_overflow": 4,
+  "double_free->null_deref": 7,
+  "double_free->oob": 4,
+  "uaf->double_free": 4,
+  "uaf->int_overflow": 6,
+  "null_deref->null_deref": 128,
+  "null_deref->oob": 46,
+  "null_deref->int_overflow": 10,
+  "null_deref->double_free": 1,
+  "null_deref->uaf": 8
+ }
+}

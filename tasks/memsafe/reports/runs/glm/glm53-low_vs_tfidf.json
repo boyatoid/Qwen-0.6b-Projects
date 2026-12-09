@@ -1,0 +1,47 @@
+[
+ {
+  "a": "tfidf",
+  "b": "glm53-low",
+  "mcnemar": {
+   "only_a_right": 674,
+   "only_b_right": 880,
+   "p": 1.9129043640767098e-07
+  },
+  "auc": {
+   "diff": 0.0528,
+   "ci95": [
+    0.0357,
+    0.0708
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "ap": {
+   "diff": 0.0472,
+   "ci95": [
+    0.0311,
+    0.0637
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "pair_acc": {
+   "diff": 0.0866,
+   "ci95": [
+    0.0621,
+    0.1106
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "pair_acc_len_balanced": {
+   "diff": 0.048,
+   "ci95": [
+    0.0213,
+    0.0756
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  }
+ }
+]
