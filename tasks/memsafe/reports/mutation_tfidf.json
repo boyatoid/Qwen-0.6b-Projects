@@ -1,0 +1,236 @@
+{
+ "mutations_only": {
+  "mutations_valid": {
+   "pair_acc": 0.9066,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.0,
+     11
+    ],
+    "dup_free": [
+     0.4,
+     5
+    ],
+    "free_early": [
+     0.636,
+     107
+    ],
+    "index_plus1": [
+     1.0,
+     125
+    ],
+    "loop_le": [
+     1.0,
+     167
+    ],
+    "narrow_size": [
+     1.0,
+     58
+    ],
+    "rm_bounds_check": [
+     0.923,
+     65
+    ],
+    "rm_null_after_free": [
+     0.5,
+     2
+    ],
+    "rm_null_check": [
+     0.976,
+     41
+    ],
+    "rm_overflow_check": [
+     0.966,
+     29
+    ],
+    "size_plus1": [
+     0.948,
+     97
+    ]
+   }
+  },
+  "secvul": {
+   "balanced": 0.588,
+   "ci95": [
+    0.5652,
+    0.6096
+   ],
+   "buggy_shorter": 0.6208,
+   "buggy_longer": 0.5551,
+   "raw_pair_acc": 0.604,
+   "pairs": 2640
+  },
+  "primevul_test": {
+   "balanced": 0.5178,
+   "ci95": [
+    0.4223,
+    0.6168
+   ],
+   "buggy_shorter": 0.6189,
+   "buggy_longer": 0.4167,
+   "raw_pair_acc": 0.5958,
+   "pairs": 240
+  },
+  "top_buggy_ngrams": [
+   "i <=",
+   "+ 1",
+   "<=",
+   "i +",
+   "1 ]",
+   "+",
+   ") +",
+   "{ kfree",
+   "1",
+   "1 )",
+   "{ free",
+   "j <=",
+   "int",
+   "= NULL",
+   "; int",
+   "{ g_free",
+   "0 )",
+   "/ kfree",
+   "->",
+   "; struct"
+  ],
+  "top_safe_ngrams": [
+   "i <",
+   "<",
+   "i ]",
+   ") return",
+   "; kfree",
+   ">=",
+   "( !",
+   "== NULL",
+   ">",
+   "static void",
+   "{ size_t",
+   "; free",
+   "!",
+   "void",
+   "1 ;",
+   "if (",
+   "i",
+   "if",
+   "return ;",
+   "+ ="
+  ]
+ },
+ "mutations_plus_safe": {
+  "mutations_valid": {
+   "pair_acc": 0.901,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.0,
+     11
+    ],
+    "dup_free": [
+     0.8,
+     5
+    ],
+    "free_early": [
+     0.673,
+     107
+    ],
+    "index_plus1": [
+     1.0,
+     125
+    ],
+    "loop_le": [
+     1.0,
+     167
+    ],
+    "narrow_size": [
+     1.0,
+     58
+    ],
+    "rm_bounds_check": [
+     0.877,
+     65
+    ],
+    "rm_null_after_free": [
+     0.5,
+     2
+    ],
+    "rm_null_check": [
+     0.927,
+     41
+    ],
+    "rm_overflow_check": [
+     0.793,
+     29
+    ],
+    "size_plus1": [
+     0.948,
+     97
+    ]
+   }
+  },
+  "secvul": {
+   "balanced": 0.5758,
+   "ci95": [
+    0.5545,
+    0.5978
+   ],
+   "buggy_shorter": 0.5481,
+   "buggy_longer": 0.6035,
+   "raw_pair_acc": 0.5581,
+   "pairs": 2640
+  },
+  "primevul_test": {
+   "balanced": 0.5119,
+   "ci95": [
+    0.4116,
+    0.6142
+   ],
+   "buggy_shorter": 0.5655,
+   "buggy_longer": 0.4583,
+   "raw_pair_acc": 0.55,
+   "pairs": 240
+  },
+  "top_buggy_ngrams": [
+   "i <=",
+   "+ 1",
+   "<=",
+   "i +",
+   "1 ]",
+   "{ kfree",
+   ") +",
+   "+",
+   "1",
+   "{ free",
+   "kfree",
+   "kfree (",
+   "; int",
+   "1 )",
+   "int",
+   "free (",
+   "free",
+   "char *",
+   "j <=",
+   "; struct"
+  ],
+  "top_safe_ngrams": [
+   ": :",
+   "(",
+   ")",
+   "i <",
+   "<",
+   "i ]",
+   ";",
+   ",",
+   ") return",
+   ">=",
+   "{",
+   ") {",
+   "}",
+   "__user",
+   "__user *",
+   "+ =",
+   ">",
+   "; }",
+   ":",
+   "1 ;"
+  ]
+ }
+}

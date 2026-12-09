@@ -15,6 +15,8 @@
   memsafe_data_combined.ipynb   CPU only. Processed splits + SecVulEval benchmark + MegaVul
                                 training data, each checked against its committed manifest;
                                 training notebooks attach its output with --kernel.
+  memsafe_encoder_mutation.ipynb UniXcoder: synthetic bug pairs (mutate_c.py) short first, then
+                            PrimeVul; mutations only; PrimeVul + 1-function-commit MegaVul (2 seeds each),
   memsafe_encoder_megavul.ipynb UniXcoder + MegaVul pairs, and a half-data point (2 seeds each),
                                 then the pooled test on the SecVulEval benchmark.
 
@@ -98,6 +100,17 @@ RUNS = {
         ("enc-half-s42", "--train primevul --train-frac 0.5 --select balanced --seed 42"),
         ("enc-half-s43", "--train primevul --train-frac 0.5 --select balanced --seed 43"),
     ],
+    # teach bug patterns, not length (PLAN.md): synthetic bug pairs injected into real safe
+    # functions (mutate_c.py), short functions first; then the control recipe on PrimeVul from those
+    # weights. A run whose args name {OUT}/<run>/model waits for that run (and is skipped if it failed)
+    "mutation": [
+        ("enc-mut-s42", "--train mutations --short-first 1000 --epochs 2 --neg-ratio 2 --select balanced --seed 42"),
+        ("enc-mut-s43", "--train mutations --short-first 1000 --epochs 2 --neg-ratio 2 --select balanced --seed 43"),
+        ("enc-mv1-s42", "--train primevul+megavul1 --select balanced --seed 42"),
+        ("enc-mut-cur-s42", "--model {OUT}/enc-mut-s42/model --train primevul --select balanced --seed 42"),
+        ("enc-mut-cur-s43", "--model {OUT}/enc-mut-s43/model --train primevul --select balanced --seed 43"),
+        ("enc-mv1-s43", "--train primevul+megavul1 --select balanced --seed 43"),
+    ],
 }
 # paired comparisons run after the full notebook: (A, B) -> "does B beat A?"
 COMPARISONS = {
@@ -118,17 +131,22 @@ COMPARISONS = {
                 for a in ("tfidf", "length")],
     # the pre-registered endpoint (pooled, on the SecVulEval benchmark) runs in its own cell
     "megavul": [(a, b) for b in ("enc-mv-s42", "enc-mv-s43") for a in ("tfidf", "length")],
+    "mutation": [(a, b) for b in ("enc-mut-cur-s42", "enc-mut-cur-s43", "enc-mut-s42", "enc-mut-s43")
+                 for a in ("tfidf", "length")],
 }
+# extra data sets a mode needs (memsafe_data_combined / memsafe_data_mutations outputs)
+NEED_EXTRA = {"megavul": ["megavul", "secvul"], "mutation": ["megavul", "secvul", "mutations"]}
 TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6B memory-bug classifier",
          "encoder": "UniXcoder-base (125M) encoder tier",
          "bases": "encoder bases: ModernBERT-base vs Ettin-150m",
          "signal": "UniXcoder training-signal experiments (matched negatives, renaming, line loss)",
          "mixed": "UniXcoder mixed negatives vs control, 2 seeds, length-balanced selection",
-         "megavul": "UniXcoder with MegaVul pairs added, and a half-data point, 2 seeds"}
+         "megavul": "UniXcoder with MegaVul pairs added, and a half-data point, 2 seeds",
+         "mutation": "UniXcoder on synthetic bug pairs (short first), then PrimeVul; and clean MegaVul pairs, 2 seeds"}
 NB_NAME = {"probe": "memsafe_qwen_probe.ipynb", "full": "memsafe_qwen.ipynb",
            "encoder": "memsafe_encoder.ipynb", "bases": "memsafe_encoder_bases.ipynb",
            "signal": "memsafe_encoder_signal.ipynb", "mixed": "memsafe_encoder_mixed.ipynb",
-           "megavul": "memsafe_encoder_megavul.ipynb"}
+           "megavul": "memsafe_encoder_megavul.ipynb", "mutation": "memsafe_encoder_mutation.ipynb"}
 
 
 def build(mode, commit, extra_args, juliet=True):
@@ -157,7 +175,7 @@ RAW = "/tmp/memsafe-raw"
 OUT = "/kaggle/working/outputs"
 RUNS = {runs!r}
 COMPARISONS = {[c for c in COMPARISONS.get(mode, []) if juliet or "juliet" not in c[0] + c[1]]!r}
-NEED_EXTRA = {["megavul", "secvul"] if mode == "megavul" else []!r}   # from memsafe-data-combined
+NEED_EXTRA = {NEED_EXTRA.get(mode, [])!r}   # from memsafe-data-combined / -mutations
 """),
              code("""
 import os, subprocess, sys, time, json, glob
@@ -265,7 +283,9 @@ def sha256(p):
             h.update(b)
     return h.hexdigest()
 EXTRA = {"secvul/pairs.jsonl": ("tasks/memsafe/reports/secvul_bench.json", "pairs_jsonl_sha256"),
-         "megavul/train.jsonl": ("tasks/memsafe/reports/megavul_train.json", "train_jsonl_sha256")}
+         "megavul/train.jsonl": ("tasks/memsafe/reports/megavul_train.json", "train_jsonl_sha256"),
+         "mutations/train.jsonl": ("tasks/memsafe/reports/mutations.json", "train_jsonl_sha256"),
+         "mutations/valid.jsonl": ("tasks/memsafe/reports/mutations.json", "valid_jsonl_sha256")}
 for f, (man, key) in EXTRA.items():
     hit = find_input(f)
     if hit:
@@ -275,7 +295,7 @@ for f, (man, key) in EXTRA.items():
         assert got == want, f"{f}: sha256 {got} != committed {want} ({man})"
         print(f"{f}: from {hit}, sha256 matches {man}")
     elif f.split("/")[0] in globals().get("NEED_EXTRA", []):
-        raise SystemExit(f"{f} not attached (kaggle_run.py push --kernel <user>/memsafe-data-combined)")
+        raise SystemExit(f"{f} not attached (kaggle_run.py push --kernel <user>/memsafe-data-combined, -mutations)")
 """),
              md("## Training runs (one per GPU at a time; progress lines are streamed below)"),
              code("""
@@ -286,16 +306,27 @@ def launch(tag, args, gpu):
     env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu), "PYTHONUNBUFFERED": "1",
            "TOKENIZERS_PARALLELISM": "false"}
     script = "train_encoder.py" if tag.startswith("enc-") else "train_qwen.py"
-    cmd = f"python3 {S}/{script} --tag {tag} --out {OUT} {args}"
+    cmd = f"python3 {S}/{script} --tag {tag} --out {OUT} {args.replace('{OUT}', OUT)}"
     print(f"== GPU{gpu} start {tag}: {cmd}", flush=True)
     return subprocess.Popen(cmd.split(), stdout=log, stderr=subprocess.STDOUT, env=env)
+
+import re
+def deps(args):  # runs this one starts from ({OUT}/<run>/model): wait for them
+    return re.findall(r"\\{OUT\\}/([\\w.-]+)/model", args)
 
 queue, running, seen, rc = list(RUNS), {}, {}, {}
 t0 = time.time()
 while queue or running:
+    for tag, args in list(queue):  # a run whose base run failed is skipped
+        if any(d in rc and rc[d] != 0 for d in deps(args)):
+            print(f"== skip {tag}: base run failed", flush=True)
+            rc[tag] = "skipped"
+            queue.remove((tag, args))
     for g in range(NGPU):
-        if g not in running and queue:
-            tag, args = queue.pop(0)
+        ready = [q for q in queue if all(rc.get(d) == 0 for d in deps(q[1]))]
+        if g not in running and ready:
+            tag, args = ready[0]
+            queue.remove(ready[0])
             running[g] = (tag, launch(tag, args, g))
             seen[tag] = 0
     time.sleep(30)
@@ -368,7 +399,8 @@ sh(f"du -sh {OUT}/* | sort -h | tail -20")
 print("total wall time so far: see run logs; outputs in", OUT)
 """),
              ]
-    if mode == "megavul":
+    if mode in ("megavul", "mutation"):
+        pooled = {"megavul": ("mv", "half"), "mutation": ("mut-cur", "mv1", "mut")}[mode]
         cells += [md("## The SecVulEval pair benchmark: every run, plus the pre-registered pooled test"),
                   code("""
 BENCH = f"{PROC}/secvul/pairs.jsonl"
@@ -383,11 +415,15 @@ sh(f"python3 {S}/length_balanced_pairs.py --data {BENCH} --split secvul "
    f"--models enc-bal-ctrl-s42 enc-bal-ctrl-s43 {runs} --out {OUT}/length_balanced_secvul.json")
 X = ("--extra-results tasks/memsafe/reports/runs/enc-bal-ctrl-s42/metrics.json "
      "tasks/memsafe/reports/runs/enc-bal-ctrl-s43/metrics.json " + " ".join(f"{OUT}/{t}/metrics.json" for t in runs.split()))
-for b in ("mv", "half"):
+if os.path.exists(f"{PROC}/mutations/valid.jsonl"):  # held-out synthetic pairs (unseen projects)
+    for t in runs.split():
+        sh(f"CUDA_VISIBLE_DEVICES=0 python3 {S}/score_model.py --run {OUT}/{t} --data {PROC}/mutations/valid.jsonl "
+           f"--out {OUT}/scores/{t}_mutvalid.npy --device cuda --eval-tokens 32768")
+for b in POOLED:
     if all(rc.get(f"enc-{b}-s{s}") == 0 for s in (42, 43)):
         sh(f"python3 {S}/compare_models.py --pool --a enc-bal-ctrl-s42 enc-bal-ctrl-s43 --b enc-{b}-s42 enc-{b}-s43 "
            f"--data {BENCH} --split secvul {X} --out {OUT}/pooled_{b}_vs_ctrl_secvul.json")
-""")]
+""".replace("POOLED", repr(pooled)))]
     nb = {"cells": cells, "metadata": {
         "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
         "language_info": {"name": "python"},
@@ -551,6 +587,14 @@ Notebooks that use this dataset re-check every file against the committed MANIFE
 How the splits were made: `tasks/memsafe/reports/data_splits.md`. The sources' own terms
 apply; this copy is kept private.
 """,
+    "mutations": """# memsafe-data-mutations
+
+Synthetic memory-bug pairs for TRAINING (`mutations/train.jsonl`) and a held-out diagnostic set
+from unseen projects (`mutations/valid.jsonl`): one bug injected into a real PrimeVul train
+safe function by `mutate_c.py`, paired with the original. Identical to the committed
+`reports/mutations.json`. Built by `memsafe_data_mutations.ipynb` from
+https://github.com/boyatoid/Qwen-0.6b-Projects (branch `Sec-Suite`, commit `{commit}`).
+""",
     "combined": """# memsafe-data-combined
 
 Every memsafe data set in one place, for training notebooks to attach (`--kernel`):
@@ -607,7 +651,33 @@ S = "tasks/memsafe/scripts"
 sys.path.insert(0, S)
 """),
              ]
-    if kind == "combined":
+    if kind == "mutations":
+        cells.append(code("""
+sh(f"{sys.executable} -m pip install -q tree-sitter==0.27.0 tree-sitter-c==0.24.2")
+t0 = time.time()
+PROC = "tasks/memsafe/data/processed"
+def find_input(marker):
+    hits = sorted(glob.glob(f"/kaggle/input/**/{marker}", recursive=True))
+    return os.path.dirname(hits[0]) if hits else None
+# PrimeVul splits and the benchmark from the combined dataset, checked against the committed manifests
+proc_in = os.path.dirname(find_input("primevul/test_paired.jsonl"))
+for f in json.load(open(f"{PROC}/MANIFEST.json"))["files"]:
+    os.makedirs(os.path.dirname(f"{PROC}/{f}"), exist_ok=True)
+    sh(f"cp {proc_in}/{f} {PROC}/{f}")
+sh(f"python3 {S}/verify_splits.py")
+os.makedirs(f"{PROC}/secvul", exist_ok=True)
+sh(f"cp {proc_in}/secvul/pairs.jsonl {PROC}/secvul/pairs.jsonl")
+sys.path.insert(0, S)
+from prepare_data import sha256 as _sha
+assert _sha(f"{PROC}/secvul/pairs.jsonl") == json.load(open("tasks/memsafe/reports/secvul_bench.json"))["pairs_jsonl_sha256"]
+# the synthetic pairs: must be byte-identical to the committed reports/mutations.json
+sh(f"python3 {S}/mutate_c.py --selftest")
+sh(f"python3 {S}/mutate_c.py --n 10000")
+sh("git diff --exit-code --stat -- tasks/memsafe/reports/mutations.json")
+sh(f"mkdir -p {W}/mutations && cp {PROC}/mutations/*.jsonl {W}/mutations/")
+print(f"built and verified in {(time.time() - t0) / 60:.1f} min")
+"""))
+    elif kind == "combined":
         cells.append(code("""
 sh(f"{sys.executable} -m pip install -q tree-sitter==0.27.0 tree-sitter-c==0.24.2 tree-sitter-cpp==0.23.4")
 t0 = time.time()
@@ -682,27 +752,31 @@ def main():
     ap.add_argument("--no-juliet", action="store_true",
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
     ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed",
-                                                  "megavul", "secvul", "data", "combined"],
+                                                  "megavul", "mutation", "secvul", "data", "combined",
+                                                  "mutations"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
                          "so rebuild only what you are about to push")
     a = ap.parse_args()
     commit = a.commit if a.commit is not None else subprocess.run(
         ["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    for mode in ("probe", "full", "encoder", "bases", "signal", "mixed", "megavul"):
+    for mode in ("probe", "full", "encoder", "bases", "signal", "mixed", "megavul", "mutation"):
         if mode not in a.only:
             continue
         name = NB_NAME[mode]
         with open(os.path.join(HERE, name), "w") as f:
-            json.dump(build(mode, commit, a.extra_args, juliet=not a.no_juliet and mode != "megavul"), f, indent=1)
+            json.dump(build(mode, commit, a.extra_args,
+                            juliet=not a.no_juliet and mode not in ("megavul", "mutation")), f, indent=1)
             f.write("\n")
-        print(f"wrote {name} (commit {commit[:12] or 'branch head'}, juliet={not a.no_juliet and mode != 'megavul'})")
+        print(f"wrote {name} (commit {commit[:12] or 'branch head'}, "
+              f"juliet={not a.no_juliet and mode not in ('megavul', 'mutation')})")
     if "secvul" in a.only:
         with open(os.path.join(HERE, "memsafe_score_secvul.ipynb"), "w") as f:
             json.dump(build_score(commit), f, indent=1)
             f.write("\n")
         print(f"wrote memsafe_score_secvul.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
-    for kind in (("raw", "processed") if "data" in a.only else ()) + (("combined",) if "combined" in a.only else ()):
+    for kind in (("raw", "processed") if "data" in a.only else ()) + tuple(
+            k for k in ("combined", "mutations") if k in a.only):
         name = f"memsafe_data_{kind}.ipynb"
         with open(os.path.join(HERE, name), "w") as f:
             json.dump(build_data(kind, commit), f, indent=1)

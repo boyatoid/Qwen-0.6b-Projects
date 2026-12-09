@@ -408,6 +408,51 @@ The original Phase 1 spec:
     are labelled as PrimeVul's are. The benchmark is 71% multi-function too. Proposal: one
     encoder job on PrimeVul + the 1-function-commit MegaVul pairs (2 seeds, about 2.5
     GPU-hours), with the same pre-registered rule.
+- **Teach bug patterns, not length** (Dec 9, user: "create training examples that teach bug
+  patterns instead of length ... small functions first, then longer").
+  - **Data** ([`reports/mutations.md`](tasks/memsafe/reports/mutations.md)): `mutate_c.py`
+    injects one memory bug into a real PrimeVul train safe function (11 mutators, 5 classes).
+    - 9,217 train pairs and 707 held-out pairs from unseen projects.
+    - Length: a third each shorter, same and longer.
+    - Hand check: 45/50 clear bugs, 5 plausible, none clearly not a bug.
+    - Post hoc: TF-IDF trained on the mutants alone scores 0.588 [0.565, 0.610] length-balanced
+      on the benchmark (TF-IDF on PrimeVul: 0.510).
+  - **Trainer:** `--train mutations`, `--train primevul+megavul1`, `--short-first N`, and
+    `--model <run>/model` to continue from a saved run. Default-flag smoke metrics are
+    identical to before.
+  - **Job** `memsafe_encoder_mutation.ipynb`: UniXcoder, 2 seeds each (42, 43).
+    - `enc-mut-s4x`: mutations only, 2 epochs; epoch 1 uses only functions of at most 1,000
+      chars; `--neg-ratio 2`; `--select balanced`.
+    - `enc-mut-cur-s4x`: continue from `enc-mut-s4x`, then the control recipe on PrimeVul
+      (3 epochs, `--select balanced`).
+    - `enc-mv1-s4x`: PrimeVul + the 1,334 MegaVul pairs from 1-function commits (all MegaVul
+      safe functions kept, as in enc-mv).
+    - Controls: the committed `enc-bal-ctrl-s42/s43`.
+    - Estimate: about 3.5–4 GPU-hours, about 2 h wall.
+    - Data: `memsafe-combined-jmps` plus the output of the CPU notebook
+      `memsafe_data_mutations.ipynb`. That notebook rebuilds the mutants and requires
+      `reports/mutations.json` to come out byte-identical.
+  - **Pre-registered decision** (written before launch).
+    - Primary endpoint: pooled (seeds 42, 43) Δ length-balanced pair accuracy on the SecVulEval
+      benchmark, enc-mut-cur minus enc-bal-ctrl.
+    - **The curriculum helps** only if the pooled CI excludes 0 in enc-mut-cur's favour AND both
+      same-seed Δ are > 0.
+    - Second question, same rule: enc-mv1 minus enc-bal-ctrl ("clean MegaVul pairs help").
+    - Reported, no decision:
+      - enc-mut's absolute benchmark accuracy and its Δ vs control (does synthetic → real
+        transfer?);
+      - held-out mutant pair accuracy (stage 1 must learn the mutants: if it's below about 0.8,
+        stage 1 failed and the curriculum result says nothing about mutations);
+      - the benchmark subsets (2023–24, unseen projects, 1-function-commit pairs);
+      - PrimeVul test vs TF-IDF;
+      - enc-mut-cur vs the mutation-trained TF-IDF (0.588).
+    - **What follows** (each GPU step still waits for the user):
+      - curriculum helps → a Qwen run on the same recipe, and more and better mutators
+        (GLM 5.3 as a judge or generator);
+      - only enc-mut transfers, and the curriculum adds nothing → try mixing mutants and real
+        pairs in one stage;
+      - neither helps → the mutants are too crude for the encoder; measure GLM 5.3 on the
+        benchmark before any distillation.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

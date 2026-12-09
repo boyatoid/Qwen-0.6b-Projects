@@ -1,0 +1,66 @@
+{
+  "script": "scripts/mutate_c.py",
+  "seed": 0,
+  "n_target": 10000,
+  "max_chars": 6000,
+  "source": "PrimeVul train safe functions (target 0, unpaired)",
+  "scanned": 164307,
+  "with_mutant": 20344,
+  "available": {
+    "rm_bounds_check": 5022,
+    "loop_le": 5796,
+    "size_plus1": 6682,
+    "rm_null_check": 6328,
+    "free_early": 2255,
+    "dup_free": 83,
+    "rm_null_after_free": 35,
+    "rm_overflow_check": 495,
+    "narrow_size": 389,
+    "index_plus1": 5608,
+    "alloc_drop_plus1": 188
+  },
+  "quota": {
+    "rm_null_after_free": 35,
+    "alloc_drop_plus1": 188,
+    "narrow_size": 389,
+    "rm_overflow_check": 495,
+    "rm_null_check": 1484,
+    "rm_bounds_check": 742,
+    "free_early": 1666,
+    "loop_le": 1667,
+    "dup_free": 83,
+    "index_plus1": 1625,
+    "size_plus1": 1625
+  },
+  "pairs": 9924,
+  "pairs_train": 9217,
+  "pairs_valid": 707,
+  "per_class": {
+    "double_free": 118,
+    "int_overflow": 818,
+    "null_deref": 1483,
+    "oob": 5839,
+    "uaf": 1666
+  },
+  "per_mutator": {
+    "alloc_drop_plus1": 181,
+    "dup_free": 83,
+    "free_early": 1666,
+    "index_plus1": 1625,
+    "loop_le": 1667,
+    "narrow_size": 340,
+    "rm_bounds_check": 741,
+    "rm_null_after_free": 35,
+    "rm_null_check": 1483,
+    "rm_overflow_check": 478,
+    "size_plus1": 1625
+  },
+  "length_direction": {
+    "shorter": 0.328,
+    "same": 0.336,
+    "longer": 0.336
+  },
+  "shorter_is_buggy_acc": 0.4254,
+  "train_jsonl_sha256": "048e6bed665e086175f97e670502142471c7b2877f726351bf4084efd45f0313",
+  "valid_jsonl_sha256": "d610cff776d2992185f3a93e865eb37980913f84d8968a11d781d87551f138b1"
+}

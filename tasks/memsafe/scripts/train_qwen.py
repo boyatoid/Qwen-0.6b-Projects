@@ -14,7 +14,12 @@ Sampling (fresh every epoch, shuffled: PrimeVul files list vulnerable rows first
     vulnerable) vulnerable Juliet rows, keeping Juliet's own safe ratio
   * --train primevul+megavul: MegaVul's pairs and safe functions
     (build_megavul_train.py) join PrimeVul's; --train-frac f keeps a fraction f of
-    the vulnerable units (learning curve)
+    the vulnerable units (learning curve); --train primevul+megavul1 keeps only the MegaVul
+    pairs whose fix commit changed one function (reports/megavul.md)
+  * --train mutations: synthetic bug pairs injected into real safe functions
+    (mutate_c.py), PrimeVul train's safe functions as negatives, no real vulnerable
+    function; --model <saved run>/model continues from such a run (curriculum stage 2)
+  * --short-first N: epoch 1 uses only units of at most N chars (negatives too)
 Loss
   * cross-entropy over the 6 classes (bug classes sqrt-inverse-frequency weighted)
   * + --pair-loss x softplus(-(s_vuln - s_patched)) over pairs, where
@@ -203,10 +208,20 @@ def main():
     ap.add_argument("--model", default="Qwen/Qwen3-0.6B")
     ap.add_argument("--data", default=DATA)
     ap.add_argument("--train", default="primevul",
-                    choices=["primevul", "primevul+juliet", "juliet", "primevul+megavul"],
+                    choices=["primevul", "primevul+juliet", "juliet", "primevul+megavul",
+                             "primevul+megavul1", "mutations"],
                     help="primevul+megavul: add data/processed/megavul/train.jsonl "
                          "(build_megavul_train.py) to PrimeVul train: its pairs, and its safe "
-                         "functions to the negative pool")
+                         "functions to the negative pool. primevul+megavul1: the same, but only the "
+                         "MegaVul pairs whose fix commit changed one function (labelled the way "
+                         "PrimeVul's are; reports/megavul.md). mutations: the synthetic bug pairs "
+                         "of data/processed/mutations/train.jsonl (mutate_c.py) with PrimeVul "
+                         "train's safe functions as the negative pool, and no real vulnerable "
+                         "function")
+    ap.add_argument("--short-first", type=int, default=0,
+                    help="curriculum: in epoch 1 keep only training units whose (vulnerable) "
+                         "function has at most N chars, negatives drawn from safe functions of at "
+                         "most N chars at the same ratio; every later epoch uses everything")
     ap.add_argument("--train-frac", type=float, default=1.0,
                     help="keep this fraction of the vulnerable training units (pairs and unpaired "
                          "vulnerable functions), drawn once with seed 1000+--seed; every safe "
@@ -304,8 +319,21 @@ def main():
     pv_tr = load(a.data, "primevul/train.jsonl") if a.train != "juliet" else []
     if "megavul" in a.train:
         mv_tr = load(a.data, "megavul/train.jsonl")
+        if a.train == "primevul+megavul1":  # pairs from fix commits that changed one function only
+            per_commit = collections.Counter(str(x["commit_id"]).lower() for x in mv_tr
+                                             if x["target"] == 1 and x["pair_id"])
+            n0 = len(mv_tr)
+            drop = {x["pair_id"] for x in mv_tr if x["target"] == 1 and x["pair_id"]
+                    and per_commit[str(x["commit_id"]).lower()] > 1}
+            mv_tr = [x for x in mv_tr if x["pair_id"] not in drop]
+            log(f"MegaVul 1-function commits: dropped {len(drop):,} pairs ({n0 - len(mv_tr):,} rows)")
         log(f"MegaVul: {len(mv_tr):,} rows ({sum(x['target'] for x in mv_tr):,} vulnerable) added to train")
         pv_tr = pv_tr + mv_tr
+    if a.train == "mutations":
+        mu = load(a.data, "mutations/train.jsonl")
+        pv_tr = mu + [x for x in pv_tr if x["target"] == 0 and not x["pair_id"]]
+        log(f"mutations: {len(mu) // 2:,} synthetic pairs; negatives from {len(pv_tr) - len(mu):,} "
+            f"PrimeVul train safe functions; no real vulnerable function")
     va = load(a.data, "primevul/valid.jsonl")
     te = load(a.data, "primevul/test.jsonl")
     ju_tr, ju_va = [], []
@@ -462,6 +490,9 @@ def main():
         L = LW
         units = []
         keys = sorted(pv_pairs)
+        short = a.short_first and ep == 0
+        if short:
+            keys = [k for k in keys if pv_pairs[k][1]["n_chars"] <= a.short_first]
         ren = {k for k in keys if a.rename_ids > 0 and rr.random() < a.rename_ids}
         if ren:  # a pair shares one mapping, so the two sides still differ only where the fix did
             texts = []
@@ -485,7 +516,14 @@ def main():
                 vu = vu + (mk[sv:sv + L],)
                 n_pos += sum(vu[2]); n_lab += len(vu[2])
             units.append([vu, (pi[sp:sp + L], SAFE)])
-        if a.neg_sampling == "random":
+        if short:  # curriculum epoch: short units only, negatives at the usual ratio
+            sv_ = [x for x in pv_single_vul if x["n_chars"] <= a.short_first]
+            pool = [x for x in pv_safe if x["n_chars"] <= a.short_first]
+            k_neg = min(len(pool), int(a.neg_ratio * (len(keys) + len(sv_))))
+            negs = r.sample(pool, k_neg)
+            log(f"short-first epoch 1 (<= {a.short_first} chars): {len(keys):,} pairs, "
+                f"{len(sv_):,} unpaired vulnerable, {k_neg:,} negatives")
+        elif a.neg_sampling == "random":
             negs = r.sample(pv_safe, n_neg)
         elif a.neg_sampling == "matched":
             negs = matched_negs(r)
@@ -493,7 +531,8 @@ def main():
             n_m = n_neg // 2
             negs = matched_negs(r, n_m) + r.sample(pv_safe, n_neg - n_m)
             log(f"mixed negatives: {n_m:,} matched + {n_neg - n_m:,} random")
-        singles = pv_single_vul + negs
+        singles = ([x for x in pv_single_vul if x["n_chars"] <= a.short_first] if short
+                   else pv_single_vul) + negs
         if ju_tr:
             singles += r.sample(ju_v, n_ju_v) + r.sample(ju_s, n_ju_s)
         sids = ids_of(singles)
@@ -653,7 +692,14 @@ def main():
     # ------------------------------------------------------------- train
     plan0 = group_steps(pack(epoch_units(0), a.tokens_per_batch, random.Random(a.seed)), a.tokens_per_step)
     steps_per_epoch = min(len(plan0), a.max_steps or len(plan0))
-    total_steps = steps_per_epoch * a.epochs
+    ep_steps = [steps_per_epoch] * a.epochs
+    plan1 = None
+    if a.short_first and a.epochs > 1:  # epoch 1 is the short curriculum: count later epochs apart
+        plan1 = group_steps(pack(epoch_units(1), a.tokens_per_batch, random.Random(a.seed + 1)),
+                            a.tokens_per_step)
+        ep_steps = [steps_per_epoch] + [min(len(plan1), a.max_steps or len(plan1))] * (a.epochs - 1)
+        log(f"short-first: {ep_steps[0]} steps in epoch 1, {ep_steps[1]} in each later epoch")
+    total_steps = sum(ep_steps)
     warm = max(1, int(a.warmup * total_steps))
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=a.wd)
 
@@ -676,9 +722,9 @@ def main():
     t_start = time.time()
     step = 0
     for ep in range(a.epochs):
-        plan = plan0 if ep == 0 else group_steps(
+        plan = plan0 if ep == 0 else plan1 if (ep == 1 and plan1 is not None) else group_steps(
             pack(epoch_units(ep), a.tokens_per_batch, random.Random(a.seed + ep)), a.tokens_per_step)
-        plan = plan[:steps_per_epoch]
+        plan = plan[:ep_steps[ep]]
         model.train()
         t_ep, seen_tok, ce_sum, pl_sum, last = time.time(), 0, 0.0, 0.0, time.time()
         ll_sum = 0.0

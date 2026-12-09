@@ -76,6 +76,10 @@ deserialisation, secrets.
       pairs vs 1,881; 2 seeds): **no help by the pre-registered rule** (benchmark pooled
       +0.001 [−0.019, +0.023]). Half of PrimeVul is worse (−0.025 [−0.045, −0.005]), so the
       curve rises to PrimeVul's size, then goes flat. Next: a CPU check of MegaVul's labels.
+    - [Synthetic bug pairs](tasks/memsafe/reports/mutations.md): one bug injected into real
+      code by 11 mutators; 9,924 pairs, length direction balanced, 45/50 hand-checked as clear
+      bugs. TF-IDF trained on them alone scores 0.588 on the benchmark (post hoc). The
+      encoder job (short first, then PrimeVul) is built and waits for a go-ahead.
     - [Two-stage scoring](tasks/memsafe/reports/two_stage.md) (TF-IDF ranks, a model re-orders
       the top slice): no help.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.
