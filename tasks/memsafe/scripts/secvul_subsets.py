@@ -7,7 +7,10 @@ length-balanced pair accuracy (metrics.pair_len_balanced, 95% CI as in length_ba
     and per memsafe class (pre-registered as "also report"; nothing here selects a model);
   - question 3 of PLAN.md: the Spearman correlation, over the fine-tuned models, between
     the benchmark's balanced accuracy and PrimeVul test's (reports/length_balanced_pairs.json),
-    with a bootstrap CI over models (reported only).
+    with a bootstrap CI over models (reported only);
+  - --pool-a A1 A2 --pool-b B1 B2: the pooled paired difference mean_s(B_s - A_s) of balanced
+    accuracy on every subset, on shared resamples (pairs resampled within each length group),
+    as compare_models.py --pool does on the whole benchmark.
 
   python3 tasks/memsafe/scripts/secvul_subsets.py --out tasks/memsafe/reports/secvul_subsets.json
 """
@@ -49,6 +52,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=BENCH)
     ap.add_argument("--boot", type=int, default=2000)
+    ap.add_argument("--pool-a", nargs="*", default=[])
+    ap.add_argument("--pool-b", nargs="*", default=[])
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
 
@@ -57,7 +62,8 @@ def main():
     pairs = M.pairs_of(rows)
     subsets = {"all": list(range(len(pairs))),
                "seen_project": [k for k, (v, _) in enumerate(pairs) if not rows[v]["unseen_project"]],
-               "unseen_project": [k for k, (v, _) in enumerate(pairs) if rows[v]["unseen_project"]]}
+               "unseen_project": [k for k, (v, _) in enumerate(pairs) if rows[v]["unseen_project"]],
+               "cve_2023_2024": [k for k, (v, _) in enumerate(pairs) if (rows[v]["cve_year"] or 0) >= 2023]}
     for c in sorted({rows[v]["label"] for v, _ in pairs}):
         subsets[f"class:{c}"] = [k for k, (v, _) in enumerate(pairs) if rows[v]["label"] == c]
 
@@ -96,6 +102,30 @@ def main():
           f"rho = {rho:+.3f}, 95% CI over models [{ci[0]:+.3f}, {ci[1]:+.3f}]")
     for n in sorted(common, key=lambda n: -res["models"][n]["all"]["balanced"]):
         print(f"  {n:26s} primevul {pv[n]['balanced']:.3f}   secvul {res['models'][n]['all']['balanced']:.3f}")
+    if a.pool_a:
+        assert len(a.pool_a) == len(a.pool_b), "--pool-a and --pool-b pair up by position"
+        S = {n: vuln(np.load(os.path.join(SCORES, f"{n}_secvul.npy")).astype(float)) for n in a.pool_a + a.pool_b}
+        res["pooled"] = {"a": a.pool_a, "b": a.pool_b, "subsets": {}}
+        print(f"\npooled mean over seeds of (B - A), balanced: B = {a.pool_b}, A = {a.pool_a}")
+        rng = np.random.default_rng(42)
+        for k, keep in subsets.items():
+            sub = [pairs[i] for i in keep]
+            sh, lo = M.len_groups(rows, sub)
+            if len(sh) == 0 or len(lo) == 0:
+                continue
+            acc = {n: M.pair_len_balanced(S[n], sub, (sh, lo))[1] for n in S}
+
+            def d(ish, ilo):
+                return float(np.mean([0.5 * (acc[b][ish].mean() + acc[b][ilo].mean())
+                                      - 0.5 * (acc[x][ish].mean() + acc[x][ilo].mean())
+                                      for x, b in zip(a.pool_a, a.pool_b)]))
+            est = d(sh, lo)
+            bs = [d(rng.choice(sh, len(sh)), rng.choice(lo, len(lo))) for _ in range(a.boot)]
+            ci = [round(float(np.percentile(bs, 2.5)), 4), round(float(np.percentile(bs, 97.5)), 4)]
+            per = [round(float(0.5 * (acc[b][sh].mean() + acc[b][lo].mean()) - 0.5 * (acc[x][sh].mean() + acc[x][lo].mean())), 4)
+                   for x, b in zip(a.pool_a, a.pool_b)]
+            res["pooled"]["subsets"][k] = {"n": len(sub), "delta": round(est, 4), "ci95": ci, "per_seed": per}
+            print(f"  {k:22s} n={len(sub):5d}  {est:+.4f} [{ci[0]:+.4f}, {ci[1]:+.4f}]  per seed {per}")
     if a.out:
         with open(a.out, "w") as f:
             json.dump(res, f, indent=1)
