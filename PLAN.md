@@ -397,6 +397,11 @@ The original Phase 1 spec:
       pooled half-vs-control Δ.
     - Known confound: an mv epoch has about 2.35x the steps of a control epoch, so "more data"
       also means "more updates".
+- **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
+  `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
+  unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it
+  scans every text file for credential-like strings and stops if it finds any. It never changes
+  an existing repo's visibility. Every new job is published after download.
   - **What follows** (each GPU step still waits for the user):
     - Helps → data is a lever: Qwen on PrimeVul + MegaVul next (an mv epoch is about 2.35x
       longer, so likely 1 epoch, about 4 GPU-hours), then look for more pairs and use
