@@ -498,6 +498,14 @@ The original Phase 1 spec:
     - bug-type accuracy;
     - the tie rate;
     - the low vs high tier on the 600 shared pairs.
+  - **Amendment** (before the full run, and still before any pilot accuracy was read):
+    - The high-reasoning pilot can't be used. My command line let the 8k cap override the 16k
+      one, so 63 of its 100 answers were cut off before any verdict.
+    - The user chose **low reasoning on all 2,640 pairs only**. The high tier is dropped, and
+      about $20 of the budget stays unspent.
+    - The rule above now applies to `glm53-low` on all pairs against `enc-mut-cur-s42`'s 0.596.
+    - The high pilot is reported for cost and truncation only, never for accuracy.
+    - Pilot billed cost: low $0.077; high $0.707.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

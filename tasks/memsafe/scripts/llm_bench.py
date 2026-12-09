@@ -194,10 +194,17 @@ def main():
         pin, pout, _ = usage_of(rec["response"])
         return (pin * a.price_in + pout * a.price_out) / 1e6
 
+    def truncated_below_cap(rec):
+        """A cached answer cut off by a lower --max-tokens than this run's: ask again."""
+        ch = (rec["response"].get("choices") or [{}])[0]
+        return ch.get("finish_reason") == "length" and rec.get("max_tokens", 8000) < max_tokens
+
     def run(i):
         p = path_of(i)
         if os.path.exists(p):
-            return json.load(open(p))
+            rec = json.load(open(p))
+            if not truncated_below_cap(rec):
+                return rec
         w = worst_case(i)
         with lock:
             if state["stopped"] or state["cost"] + state["reserved"] + w > a.budget_usd:
@@ -215,7 +222,7 @@ def main():
                 state["reserved"] -= w
             raise
         rec = {"id": rows[i]["id"], "model": a.model, "thinking": a.thinking, "prompt_version": PROMPT_VERSION,
-               "response": resp}
+               "max_tokens": max_tokens, "response": resp}
         tmp = p + ".tmp"
         with open(tmp, "w") as f:
             json.dump(rec, f)
