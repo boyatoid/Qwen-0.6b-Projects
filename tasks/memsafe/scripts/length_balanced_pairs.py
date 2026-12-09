@@ -44,13 +44,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--split", nargs="+", default=["test", "valid"])
     ap.add_argument("--models", nargs="*", default=None, help="default: every <name>_<split>.npy in reports/scores")
+    ap.add_argument("--data", default=None,
+                    help="score a jsonl other than PrimeVul's <split>.jsonl (give exactly one --split name)")
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
 
+    if a.data and len(a.split) != 1:
+        sys.exit("--data needs exactly one --split name")
     res = {}
     for split in a.split:
-        with open(os.path.join(DATA, f"{split}.jsonl"), encoding="utf-8") as f:
+        with open(a.data or os.path.join(DATA, f"{split}.jsonl"), encoding="utf-8") as f:
             rows = [json.loads(l) for l in f]
         pairs = M.pairs_of(rows)
         L = np.array([r["n_chars"] for r in rows], float)

@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Score any jsonl of functions with a saved model, on CPU, exactly as train_qwen.py scores them.
+
+Same tokenisation (no special tokens), the same sliding windows (eval_windows: max_len minus the
+wrapper tokens, stride from the run's config), the same encoder wrapping
+(<s> <encoder-only> </s> code </s> for UniXcoder, [CLS] code [SEP] for ModernBERT/Ettin), and
+P(vulnerable) = 1 - P(safe), max-pooled over windows. max_len / stride / arch come from the
+run's metrics.json (run.config), so every model is scored with the settings it was trained with.
+
+  * encoder: <run>/model/ holds the whole fine-tuned model
+  * decoder: <run>/adapter/ holds the LoRA adapter + score head; the base is read from
+    adapter_config.json (Qwen/Qwen3-0.6B)
+
+Used by line_hits.py (token head) and for the second pair benchmark.
+
+  python3 tasks/memsafe/scripts/score_model.py --run <dl>/enc-pv --data <file.jsonl> --out s.npy
+  python3 tasks/memsafe/scripts/score_model.py --run <dl>/qwen-pv --data valid.jsonl --limit 500
+"""
+import argparse
+import json
+import os
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from classes import CLASSES  # noqa: E402
+from train_qwen import eval_windows  # noqa: E402
+
+SAFE = CLASSES.index("safe")
+
+
+def run_config(run):
+    with open(os.path.join(run, "metrics.json")) as f:
+        d = json.load(f)
+    return next(iter(d.values()))["run"]["config"]
+
+
+class Scorer:
+    """A saved run, loaded once for scoring (and, with token_head.pt, for per-token logits)."""
+
+    def __init__(self, run, threads=4, eval_tokens=8192):
+        import torch
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        torch.set_num_threads(threads)
+        self.torch = torch
+        c = run_config(run)
+        self.enc = c.get("arch") == "encoder"
+        self.max_len, self.stride, self.eval_tokens = c["max_len"], c["stride"], eval_tokens
+        if self.enc:
+            d = os.path.join(run, "model")
+            self.tok = AutoTokenizer.from_pretrained(d)
+            self.model = AutoModelForSequenceClassification.from_pretrained(
+                d, dtype=torch.float32, attn_implementation="sdpa")
+        else:
+            from peft import PeftModel
+            d = os.path.join(run, "adapter")
+            with open(os.path.join(d, "adapter_config.json")) as f:
+                base = json.load(f)["base_model_name_or_path"]
+            self.tok = AutoTokenizer.from_pretrained(d)
+            m = AutoModelForSequenceClassification.from_pretrained(
+                base, num_labels=len(CLASSES), dtype=torch.float32, attn_implementation="sdpa")
+            if self.tok.pad_token is None:
+                self.tok.pad_token = self.tok.eos_token
+            m.config.pad_token_id = self.tok.pad_token_id
+            self.model = PeftModel.from_pretrained(m, d)
+        self.tok.padding_side = "right"
+        self.model.eval()
+        self.pre, self.post = [], []
+        if self.enc:  # the same wrapper train_qwen.py builds
+            self.pre = [self.tok.cls_token_id]
+            mode = self.tok.convert_tokens_to_ids("<encoder-only>")
+            if mode is not None and mode != self.tok.unk_token_id:
+                self.pre += [mode, self.tok.sep_token_id]
+            self.post = [self.tok.sep_token_id]
+        self.LW = self.max_len - len(self.pre) - len(self.post)
+        self.head = None
+        hp = os.path.join(d, "token_head.pt")
+        if os.path.exists(hp):
+            h = torch.load(hp, map_location="cpu")
+            self.head = torch.nn.Linear(h["hidden_size"], 1)
+            self.head.load_state_dict(h["state"])
+            self.head_offset = h["offset"]
+            assert self.head_offset == len(self.pre), (self.head_offset, self.pre)
+
+    def windows(self, ids):
+        """[(start, window ids)] exactly as eval_windows cuts them."""
+        ws = eval_windows(ids, self.LW, self.stride)
+        if len(ws) == 1:
+            return [(0, ws[0])]
+        starts = list(range(0, len(ids) - self.LW + 1, self.stride))
+        if starts[-1] != len(ids) - self.LW:
+            starts.append(len(ids) - self.LW)
+        return list(zip(starts, ws))
+
+    def batch(self, seqs):
+        torch = self.torch
+        seqs = [self.pre + s + self.post for s in seqs]
+        n, ml = len(seqs), max(len(s) for s in seqs)
+        x = torch.full((n, ml), self.tok.pad_token_id, dtype=torch.long)
+        m = torch.zeros((n, ml), dtype=torch.long)
+        for i, s in enumerate(seqs):
+            x[i, :len(s)] = torch.tensor(s)
+            m[i, :len(s)] = 1
+        return x, m
+
+    def encode(self, texts):
+        return self.tok(texts, add_special_tokens=False)["input_ids"]
+
+    def score(self, rows, log_every=60, what=""):
+        """P(vulnerable) per row, max over windows (train_qwen.score)."""
+        torch = self.torch
+        wins = []
+        for i0 in range(0, len(rows), 2000):
+            ch = rows[i0:i0 + 2000]
+            for j, ids in enumerate(self.encode([r["func"] for r in ch])):
+                wins += [(i0 + j, w) for _, w in self.windows(ids)]
+        wins.sort(key=lambda t: len(t[1]))
+        pv = np.full(len(rows), -1.0)
+        extra = len(self.pre) + len(self.post)
+        tot = sum(len(w) for _, w in wins)
+        done, t0, last, i = 0, time.time(), time.time(), 0
+        with torch.inference_mode():
+            while i < len(wins):
+                j = i + 1
+                while j < len(wins) and (len(wins[j][1]) + extra) * (j + 1 - i) <= self.eval_tokens:
+                    j += 1
+                x, m = self.batch([w for _, w in wins[i:j]])
+                pr = torch.softmax(self.model(input_ids=x, attention_mask=m).logits.float(), -1).numpy()
+                for (ri, _), p in zip(wins[i:j], pr):
+                    pv[ri] = max(pv[ri], 1.0 - p[SAFE])
+                done += sum(len(w) for _, w in wins[i:j])
+                i = j
+                if time.time() - last > log_every:
+                    el = time.time() - t0
+                    print(f"  scoring {what}: {done / tot:.0%} ({done / el:,.0f} tok/s, "
+                          f"ETA {el * (tot - done) / max(1, done) / 60:.1f} min)", flush=True)
+                    last = time.time()
+        return pv
+
+    def token_logits(self, text):
+        """Per-token head logits for one function (max over overlapping windows), with the
+        character span of every token. Needs token_head.pt."""
+        torch = self.torch
+        enc = self.tok(text, add_special_tokens=False, return_offsets_mapping=True)
+        ids, offs = enc["input_ids"], enc["offset_mapping"]
+        out = np.full(len(ids), -np.inf)
+        with torch.inference_mode():
+            for s, w in self.windows(ids):
+                x, m = self.batch([w])
+                h = self.model(input_ids=x, attention_mask=m, output_hidden_states=True).hidden_states[-1]
+                lg = self.head(h.float())[0, self.head_offset:self.head_offset + len(w), 0].numpy()
+                out[s:s + len(w)] = np.maximum(out[s:s + len(w)], lg)
+        return out, offs
+
+    def grad_x_input(self, text):
+        """Gradient x input saliency of P(vulnerable) per token (max |.| over windows)."""
+        torch = self.torch
+        enc = self.tok(text, add_special_tokens=False, return_offsets_mapping=True)
+        ids, offs = enc["input_ids"], enc["offset_mapping"]
+        out = np.zeros(len(ids))
+        emb = self.model.get_input_embeddings()
+        for s, w in self.windows(ids):
+            x, m = self.batch([w])
+            e = emb(x).detach().requires_grad_(True)
+            p = torch.softmax(self.model(inputs_embeds=e, attention_mask=m).logits.float(), -1)[0]
+            (1.0 - p[SAFE]).backward()
+            g = (e.grad * e).sum(-1)[0, len(self.pre):len(self.pre) + len(w)].abs().detach().numpy()
+            out[s:s + len(w)] = np.maximum(out[s:s + len(w)], g)
+            self.model.zero_grad(set_to_none=True)
+        return out, offs
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--run", required=True, help="a downloaded run folder (metrics.json + model/ or adapter/)")
+    ap.add_argument("--data", required=True, help="jsonl with a 'func' field per row")
+    ap.add_argument("--limit", type=int, default=None, help="first N rows only")
+    ap.add_argument("--pairs-first", action="store_true",
+                    help="with --limit: take every paired row first, then the rest in file order")
+    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--eval-tokens", type=int, default=8192)
+    ap.add_argument("--out", required=True, help=".npy of P(vulnerable), one per row (float32)")
+    a = ap.parse_args()
+
+    with open(a.data, encoding="utf-8") as f:
+        rows = [json.loads(l) for l in f]
+    idx = np.arange(len(rows))
+    if a.limit:
+        if a.pairs_first:
+            pi = [i for i, r in enumerate(rows) if r.get("pair_id")]
+            idx = np.array(pi + [i for i, r in enumerate(rows) if not r.get("pair_id")])
+        idx = np.sort(idx[:a.limit])
+    t0 = time.time()
+    sc = Scorer(a.run, a.threads, a.eval_tokens)
+    s = sc.score([rows[i] for i in idx], what=os.path.basename(a.run.rstrip("/")))
+    np.save(a.out, s.astype(np.float32))
+    if a.limit:
+        np.save(a.out.replace(".npy", "_idx.npy"), idx)
+    print(f"scored {len(idx)} rows in {(time.time() - t0) / 60:.1f} min -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does model B really beat model A on PrimeVul test? Paired tests only.
+"""Does model B really beat model A on PrimeVul test (or another scored set, --data)? Paired tests only.
 
 Both models scored the SAME functions, so their errors are correlated; comparing
 two separate CIs is a heuristic, not a test (the Spam-Or-Ham lesson). Tests:
@@ -115,19 +115,23 @@ def main():
                          "of (B_s - A_s) on shared resamples")
     ap.add_argument("--all", action="store_true", help="compare B against every other scored model")
     ap.add_argument("--extra-results", nargs="*", default=[])
-    ap.add_argument("--scores-dir", nargs="*", default=[], help="more folders holding <name>_test.npy")
+    ap.add_argument("--scores-dir", nargs="*", default=[], help="more folders holding <name>_<split>.npy")
+    ap.add_argument("--data", default=os.path.join(DATA, "primevul", "test.jsonl"),
+                    help="the scored jsonl (default PrimeVul test; e.g. the SecVulEval pair benchmark)")
+    ap.add_argument("--split", default="test", help="score files are <name>_<split>.npy")
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", help="write JSON here")
     g = ap.parse_args()
 
-    with open(os.path.join(DATA, "primevul", "test.jsonl"), encoding="utf-8") as f:
+    with open(g.data, encoding="utf-8") as f:
         rows = [json.loads(l) for l in f if l.strip()]
     y = np.array([r["target"] for r in rows])
     pairs = M.pairs_of(rows)
-    S = {os.path.basename(p)[:-len("_test.npy")]: np.load(p).astype(float)
+    suf = f"_{g.split}.npy"
+    S = {os.path.basename(p)[:-len(suf)]: np.load(p).astype(float)
          for d in [os.path.join(REPORTS, "scores")] + g.scores_dir
-         for p in glob.glob(os.path.join(d, "*_test.npy"))}
+         for p in glob.glob(os.path.join(d, f"*{suf}"))}
     T = thresholds(g.extra_results)
     if g.pool:
         if g.all or not g.a or len(g.a) != len(g.b):

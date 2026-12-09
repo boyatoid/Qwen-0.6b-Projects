@@ -1,0 +1,58 @@
+{
+ "source": {
+  "dataset": "arag0rn/SecVulEval",
+  "revision": "bde3e7c3225cc61c9ad727133737255428a2ea3d",
+  "license": "MIT",
+  "file": "data/train-00000-of-00001.parquet",
+  "sha256": "56593aaee0b84611cc85d59ffd716a63f0639960c4815e9e678ed15ad06180c2"
+ },
+ "rules": "1. a vulnerable function whose fixed version is in the set (fixed_func_idx), and whose CWEs\n     map to exactly one memsafe class (classes.classify, the rule prepare_data.py applies);\n  2. drop the pair if the two sides are identical after prepare_data.norm (comments and\n     whitespace removed);\n  3. drop the pair if ANY of its CVEs, its commit, or either side's normalised text appears\n     anywhere in raw PrimeVul (train, valid and test, paired and unpaired files);\n  4. inside the benchmark, a pair is dropped if either side's normalised text already appeared\n     in an earlier pair (by SecVulEval idx), so no text is scored twice.\nThe benchmark is TEST-ONLY: never used to pick a model, an epoch, a threshold or a weight.",
+ "pairs_jsonl_sha256": "d2876f8a43f66dce62bf7beaab4a15a44c3278b1b80b1d709185207314a1bfd3",
+ "counts": {
+  "vulnerable_rows": 10998,
+  "in_primevul_by_cve": 2521,
+  "cwe_multi": 133,
+  "in_primevul_by_commit": 69,
+  "in_primevul_by_text": 197,
+  "no_fixed_version": 974,
+  "sides_identical_after_norm": 37,
+  "cwe_other": 4426,
+  "duplicate_text_within_benchmark": 1,
+  "pairs_kept": 2640
+ },
+ "pairs": 2640,
+ "buggy_shorter": 1953,
+ "buggy_longer": 599,
+ "same_length": 88,
+ "classes": {
+  "oob": 1327,
+  "null_deref": 466,
+  "uaf": 393,
+  "int_overflow": 370,
+  "double_free": 84
+ },
+ "unseen_project_pairs": 539,
+ "projects": 161,
+ "cve_years": {
+  "2007": 3,
+  "2010": 3,
+  "2011": 73,
+  "2012": 48,
+  "2013": 76,
+  "2014": 27,
+  "2015": 52,
+  "2016": 174,
+  "2017": 216,
+  "2018": 155,
+  "2019": 127,
+  "2020": 136,
+  "2021": 169,
+  "2022": 297,
+  "2023": 679,
+  "2024": 405
+ },
+ "median_chars": {
+  "vulnerable": 1110,
+  "fixed": 1151
+ }
+}

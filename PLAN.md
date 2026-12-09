@@ -303,6 +303,37 @@ The original Phase 1 spec:
       (≈ enc-pv) does not. Bar 2 fails for all four.
     - Open for the user (nothing launched): two-stage scoring (CPU), a second paired benchmark
       to make the balanced metric precise, and the line-hit check.
+- **CPU-only follow-ups** (Dec 9, user: "move on all 3, no GPU before checking in").
+  - **Two-stage scoring** ([`reports/two_stage.md`](tasks/memsafe/reports/two_stage.md)): **no
+    help.** TF-IDF ranks; a model re-orders TF-IDF's top-K slice, with K chosen on validation
+    AP. Every re-ranking lowered validation AP, and on test every ΔAP is negative (n.s.).
+  - **Line-hit check** (`scripts/line_hits.py`; pre-registered before scoring).
+    - Eval: the token heads of enc-sig-lines and enc-sig-all on the vulnerable side of PrimeVul
+      valid and test pairs.
+    - The window slides over the whole function, so the model is never told where the fix is.
+    - Truth lines are the lines the fix replaced or deleted, or the lines around a pure
+      insertion.
+    - **A head "localises" only if** its test Top-5 hit minus the exact random expectation has
+      a pair-bootstrap CI excluding 0.
+    - Gradient × input attribution (enc-sig-lines, enc-pv) is reported alongside.
+  - **Second pair benchmark** (`scripts/build_pair_bench.py`; rules fixed and committed before
+    any model scores it).
+    - Source: SecVulEval (HF `arag0rn/SecVulEval`, MIT, pinned revision and sha256).
+    - Content: memory-CWE vulnerable/fixed pairs, deduplicated against ALL of raw PrimeVul by
+      CVE, commit and normalised text.
+    - Size: **2,640 pairs, 599 with the buggy side longer** (PrimeVul test: 240 and 24); 161
+      projects; CVEs mostly 2016–2024.
+    - It is test-only. Manifest: `reports/secvul_bench.json`.
+    - **Pre-registered questions:**
+      1. Which models' length-balanced pair-accuracy CI lower bound is > 0.5?
+      2. Mixed vs control, pooled over 2 seeds, Δbalanced, with the same pairing as
+         `mixed.md`.
+      3. Does the order of models agree with PrimeVul test? (Spearman over models, reported
+         only.)
+    - Every model is scored on CPU with `scripts/score_model.py`.
+      - It reproduces stored GPU scores to within fp16 rounding: max |Δ| 0.0014, 268 of 269
+        pair orderings the same, the one flip a near-tie.
+      - TF-IDF is refit exactly (max |Δ| 0).
   - New trainer flags:
     - `--select pair`;
     - `--neg-sampling matched` (same project, nearest length);
