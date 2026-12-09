@@ -1,0 +1,16 @@
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2381.53it/s]
+  chunk 1/14 saved (0.3 min)
+  chunk 2/14 saved (0.4 min)
+  chunk 3/14 saved (0.5 min)
+  chunk 4/14 saved (0.7 min)
+  chunk 5/14 saved (0.8 min)
+  chunk 6/14 saved (1.0 min)
+  chunk 7/14 saved (1.2 min)
+  chunk 8/14 saved (1.3 min)
+  chunk 9/14 saved (1.5 min)
+  chunk 10/14 saved (1.6 min)
+  chunk 11/14 saved (1.8 min)
+  chunk 12/14 saved (1.9 min)
+  chunk 13/14 saved (2.0 min)
+  chunk 14/14 saved (2.0 min)
+scored 5280 rows in 2.0 min -> /kaggle/working/outputs/scores/enc-pv_secvul.npy

@@ -1,0 +1,17 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<01:12,  4.26it/s]Loading weights:  55%|█████▍    | 169/310 [00:00<00:00, 619.24it/s]Loading weights:  84%|████████▍ | 261/310 [00:00<00:00, 589.01it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 525.42it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  scoring qwen-pv chunk 1/2: 64% (4,184 tok/s, ETA 0.6 min)
+  scoring qwen-pv chunk 1/2: 98% (3,280 tok/s, ETA 0.0 min)
+  chunk 1/2 saved (2.6 min)
+  scoring qwen-pv chunk 2/2: 85% (3,439 tok/s, ETA 0.2 min)
+  chunk 2/2 saved (4.0 min)
+scored 600 rows in 4.0 min -> /kaggle/working/outputs/check_qwen-pv_valid600.npy

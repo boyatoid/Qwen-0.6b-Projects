@@ -1,0 +1,17 @@
+Loading weights:   0%|          | 0/138 [00:00<?, ?it/s]Loading weights:   4%|▍         | 6/138 [00:00<00:07, 18.07it/s]Loading weights:   7%|▋         | 10/138 [00:00<00:06, 18.63it/s]Loading weights:   9%|▊         | 12/138 [00:01<00:13,  9.58it/s]Loading weights:  10%|█         | 14/138 [00:01<00:12, 10.28it/s]Loading weights:  12%|█▏        | 16/138 [00:01<00:14,  8.67it/s]Loading weights:  14%|█▍        | 20/138 [00:01<00:10, 11.54it/s]Loading weights:  19%|█▉        | 26/138 [00:01<00:06, 17.22it/s]Loading weights:  21%|██        | 29/138 [00:02<00:06, 16.00it/s]Loading weights:  22%|██▏       | 31/138 [00:02<00:07, 14.00it/s]Loading weights:  24%|██▍       | 33/138 [00:02<00:07, 14.34it/s]Loading weights:  25%|██▌       | 35/138 [00:02<00:07, 13.81it/s]Loading weights:  27%|██▋       | 37/138 [00:02<00:08, 12.19it/s]Loading weights:  32%|███▏      | 44/138 [00:03<00:05, 17.38it/s]Loading weights:  35%|███▍      | 48/138 [00:03<00:05, 15.40it/s]Loading weights:  38%|███▊      | 53/138 [00:04<00:07, 11.39it/s]Loading weights:  40%|███▉      | 55/138 [00:04<00:07, 11.03it/s]Loading weights:  41%|████▏     | 57/138 [00:04<00:09,  8.37it/s]Loading weights:  43%|████▎     | 60/138 [00:04<00:07, 10.28it/s]Loading weights:  45%|████▍     | 62/138 [00:05<00:09,  7.94it/s]Loading weights:  46%|████▋     | 64/138 [00:05<00:09,  7.60it/s]Loading weights:  51%|█████▏    | 71/138 [00:05<00:04, 14.50it/s]Loading weights:  54%|█████▎    | 74/138 [00:06<00:04, 13.25it/s]Loading weights:  56%|█████▌    | 77/138 [00:06<00:05, 11.56it/s]Loading weights:  59%|█████▉    | 82/138 [00:06<00:03, 16.39it/s]Loading weights:  62%|██████▏   | 85/138 [00:06<00:04, 12.44it/s]Loading weights:  64%|██████▍   | 88/138 [00:07<00:03, 13.93it/s]Loading weights:  66%|██████▌   | 91/138 [00:07<00:02, 16.00it/s]Loading weights:  68%|██████▊   | 94/138 [00:07<00:03, 12.11it/s]Loading weights:  72%|███████▏  | 99/138 [00:08<00:03, 10.01it/s]Loading weights:  73%|███████▎  | 101/138 [00:08<00:03, 10.41it/s]Loading weights:  75%|███████▍  | 103/138 [00:08<00:03,  9.42it/s]Loading weights:  80%|████████  | 111/138 [00:08<00:01, 17.10it/s]Loading weights:  83%|████████▎ | 114/138 [00:09<00:02, 10.88it/s]Loading weights:  86%|████████▌ | 118/138 [00:09<00:01, 11.99it/s]Loading weights:  87%|████████▋ | 120/138 [00:09<00:01, 11.47it/s]Loading weights:  91%|█████████▏| 126/138 [00:10<00:00, 16.35it/s]Loading weights: 100%|██████████| 138/138 [00:10<00:00, 13.62it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (8233 > 8192). Running this sequence through the model will result in indexing errors
+  chunk 1/14 saved (1.2 min)
+  chunk 2/14 saved (1.4 min)
+  chunk 3/14 saved (1.6 min)
+  chunk 4/14 saved (1.8 min)
+  chunk 5/14 saved (2.0 min)
+  chunk 6/14 saved (2.5 min)
+  chunk 7/14 saved (2.9 min)
+  chunk 8/14 saved (3.0 min)
+  chunk 9/14 saved (3.4 min)
+  chunk 10/14 saved (3.6 min)
+  chunk 11/14 saved (4.0 min)
+  chunk 12/14 saved (4.1 min)
+  chunk 13/14 saved (4.3 min)
+  chunk 14/14 saved (4.4 min)
+scored 5280 rows in 4.4 min -> /kaggle/working/outputs/scores/enc-mbert-pv_secvul.npy

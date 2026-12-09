@@ -1,0 +1,16 @@
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   7%|▋         | 15/201 [00:00<00:03, 59.41it/s]Loading weights:  10%|█         | 21/201 [00:00<00:03, 46.34it/s]Loading weights:  13%|█▎        | 26/201 [00:00<00:05, 31.77it/s]Loading weights:  15%|█▍        | 30/201 [00:01<00:08, 19.57it/s]Loading weights:  16%|█▋        | 33/201 [00:01<00:08, 20.65it/s]Loading weights:  18%|█▊        | 36/201 [00:01<00:10, 15.01it/s]Loading weights:  19%|█▉        | 38/201 [00:02<00:15, 10.72it/s]Loading weights:  22%|██▏       | 45/201 [00:02<00:09, 15.64it/s]Loading weights:  23%|██▎       | 47/201 [00:02<00:11, 13.63it/s]Loading weights:  27%|██▋       | 55/201 [00:02<00:07, 19.56it/s]Loading weights:  29%|██▉       | 58/201 [00:02<00:07, 17.89it/s]Loading weights:  30%|██▉       | 60/201 [00:03<00:09, 14.62it/s]Loading weights:  32%|███▏      | 64/201 [00:03<00:08, 16.47it/s]Loading weights:  34%|███▍      | 68/201 [00:03<00:07, 16.98it/s]Loading weights:  39%|███▉      | 79/201 [00:03<00:05, 22.75it/s]Loading weights:  41%|████      | 82/201 [00:04<00:05, 23.33it/s]Loading weights:  42%|████▏     | 85/201 [00:04<00:06, 16.95it/s]Loading weights:  44%|████▍     | 88/201 [00:04<00:07, 15.45it/s]Loading weights:  46%|████▌     | 92/201 [00:04<00:06, 15.68it/s]Loading weights:  47%|████▋     | 94/201 [00:05<00:07, 13.45it/s]Loading weights:  48%|████▊     | 96/201 [00:05<00:07, 13.75it/s]Loading weights:  49%|████▉     | 98/201 [00:05<00:07, 14.07it/s]Loading weights:  50%|████▉     | 100/201 [00:05<00:07, 14.03it/s]Loading weights:  51%|█████     | 102/201 [00:05<00:08, 11.47it/s]Loading weights:  59%|█████▊    | 118/201 [00:06<00:03, 26.39it/s]Loading weights:  61%|██████    | 123/201 [00:06<00:02, 29.83it/s]Loading weights:  63%|██████▎   | 127/201 [00:06<00:03, 21.66it/s]Loading weights:  67%|██████▋   | 134/201 [00:06<00:02, 27.63it/s]Loading weights:  69%|██████▊   | 138/201 [00:06<00:02, 26.77it/s]Loading weights:  72%|███████▏  | 145/201 [00:07<00:01, 30.30it/s]Loading weights:  74%|███████▍  | 149/201 [00:07<00:01, 28.67it/s]Loading weights:  76%|███████▌  | 153/201 [00:07<00:01, 24.27it/s]Loading weights: 100%|██████████| 201/201 [00:07<00:00, 26.29it/s]
+  chunk 1/14 saved (0.8 min)
+  chunk 2/14 saved (0.9 min)
+  chunk 3/14 saved (1.0 min)
+  chunk 4/14 saved (1.2 min)
+  chunk 5/14 saved (1.3 min)
+  chunk 6/14 saved (1.5 min)
+  chunk 7/14 saved (1.7 min)
+  chunk 8/14 saved (1.7 min)
+  chunk 9/14 saved (1.9 min)
+  chunk 10/14 saved (2.0 min)
+  chunk 11/14 saved (2.2 min)
+  chunk 12/14 saved (2.2 min)
+  chunk 13/14 saved (2.3 min)
+  chunk 14/14 saved (2.4 min)
+scored 5280 rows in 2.4 min -> /kaggle/working/outputs/scores/enc-sig-lines_secvul.npy

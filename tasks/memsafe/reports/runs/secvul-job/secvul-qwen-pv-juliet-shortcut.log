@@ -1,0 +1,38 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<01:13,  4.18it/s]Loading weights:  50%|████▉     | 154/310 [00:00<00:00, 569.19it/s]Loading weights:  78%|███████▊  | 242/310 [00:00<00:00, 529.66it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 483.77it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  scoring qwen-pv-juliet-shortcut chunk 1/14: 70% (4,130 tok/s, ETA 0.5 min)
+  chunk 1/14 saved (2.1 min)
+  chunk 2/14 saved (3.1 min)
+  chunk 3/14 saved (4.1 min)
+  scoring qwen-pv-juliet-shortcut chunk 4/14: 100% (4,586 tok/s, ETA 0.0 min)
+  chunk 4/14 saved (5.1 min)
+  scoring qwen-pv-juliet-shortcut chunk 5/14: 80% (3,809 tok/s, ETA 0.3 min)
+  chunk 5/14 saved (6.6 min)
+  scoring qwen-pv-juliet-shortcut chunk 6/14: 44% (4,119 tok/s, ETA 1.4 min)
+  scoring qwen-pv-juliet-shortcut chunk 6/14: 71% (3,283 tok/s, ETA 0.9 min)
+  scoring qwen-pv-juliet-shortcut chunk 6/14: 98% (3,005 tok/s, ETA 0.1 min)
+  chunk 6/14 saved (10.0 min)
+  scoring qwen-pv-juliet-shortcut chunk 7/14: 55% (4,504 tok/s, ETA 0.9 min)
+  scoring qwen-pv-juliet-shortcut chunk 7/14: 87% (3,445 tok/s, ETA 0.3 min)
+  chunk 7/14 saved (12.6 min)
+  chunk 8/14 saved (13.3 min)
+  scoring qwen-pv-juliet-shortcut chunk 9/14: 60% (4,220 tok/s, ETA 0.7 min)
+  scoring qwen-pv-juliet-shortcut chunk 9/14: 95% (3,344 tok/s, ETA 0.1 min)
+  chunk 9/14 saved (15.7 min)
+  scoring qwen-pv-juliet-shortcut chunk 10/14: 88% (4,161 tok/s, ETA 0.1 min)
+  chunk 10/14 saved (17.0 min)
+  scoring qwen-pv-juliet-shortcut chunk 11/14: 52% (4,167 tok/s, ETA 1.0 min)
+  scoring qwen-pv-juliet-shortcut chunk 11/14: 83% (3,298 tok/s, ETA 0.4 min)
+  chunk 11/14 saved (19.8 min)
+  chunk 12/14 saved (20.3 min)
+  chunk 13/14 saved (21.3 min)
+  chunk 14/14 saved (22.1 min)
+scored 5280 rows in 22.1 min -> /kaggle/working/outputs/scores/qwen-pv-juliet-shortcut_secvul.npy

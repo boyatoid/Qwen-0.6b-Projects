@@ -1,0 +1,446 @@
+{
+ "valid": {
+  "pairs": 269,
+  "usable": 268,
+  "skipped": 1,
+  "insertion_only": 75,
+  "mean_candidate_lines": 103.0,
+  "mean_bug_lines": 4.54,
+  "methods": {
+   "random": {
+    "top1": 0.1031,
+    "top5": 0.3457,
+    "ifa": 26.51,
+    "auc": 0.5,
+    "top5_minus_random": 0.0,
+    "top5_minus_random_ci95": [
+     0.0,
+     0.0
+    ],
+    "top1_minus_random": 0.0,
+    "top1_minus_random_ci95": [
+     0.0,
+     0.0
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 75,
+      "top5": 0.2679,
+      "top5_random": 0.2679
+     },
+     "changed_lines": {
+      "n": 193,
+      "top5": 0.3759,
+      "top5_random": 0.3759
+     }
+    }
+   },
+   "oracle": {
+    "top1": 1.0,
+    "top5": 1.0,
+    "ifa": 0.0,
+    "auc": 1.0,
+    "top5_minus_random": 0.6543,
+    "top5_minus_random_ci95": [
+     0.6176,
+     0.69
+    ],
+    "top1_minus_random": 0.8969,
+    "top1_minus_random_ci95": [
+     0.8795,
+     0.9132
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 75,
+      "top5": 1.0,
+      "top5_random": 0.2679
+     },
+     "changed_lines": {
+      "n": 193,
+      "top5": 1.0,
+      "top5_random": 0.3759
+     }
+    }
+   },
+   "head:enc-sig-lines": {
+    "top1": 0.1642,
+    "top5": 0.4701,
+    "ifa": 18.4627,
+    "auc": 0.6455,
+    "top5_minus_random": 0.1245,
+    "top5_minus_random_ci95": [
+     0.0747,
+     0.1761
+    ],
+    "top1_minus_random": 0.0611,
+    "top1_minus_random_ci95": [
+     0.0233,
+     0.1007
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 75,
+      "top5": 0.2933,
+      "top5_random": 0.2679
+     },
+     "changed_lines": {
+      "n": 193,
+      "top5": 0.5389,
+      "top5_random": 0.3759
+     }
+    }
+   },
+   "head:enc-sig-all": {
+    "top1": 0.1604,
+    "top5": 0.4627,
+    "ifa": 17.903,
+    "auc": 0.6552,
+    "top5_minus_random": 0.117,
+    "top5_minus_random_ci95": [
+     0.0702,
+     0.168
+    ],
+    "top1_minus_random": 0.0574,
+    "top1_minus_random_ci95": [
+     0.018,
+     0.0989
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 75,
+      "top5": 0.2933,
+      "top5_random": 0.2679
+     },
+     "changed_lines": {
+      "n": 193,
+      "top5": 0.5285,
+      "top5_random": 0.3759
+     }
+    }
+   },
+   "gxi:enc-sig-lines": {
+    "top1": 0.0672,
+    "top5": 0.3507,
+    "ifa": 23.0261,
+    "auc": 0.5529,
+    "top5_minus_random": 0.0051,
+    "top5_minus_random_ci95": [
+     -0.0417,
+     0.0522
+    ],
+    "top1_minus_random": -0.0359,
+    "top1_minus_random_ci95": [
+     -0.0614,
+     -0.0103
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 75,
+      "top5": 0.28,
+      "top5_random": 0.2679
+     },
+     "changed_lines": {
+      "n": 193,
+      "top5": 0.3782,
+      "top5_random": 0.3759
+     }
+    }
+   },
+   "gxi:enc-pv": {
+    "top1": 0.1082,
+    "top5": 0.3806,
+    "ifa": 20.0037,
+    "auc": 0.5638,
+    "top5_minus_random": 0.0349,
+    "top5_minus_random_ci95": [
+     -0.0102,
+     0.0827
+    ],
+    "top1_minus_random": 0.0052,
+    "top1_minus_random_ci95": [
+     -0.0269,
+     0.0378
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 75,
+      "top5": 0.3333,
+      "top5_random": 0.2679
+     },
+     "changed_lines": {
+      "n": 193,
+      "top5": 0.399,
+      "top5_random": 0.3759
+     }
+    }
+   }
+  },
+  "paired": {
+   "head:enc-sig-all - head:enc-sig-lines": {
+    "top5": -0.0075,
+    "ci95": [
+     -0.056,
+     0.041
+    ]
+   },
+   "gxi:enc-sig-lines - head:enc-sig-lines": {
+    "top5": -0.1194,
+    "ci95": [
+     -0.1866,
+     -0.0522
+    ]
+   },
+   "gxi:enc-sig-lines - head:enc-sig-all": {
+    "top5": -0.1119,
+    "ci95": [
+     -0.1755,
+     -0.0485
+    ]
+   },
+   "gxi:enc-pv - head:enc-sig-lines": {
+    "top5": -0.0896,
+    "ci95": [
+     -0.1567,
+     -0.0261
+    ]
+   },
+   "gxi:enc-pv - head:enc-sig-all": {
+    "top5": -0.0821,
+    "ci95": [
+     -0.1455,
+     -0.0224
+    ]
+   },
+   "gxi:enc-pv - gxi:enc-sig-lines": {
+    "top5": 0.0299,
+    "ci95": [
+     -0.0224,
+     0.0784
+    ]
+   }
+  }
+ },
+ "test": {
+  "pairs": 240,
+  "usable": 239,
+  "skipped": 1,
+  "insertion_only": 78,
+  "mean_candidate_lines": 161.0,
+  "mean_bug_lines": 3.56,
+  "methods": {
+   "random": {
+    "top1": 0.0749,
+    "top5": 0.276,
+    "ifa": 50.038,
+    "auc": 0.5,
+    "top5_minus_random": 0.0,
+    "top5_minus_random_ci95": [
+     0.0,
+     0.0
+    ],
+    "top1_minus_random": 0.0,
+    "top1_minus_random_ci95": [
+     0.0,
+     0.0
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 78,
+      "top5": 0.244,
+      "top5_random": 0.244
+     },
+     "changed_lines": {
+      "n": 161,
+      "top5": 0.2915,
+      "top5_random": 0.2915
+     }
+    }
+   },
+   "oracle": {
+    "top1": 1.0,
+    "top5": 1.0,
+    "ifa": 0.0,
+    "auc": 1.0,
+    "top5_minus_random": 0.724,
+    "top5_minus_random_ci95": [
+     0.6892,
+     0.7557
+    ],
+    "top1_minus_random": 0.9251,
+    "top1_minus_random_ci95": [
+     0.9112,
+     0.9376
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 78,
+      "top5": 1.0,
+      "top5_random": 0.244
+     },
+     "changed_lines": {
+      "n": 161,
+      "top5": 1.0,
+      "top5_random": 0.2915
+     }
+    }
+   },
+   "head:enc-sig-lines": {
+    "top1": 0.1925,
+    "top5": 0.4017,
+    "ifa": 40.3054,
+    "auc": 0.6551,
+    "top5_minus_random": 0.1257,
+    "top5_minus_random_ci95": [
+     0.0763,
+     0.1769
+    ],
+    "top1_minus_random": 0.1176,
+    "top1_minus_random_ci95": [
+     0.0746,
+     0.1636
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 78,
+      "top5": 0.3077,
+      "top5_random": 0.244
+     },
+     "changed_lines": {
+      "n": 161,
+      "top5": 0.4472,
+      "top5_random": 0.2915
+     }
+    }
+   },
+   "head:enc-sig-all": {
+    "top1": 0.1715,
+    "top5": 0.41,
+    "ifa": 34.0628,
+    "auc": 0.6613,
+    "top5_minus_random": 0.1341,
+    "top5_minus_random_ci95": [
+     0.0843,
+     0.1865
+    ],
+    "top1_minus_random": 0.0966,
+    "top1_minus_random_ci95": [
+     0.0536,
+     0.1435
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 78,
+      "top5": 0.2949,
+      "top5_random": 0.244
+     },
+     "changed_lines": {
+      "n": 161,
+      "top5": 0.4658,
+      "top5_random": 0.2915
+     }
+    }
+   },
+   "gxi:enc-sig-lines": {
+    "top1": 0.0502,
+    "top5": 0.2469,
+    "ifa": 43.9372,
+    "auc": 0.5515,
+    "top5_minus_random": -0.0291,
+    "top5_minus_random_ci95": [
+     -0.0718,
+     0.0138
+    ],
+    "top1_minus_random": -0.0247,
+    "top1_minus_random_ci95": [
+     -0.0485,
+     0.0033
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 78,
+      "top5": 0.2564,
+      "top5_random": 0.244
+     },
+     "changed_lines": {
+      "n": 161,
+      "top5": 0.2422,
+      "top5_random": 0.2915
+     }
+    }
+   },
+   "gxi:enc-pv": {
+    "top1": 0.0795,
+    "top5": 0.3305,
+    "ifa": 40.3264,
+    "auc": 0.5954,
+    "top5_minus_random": 0.0546,
+    "top5_minus_random_ci95": [
+     0.0056,
+     0.103
+    ],
+    "top1_minus_random": 0.0046,
+    "top1_minus_random_ci95": [
+     -0.0249,
+     0.0364
+    ],
+    "subsets": {
+     "insertion_only": {
+      "n": 78,
+      "top5": 0.2692,
+      "top5_random": 0.244
+     },
+     "changed_lines": {
+      "n": 161,
+      "top5": 0.3602,
+      "top5_random": 0.2915
+     }
+    }
+   }
+  },
+  "paired": {
+   "head:enc-sig-all - head:enc-sig-lines": {
+    "top5": 0.0084,
+    "ci95": [
+     -0.0377,
+     0.0544
+    ]
+   },
+   "gxi:enc-sig-lines - head:enc-sig-lines": {
+    "top5": -0.1548,
+    "ci95": [
+     -0.2218,
+     -0.0879
+    ]
+   },
+   "gxi:enc-sig-lines - head:enc-sig-all": {
+    "top5": -0.1632,
+    "ci95": [
+     -0.2301,
+     -0.1004
+    ]
+   },
+   "gxi:enc-pv - head:enc-sig-lines": {
+    "top5": -0.0711,
+    "ci95": [
+     -0.1339,
+     -0.0084
+    ]
+   },
+   "gxi:enc-pv - head:enc-sig-all": {
+    "top5": -0.0795,
+    "ci95": [
+     -0.1464,
+     -0.0126
+    ]
+   },
+   "gxi:enc-pv - gxi:enc-sig-lines": {
+    "top5": 0.0837,
+    "ci95": [
+     0.0293,
+     0.134
+    ]
+   }
+  }
+ }
+}

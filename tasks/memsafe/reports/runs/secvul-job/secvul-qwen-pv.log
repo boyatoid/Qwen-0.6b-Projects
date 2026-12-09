@@ -1,0 +1,38 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<01:42,  3.02it/s]Loading weights:  63%|██████▎   | 196/310 [00:00<00:00, 557.84it/s]Loading weights:  95%|█████████▍| 293/310 [00:00<00:00, 555.73it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 474.82it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  scoring qwen-pv chunk 1/14: 70% (4,253 tok/s, ETA 0.4 min)
+  chunk 1/14 saved (2.0 min)
+  chunk 2/14 saved (3.0 min)
+  chunk 3/14 saved (4.0 min)
+  scoring qwen-pv chunk 4/14: 100% (4,599 tok/s, ETA 0.0 min)
+  chunk 4/14 saved (5.0 min)
+  scoring qwen-pv chunk 5/14: 80% (3,797 tok/s, ETA 0.3 min)
+  chunk 5/14 saved (6.6 min)
+  scoring qwen-pv chunk 6/14: 44% (4,120 tok/s, ETA 1.4 min)
+  scoring qwen-pv chunk 6/14: 71% (3,282 tok/s, ETA 0.9 min)
+  scoring qwen-pv chunk 6/14: 98% (3,007 tok/s, ETA 0.1 min)
+  chunk 6/14 saved (9.9 min)
+  scoring qwen-pv chunk 7/14: 55% (4,486 tok/s, ETA 0.9 min)
+  scoring qwen-pv chunk 7/14: 87% (3,446 tok/s, ETA 0.3 min)
+  chunk 7/14 saved (12.6 min)
+  chunk 8/14 saved (13.3 min)
+  scoring qwen-pv chunk 9/14: 60% (4,232 tok/s, ETA 0.7 min)
+  scoring qwen-pv chunk 9/14: 95% (3,349 tok/s, ETA 0.1 min)
+  chunk 9/14 saved (15.7 min)
+  scoring qwen-pv chunk 10/14: 88% (4,177 tok/s, ETA 0.1 min)
+  chunk 10/14 saved (17.0 min)
+  scoring qwen-pv chunk 11/14: 52% (4,164 tok/s, ETA 1.0 min)
+  scoring qwen-pv chunk 11/14: 83% (3,300 tok/s, ETA 0.4 min)
+  chunk 11/14 saved (19.7 min)
+  chunk 12/14 saved (20.2 min)
+  chunk 13/14 saved (21.2 min)
+  chunk 14/14 saved (22.1 min)
+scored 5280 rows in 22.1 min -> /kaggle/working/outputs/scores/qwen-pv_secvul.npy

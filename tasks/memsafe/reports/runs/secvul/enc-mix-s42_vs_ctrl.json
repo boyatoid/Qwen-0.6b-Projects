@@ -1,0 +1,47 @@
+[
+ {
+  "a": "enc-bal-ctrl-s42",
+  "b": "enc-mix-s42",
+  "mcnemar": {
+   "only_a_right": 264,
+   "only_b_right": 290,
+   "p": 0.2881592691315348
+  },
+  "auc": {
+   "diff": 0.0098,
+   "ci95": [
+    0.0008,
+    0.0193
+   ],
+   "p_diff_le_0": 0.018,
+   "verdict": "B better"
+  },
+  "ap": {
+   "diff": 0.0109,
+   "ci95": [
+    0.0016,
+    0.0208
+   ],
+   "p_diff_le_0": 0.0105,
+   "verdict": "B better"
+  },
+  "pair_acc": {
+   "diff": 0.0062,
+   "ci95": [
+    -0.0133,
+    0.0256
+   ],
+   "p_diff_le_0": 0.2725,
+   "verdict": "not resolved"
+  },
+  "pair_acc_len_balanced": {
+   "diff": 0.0017,
+   "ci95": [
+    -0.0205,
+    0.0244
+   ],
+   "p_diff_le_0": 0.441,
+   "verdict": "not resolved"
+  }
+ }
+]

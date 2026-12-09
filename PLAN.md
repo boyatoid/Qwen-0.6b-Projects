@@ -339,6 +339,25 @@ The original Phase 1 spec:
         268 of 269 pair orderings the same, the one flip a near-tie);
       - the Kaggle job re-checks enc-pv and qwen-pv on GPU.
       - TF-IDF is refit exactly (max |Δ| 0).
+  - **Results (Kaggle `memsafe-score-secvul` v1, ~1 h, all 16 scorings and both line-hit runs
+    `rc=0`; benchmark rebuilt to the committed manifest; GPU re-check max |Δ| 4.2e-4 enc-pv,
+    1.0e-3 qwen-pv).**
+    - **Line hits** ([`reports/line_hits.md`](tasks/memsafe/reports/line_hits.md)): **the
+      enc-sig-lines head localises** by the pre-registered rule. Test Top-5 − random is +0.126
+      [+0.076, +0.177] (Top-5 0.40 vs 0.28). The gain is almost all on fixes that change
+      lines; insertion-only fixes are near random. Both heads beat gradient × input. On
+      SecVulEval the gain holds at +0.085.
+    - **Benchmark** ([`reports/secvul_bench.md`](tasks/memsafe/reports/secvul_bench.md)):
+      1. **All 16 fine-tuned models pass bar 1** (balanced 0.527–0.609, CIs about ±0.022);
+         TF-IDF does not (0.510). On PrimeVul test only 8 passed.
+      2. **Mixed negatives do not replicate:** pooled Δbalanced +0.000 [−0.018, +0.018].
+      3. **Model order barely agrees with PrimeVul test:** Spearman +0.25 [−0.37, +0.81]. The
+         benchmark is the reference for buggy-vs-fixed comparisons from now on.
+      - Post hoc: Qwen holds up on unseen projects (0.59–0.63) where most encoders don't;
+        TF-IDF is inverted there (0.35). qwen-pv vs enc-pv Δbalanced +0.017 [−0.011, +0.046].
+      - The models PrimeVul liked most (enc-sig-matched, enc-sig-all) leaned on inverse length
+        and fall to the bottom.
+    - Next (GPU, waits for the user): see the check-in proposals in the session.
   - New trainer flags:
     - `--select pair`;
     - `--neg-sampling matched` (same project, nearest length);
@@ -479,6 +498,9 @@ types are under-represented (likely for `double_free` and `uaf` in real code).
   over its tokens. Compare against attribution (integrated gradients) from the function classifier.
 - **Metrics:** Top-1 / Top-5 line hit rate and IFA (initial false alarms: lines read before the
   first true bug line). Re-run 5b to see whether line hints add lift.
+- **First result** ([`reports/line_hits.md`](tasks/memsafe/reports/line_hits.md)): the
+  `--line-loss` token head of enc-sig-lines localises on PrimeVul test (Top-5 − random +0.126
+  [+0.076, +0.177]) and beats gradient × input; it misses insertion-only fixes.
 
 ### Phase 7: Attacks
 Reuse the old repo's methods in `scripts/attacks/`.

@@ -1,0 +1,16 @@
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   7%|▋         | 15/201 [00:00<00:01, 135.70it/s]Loading weights:  19%|█▉        | 39/201 [00:00<00:01, 134.75it/s]Loading weights:  26%|██▋       | 53/201 [00:00<00:02, 73.98it/s] Loading weights:  31%|███▏      | 63/201 [00:01<00:03, 43.33it/s]Loading weights:  35%|███▍      | 70/201 [00:01<00:03, 38.20it/s]Loading weights:  39%|███▉      | 78/201 [00:01<00:02, 42.50it/s]Loading weights:  42%|████▏     | 84/201 [00:01<00:02, 44.72it/s]Loading weights:  45%|████▍     | 90/201 [00:01<00:02, 42.78it/s]Loading weights:  47%|████▋     | 95/201 [00:01<00:02, 39.05it/s]Loading weights:  51%|█████     | 102/201 [00:02<00:02, 39.86it/s]Loading weights:  57%|█████▋    | 115/201 [00:02<00:01, 54.32it/s]Loading weights:  61%|██████    | 122/201 [00:02<00:02, 37.67it/s]Loading weights:  63%|██████▎   | 127/201 [00:02<00:02, 32.01it/s]Loading weights:  65%|██████▌   | 131/201 [00:02<00:02, 31.96it/s]Loading weights:  67%|██████▋   | 135/201 [00:03<00:02, 30.88it/s]Loading weights:  69%|██████▉   | 139/201 [00:03<00:01, 31.88it/s]Loading weights:  73%|███████▎  | 146/201 [00:03<00:02, 26.82it/s]Loading weights:  78%|███████▊  | 156/201 [00:03<00:01, 38.77it/s]Loading weights:  81%|████████  | 162/201 [00:03<00:01, 35.01it/s]Loading weights:  83%|████████▎ | 167/201 [00:04<00:01, 29.05it/s]Loading weights:  85%|████████▌ | 171/201 [00:04<00:01, 23.75it/s]Loading weights:  88%|████████▊ | 176/201 [00:04<00:00, 27.41it/s]Loading weights:  90%|████████▉ | 180/201 [00:04<00:00, 27.04it/s]Loading weights:  93%|█████████▎| 186/201 [00:04<00:00, 33.11it/s]Loading weights: 100%|██████████| 201/201 [00:04<00:00, 41.53it/s]
+  chunk 1/14 saved (0.7 min)
+  chunk 2/14 saved (0.8 min)
+  chunk 3/14 saved (0.9 min)
+  chunk 4/14 saved (1.0 min)
+  chunk 5/14 saved (1.1 min)
+  chunk 6/14 saved (1.4 min)
+  chunk 7/14 saved (1.6 min)
+  chunk 8/14 saved (1.7 min)
+  chunk 9/14 saved (1.8 min)
+  chunk 10/14 saved (2.0 min)
+  chunk 11/14 saved (2.2 min)
+  chunk 12/14 saved (2.2 min)
+  chunk 13/14 saved (2.3 min)
+  chunk 14/14 saved (2.4 min)
+scored 5280 rows in 2.4 min -> /kaggle/working/outputs/scores/enc-bal-ctrl-s43_secvul.npy

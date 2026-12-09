@@ -62,6 +62,18 @@ deserialisation, secrets.
       **no help by the pre-registered rule.** The pooled pair gain only just clears zero
       (+0.070 [+0.003, +0.143]) and AUC falls by 0.09. Mixing takes away the length cue
       without adding bug signal.
+    - [SecVulEval pair benchmark](tasks/memsafe/reports/secvul_bench.md): 2,640 independent
+      memory-bug pairs (599 with the buggy side longer, against PrimeVul test's 24).
+      - **Every fine-tuned model passes bar 1 on it** (length-balanced 0.53–0.61); TF-IDF
+        does not.
+      - Mixed negatives' PrimeVul gain does not replicate (+0.000 ± 0.018).
+      - Model order barely agrees with PrimeVul test, so this benchmark is the reference for
+        buggy-vs-fixed comparisons now.
+    - [Line hits](tasks/memsafe/reports/line_hits.md): the line-loss token head points at
+      fixed lines better than chance (test Top-5 0.40 vs 0.28 random) and better than
+      gradient attribution, but not at missing checks.
+    - [Two-stage scoring](tasks/memsafe/reports/two_stage.md) (TF-IDF ranks, a model re-orders
+      the top slice): no help.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.
       - Test pair accuracy is 0.60 [0.54, 0.66]: **the first model to beat chance on
         buggy-vs-fixed pairs**.
@@ -71,7 +83,7 @@ deserialisation, secrets.
     - Data comes from private Kaggle datasets that are verified against `MANIFEST.json`.
     - The setup fixes and probe numbers are in `PLAN.md`, Phase 4.
 - [ ] Phase 5: packaging (CLI + MCP) and the caller-lift evaluation
-- [ ] Phase 6: line-level hints
+- [ ] Phase 6: line-level hints (first check done: the token head localises, see Line hits above)
 - [ ] Phase 7: attacks and defences
 
 ## Lineage

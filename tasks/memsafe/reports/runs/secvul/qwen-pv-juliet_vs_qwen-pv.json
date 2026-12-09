@@ -1,0 +1,47 @@
+[
+ {
+  "a": "qwen-pv",
+  "b": "qwen-pv-juliet",
+  "mcnemar": {
+   "only_a_right": 224,
+   "only_b_right": 224,
+   "p": 1.0
+  },
+  "auc": {
+   "diff": 0.0011,
+   "ci95": [
+    -0.0059,
+    0.0082
+   ],
+   "p_diff_le_0": 0.399,
+   "verdict": "not resolved"
+  },
+  "ap": {
+   "diff": 0.0021,
+   "ci95": [
+    -0.0063,
+    0.0106
+   ],
+   "p_diff_le_0": 0.316,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": -0.0108,
+   "ci95": [
+    -0.0333,
+    0.0108
+   ],
+   "p_diff_le_0": 0.8355,
+   "verdict": "not resolved"
+  },
+  "pair_acc_len_balanced": {
+   "diff": -0.0227,
+   "ci95": [
+    -0.051,
+    0.0046
+   ],
+   "p_diff_le_0": 0.946,
+   "verdict": "not resolved"
+  }
+ }
+]
