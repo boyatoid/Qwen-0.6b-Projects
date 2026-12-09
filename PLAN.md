@@ -471,6 +471,33 @@ The original Phase 1 spec:
     - Branch taken: **neither helps → measure GLM 5.3 on the benchmark** (and a CPU score
       combination with `tfidf-mut`). Fixing stage 1 (one synthetic epoch, mixed with real
       pairs, more int_overflow/double_free mutators) is the GPU option, if the user wants it.
+- **GLM 5.3 on the SecVulEval benchmark** (Dec 9; the pre-registered next step after the
+  mutation job). Written after the 50-pair pilot ran, but before anyone looked at its
+  accuracy; the pilot was read for cost, parse failures and truncation only.
+  - **Setup.**
+    - `scripts/llm_bench.py`, run through NanoGPT.
+    - One call per function: GLM never sees both sides of a pair.
+    - Prompt version `v1`, temperature 0, pairs in the fixed shuffled order (seed 0).
+    - Every response is cached.
+  - **Budget:** $25.32 in total, for this part (user).
+    - Pilot: about $0.9.
+    - `z-ai/glm-5.3` (low reasoning): all 2,640 pairs, measured at about $4.30, `--budget-usd 6`.
+    - `z-ai/glm-5.3:thinking` (high reasoning): the first 600 pairs of the same order, about
+      $9, `--budget-usd 11`. All 2,640 pairs would cost about $41, which is over budget.
+    - Worst case in total, about $18.
+  - **Primary measure:** length-balanced pair accuracy with a 95% CI.
+    - The low tier is measured on all pairs; the high tier on its 600.
+    - Both are compared with `enc-mut-cur-s42` (the best encoder, 0.596 on all pairs),
+      `enc-bal-ctrl-s42/s43` and `qwen-pv`, on the same pairs, with a paired bootstrap.
+  - **Distillation is worth pursuing** only if a GLM tier's CI lower bound is above the best
+    encoder's point estimate on the same pairs. Otherwise GLM is no better a teacher than what
+    we have, and distillation from it is dropped.
+  - **Reported, no decision:**
+    - AUC over functions;
+    - the subsets (2023–24, unseen projects, 1-function commits, per class);
+    - bug-type accuracy;
+    - the tie rate;
+    - the low vs high tier on the 600 shared pairs.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

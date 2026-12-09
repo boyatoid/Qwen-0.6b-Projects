@@ -23,9 +23,10 @@ spot the fix in a diff.
 
   # free: show the prompt and the token estimate, no call
   python3 tasks/memsafe/scripts/llm_bench.py --name glm53 --pairs 50 --dry-run
-  # pilot
-  python3 tasks/memsafe/scripts/llm_bench.py --name glm53-nothink --thinking off --pairs 50 \\
-      --base-url https://api.z.ai/api/paas/v4 --model glm-5.3 --budget-usd 3
+  # pilot through NanoGPT (the model ID picks the reasoning tier)
+  python3 tasks/memsafe/scripts/llm_bench.py --name glm53-low --pairs 50 --max-tokens 8000 \\
+      --base-url https://nano-gpt.com/api/v1 --model z-ai/glm-5.3 --price-in 0.6 --price-out 1.1 \\
+      --budget-usd 1.5
 """
 import argparse
 import concurrent.futures as cf
@@ -73,7 +74,7 @@ def thinking_body(provider, mode):
         return {"thinking": {"type": "enabled" if mode == "on" else "disabled"}}
     if provider == "openrouter":
         return {"reasoning": {"enabled": mode == "on"}}
-    return {}
+    return {}  # nanogpt: the model ID picks the tier (z-ai/glm-5.3 = low, z-ai/glm-5.3:thinking = high)
 
 
 def cache_key(model, mode, func):
@@ -137,7 +138,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--base-url", default="https://api.z.ai/api/paas/v4")
     ap.add_argument("--model", default="glm-5.3")
-    ap.add_argument("--provider", choices=["zai", "openrouter", "plain"], default=None,
+    ap.add_argument("--provider", choices=["zai", "openrouter", "nanogpt", "plain"], default=None,
                     help="how to switch reasoning on/off (default: from --base-url)")
     ap.add_argument("--thinking", choices=["on", "off"], default="off")
     ap.add_argument("--max-tokens", type=int, default=None,
@@ -154,7 +155,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     provider = a.provider or ("zai" if "z.ai" in a.base_url or "bigmodel" in a.base_url
-                              else "openrouter" if "openrouter" in a.base_url else "plain")
+                              else "openrouter" if "openrouter" in a.base_url
+                              else "nanogpt" if "nano-gpt" in a.base_url else "plain")
     max_tokens = a.max_tokens or (8000 if a.thinking == "on" else 300)
 
     with open(a.data, encoding="utf-8") as f:
@@ -242,12 +244,14 @@ def main():
 
     s = np.full(len(rows), -1.0)
     tok_in = tok_out = tok_reason = 0
-    total_cost, fails, types, finish = 0.0, 0, {}, {}
+    total_cost, billed, fails, types, finish, served = 0.0, 0.0, 0, {}, {}, {}
     for i, r in recs.items():
         ch = (r["response"].get("choices") or [{}])[0]
         p, t = parse((ch.get("message") or {}).get("content"))
         fr = ch.get("finish_reason")
         finish[fr] = finish.get(fr, 0) + 1
+        sv = str(r["response"].get("provider") or r["response"].get("model") or "?")
+        served[sv] = served.get(sv, 0) + 1
         if p is None:
             fails += 1
             p = 0.5  # unparseable answer: a coin flip, counted in parse_failures
@@ -256,17 +260,19 @@ def main():
         pin, pout, prs = usage_of(r["response"])
         tok_in, tok_out, tok_reason = tok_in + pin, tok_out + pout, tok_reason + prs
         total_cost += cost(r)
+        billed += float((r["response"].get("usage") or {}).get("cost") or 0)  # NanoGPT reports the billed cost
 
     done = [pr for pr in chosen if s[pr[0]] >= 0 and s[pr[1]] >= 0]
     summary = {"name": a.name, "model": a.model, "base_url": a.base_url, "thinking": a.thinking,
                "prompt_version": PROMPT_VERSION, "seed": a.seed, "pairs_requested": len(chosen),
                "pairs_scored": len(done), "functions_scored": len(recs), "new_calls": state["new_calls"],
                "stopped_by_budget": state["stopped"], "errors": errors[:20], "n_errors": len(errors),
-               "parse_failures": fails, "finish_reasons": finish, "bug_types": types,
+               "parse_failures": fails, "finish_reasons": finish, "served_by": served, "bug_types": types,
                "tokens": {"input": tok_in, "output": tok_out, "reasoning": tok_reason,
                           "per_function_mean": {"input": round(tok_in / max(1, len(recs))),
                                                 "output": round(tok_out / max(1, len(recs)))}},
                "cost_usd_upper_bound": round(total_cost, 4),
+               "cost_usd_billed_reported": round(billed, 4),
                "price_per_1m": {"input": a.price_in, "output": a.price_out}}
     if done:
         full_cost = total_cost / len(recs) * len({i for pr in pairs for i in pr})
