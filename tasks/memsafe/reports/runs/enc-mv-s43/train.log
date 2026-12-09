@@ -1,0 +1,64 @@
+[06:27:29] device cuda: Tesla T4 cap=(7, 5) -> torch.float16
+[06:27:34] MegaVul: 184,291 rows (3,375 vulnerable) added to train
+[06:27:36] train pool: PrimeVul 5256 pairs + 612 unpaired vulnerable + 46944/346001 safe per epoch; Juliet[-] 0 vulnerable + 0 safe per epoch
+[06:27:36] eval: valid 23562 rows (335 vulnerable), test 24502 (310), per-epoch selection subset 3604
+[06:27:36] class weights safe=1.00 oob=0.64 uaf=1.65 double_free=3.35 null_deref=1.39 int_overflow=1.44
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 16675.98it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: microsoft/unixcoder-base
+Key                        | Status     | 
+---------------------------+------------+-
+pooler.dense.weight        | UNEXPECTED | 
+pooler.dense.bias          | UNEXPECTED | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[06:27:44] trainable 125,934,342 / 125,934,342 (100.00%)
+[06:28:54] 553 optimizer steps/epoch x 3 epochs; ~19.78M tokens/epoch
+[06:30:56] ep 1 step 61/553 ce=0.8513 pair=0.6998 lr=1.51e-05 18,203 tok/s, peak 5.4 GiB, epoch ETA 16m21s
+[06:32:57] ep 1 step 119/553 ce=0.7139 pair=0.7053 lr=2.00e-05 17,749 tok/s, peak 5.4 GiB, epoch ETA 14m45s
+[06:34:58] ep 1 step 177/553 ce=0.6694 pair=0.7105 lr=1.98e-05 17,602 tok/s, peak 5.4 GiB, epoch ETA 12m53s
+[06:37:00] ep 1 step 236/553 ce=0.6230 pair=0.7113 lr=1.95e-05 17,570 tok/s, peak 5.4 GiB, epoch ETA 10m52s
+[06:39:01] ep 1 step 294/553 ce=0.6089 pair=0.7109 lr=1.91e-05 17,509 tok/s, peak 5.4 GiB, epoch ETA 8m55s
+[06:41:02] ep 1 step 351/553 ce=0.5935 pair=0.7120 lr=1.86e-05 17,470 tok/s, peak 5.4 GiB, epoch ETA 6m59s
+[06:43:02] ep 1 step 409/553 ce=0.5761 pair=0.7064 lr=1.80e-05 17,455 tok/s, peak 5.4 GiB, epoch ETA 4m58s
+[06:45:04] ep 1 step 468/553 ce=0.5651 pair=0.7021 lr=1.72e-05 17,450 tok/s, peak 5.4 GiB, epoch ETA 2m56s
+[06:47:04] ep 1 step 525/553 ce=0.5613 pair=0.6985 lr=1.64e-05 17,429 tok/s, peak 5.4 GiB, epoch ETA 0m58s
+[06:48:02] ep 1 step 553/553 ce=0.5608 pair=0.6959 lr=1.59e-05 17,424 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[06:48:42] epoch 1/3: {'epoch': 1, 'ce': 0.5608, 'pair': 0.6959, 'val_auc': 0.682, 'val_pair_acc': 0.6673, 'val_pair_bal': 0.6081, 'minutes': 19.8}
+[06:51:18] ep 2 step 57/553 ce=0.5784 pair=0.6093 lr=1.50e-05 17,216 tok/s, peak 5.4 GiB, epoch ETA 17m32s
+[06:53:19] ep 2 step 115/553 ce=0.5457 pair=0.6094 lr=1.39e-05 17,292 tok/s, peak 5.4 GiB, epoch ETA 15m23s
+[06:55:20] ep 2 step 173/553 ce=0.5279 pair=0.5957 lr=1.28e-05 17,354 tok/s, peak 5.4 GiB, epoch ETA 13m16s
+[06:57:21] ep 2 step 231/553 ce=0.5279 pair=0.5979 lr=1.17e-05 17,333 tok/s, peak 5.4 GiB, epoch ETA 11m14s
+[06:59:22] ep 2 step 288/553 ce=0.5280 pair=0.5978 lr=1.06e-05 17,283 tok/s, peak 5.4 GiB, epoch ETA 9m16s
+[07:01:23] ep 2 step 346/553 ce=0.5237 pair=0.5908 lr=9.43e-06 17,282 tok/s, peak 5.4 GiB, epoch ETA 7m14s
+[07:03:23] ep 2 step 403/553 ce=0.5159 pair=0.5891 lr=8.30e-06 17,282 tok/s, peak 5.4 GiB, epoch ETA 5m15s
+[07:05:24] ep 2 step 461/553 ce=0.5081 pair=0.5891 lr=7.18e-06 17,294 tok/s, peak 5.4 GiB, epoch ETA 3m13s
+[07:07:24] ep 2 step 518/553 ce=0.5045 pair=0.5899 lr=6.11e-06 17,301 tok/s, peak 5.4 GiB, epoch ETA 1m13s
+[07:08:37] ep 2 step 553/553 ce=0.5035 pair=0.5894 lr=5.48e-06 17,299 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[07:09:17] epoch 2/3: {'epoch': 2, 'ce': 0.5035, 'pair': 0.5894, 'val_auc': 0.7266, 'val_pair_acc': 0.6729, 'val_pair_bal': 0.6138, 'minutes': 20.0}
+[07:11:56] ep 3 step 57/551 ce=0.4721 pair=0.5240 lr=4.50e-06 17,150 tok/s, peak 5.4 GiB, epoch ETA 17m29s
+[07:13:57] ep 3 step 115/551 ce=0.4925 pair=0.5016 lr=3.57e-06 17,227 tok/s, peak 5.4 GiB, epoch ETA 15m16s
+[07:15:57] ep 3 step 172/551 ce=0.5018 pair=0.5054 lr=2.74e-06 17,244 tok/s, peak 5.4 GiB, epoch ETA 13m18s
+[07:17:58] ep 3 step 229/551 ce=0.5051 pair=0.4976 lr=2.01e-06 17,277 tok/s, peak 5.4 GiB, epoch ETA 11m19s
+[07:20:00] ep 3 step 287/551 ce=0.4960 pair=0.4960 lr=1.37e-06 17,296 tok/s, peak 5.4 GiB, epoch ETA 9m15s
+[07:22:01] ep 3 step 344/551 ce=0.4982 pair=0.4989 lr=8.54e-07 17,277 tok/s, peak 5.4 GiB, epoch ETA 7m16s
+[07:24:03] ep 3 step 402/551 ce=0.4893 pair=0.4981 lr=4.49e-07 17,301 tok/s, peak 5.4 GiB, epoch ETA 5m14s
+[07:26:04] ep 3 step 459/551 ce=0.4944 pair=0.4950 lr=1.75e-07 17,289 tok/s, peak 5.4 GiB, epoch ETA 3m14s
+[07:28:05] ep 3 step 517/551 ce=0.4925 pair=0.4945 lr=2.57e-08 17,286 tok/s, peak 5.4 GiB, epoch ETA 1m11s
+[07:29:16] ep 3 step 551/551 ce=0.4891 pair=0.4925 lr=7.94e-11 17,294 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[07:29:55] epoch 3/3: {'epoch': 3, 'ce': 0.4891, 'pair': 0.4925, 'val_auc': 0.7239, 'val_pair_acc': 0.684, 'val_pair_bal': 0.6183, 'minutes': 20.0}
+[07:31:17]   scoring valid: 35% (67,646 tok/s, ETA 1m50s)
+[07:32:17]   scoring valid: 68% (65,646 tok/s, ETA 0m55s)
+[07:34:36]   scoring test: 32% (67,784 tok/s, ETA 2m06s)
+[07:35:36]   scoring test: 62% (65,645 tok/s, ETA 1m12s)
+[07:36:37]   scoring test: 93% (65,471 tok/s, ETA 0m13s)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.39it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.38it/s]
+[07:37:12] TEST enc-mv-s43: auc=0.7648 [0.7345, 0.7942] ap=0.0594 pair_bal=0.6305 [0.5313, 0.7226] pair_acc=0.6417 [0.5833, 0.6938] f1=0.1231 recall@5%=0.3097 type_macro_f1=0.265
+[07:37:12] bar (reports/baselines.md): length-balanced pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374
+[07:37:12] wrote /kaggle/working/outputs/enc-mv-s43

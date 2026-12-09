@@ -397,6 +397,12 @@ The original Phase 1 spec:
       pooled half-vs-control Δ.
     - Known confound: an mv epoch has about 2.35x the steps of a control epoch, so "more data"
       also means "more updates".
+  - **Result** (Dec 9, [`reports/megavul.md`](tasks/memsafe/reports/megavul.md)): **does
+    not help.** Pooled Δ +0.001 [−0.019, +0.023]; per seed −0.007 / +0.010. Half vs control
+    −0.025 [−0.045, −0.005] (curve: 0.554 / 0.579 / 0.581). Branch taken: "no help, but
+    half < control" → check MegaVul's labels and its fit to PrimeVul on CPU (multi-function
+    fix commits, PrimeVul-trained models' scores on MegaVul pairs, a hand sample) before
+    using it further. No GPU step until the user agrees.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

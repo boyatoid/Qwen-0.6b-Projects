@@ -72,6 +72,10 @@ deserialisation, secrets.
     - [Line hits](tasks/memsafe/reports/line_hits.md): the line-loss token head points at
       fixed lines better than chance (test Top-5 0.40 vs 0.28 random) and better than
       gradient attribution, but not at missing checks.
+    - [More training pairs](tasks/memsafe/reports/megavul.md) (PrimeVul + MegaVul, 5,256
+      pairs vs 1,881; 2 seeds): **no help by the pre-registered rule** (benchmark pooled
+      +0.001 [−0.019, +0.023]). Half of PrimeVul is worse (−0.025 [−0.045, −0.005]), so the
+      curve rises to PrimeVul's size, then goes flat. Next: a CPU check of MegaVul's labels.
     - [Two-stage scoring](tasks/memsafe/reports/two_stage.md) (TF-IDF ranks, a model re-orders
       the top slice): no help.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.

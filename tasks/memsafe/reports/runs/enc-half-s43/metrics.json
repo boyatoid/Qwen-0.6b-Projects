@@ -1,0 +1,192 @@
+{
+ "enc-half-s43": {
+  "model": "enc-half-s43",
+  "threshold": 0.2886061668395996,
+  "auc": 0.8090951154207202,
+  "ap": 0.051628790547691324,
+  "pair_acc": 0.4125,
+  "pairs": 240,
+  "P-C": 0.008333333333333333,
+  "P-V": 0.12083333333333333,
+  "P-B": 0.85,
+  "P-R": 0.020833333333333332,
+  "at_threshold": {
+   "precision": 0.06734006734006734,
+   "recall": 0.12903225806451613,
+   "f1": 0.08849557522123892,
+   "fpr": 0.022900132275132275,
+   "flagged": 594,
+   "tp": 40,
+   "fp": 554,
+   "fn": 270,
+   "tn": 23638
+  },
+  "recall_at_budget": {
+   "1%": 0.06451612903225806,
+   "5%": 0.2870967741935484,
+   "10%": 0.45161290322580644
+  },
+  "pair_acc_len_balanced": 0.4165655339805825,
+  "pair_acc_by_length": {
+   "buggy_shorter": 0.39563106796116504,
+   "n_shorter": 206,
+   "buggy_longer": 0.4375,
+   "n_longer": 24
+  },
+  "pair_acc_len_balanced_ci95": [
+   0.3124,
+   0.5232
+  ],
+  "by_length": {
+   "Q1": {
+    "auc": 0.6470298654414177,
+    "vulnerable": 7,
+    "n": 6101
+   },
+   "Q2": {
+    "auc": 0.6562197406974258,
+    "vulnerable": 26,
+    "n": 6143
+   },
+   "Q3": {
+    "auc": 0.5857427164896063,
+    "vulnerable": 58,
+    "n": 6131
+   },
+   "Q4": {
+    "auc": 0.6678298599839858,
+    "vulnerable": 219,
+    "n": 6127
+   }
+  },
+  "unseen_project": {
+   "auc": 0.8051963863929676,
+   "ap": 0.035133890014774016,
+   "pair_acc": 0.35294117647058826,
+   "pairs": 34
+  },
+  "type_macro_f1": 0.1505030181086519,
+  "type_accuracy": 0.603225806451613,
+  "type_f1": {
+   "double_free": 0.0,
+   "int_overflow": 0.0,
+   "null_deref": 0.0,
+   "oob": 0.7525,
+   "uaf": 0.0
+  },
+  "type_support": {
+   "int_overflow": 26,
+   "null_deref": 47,
+   "oob": 187,
+   "uaf": 38,
+   "double_free": 12
+  },
+  "ci95": {
+   "auc": [
+    0.7867,
+    0.8304
+   ],
+   "ap": [
+    0.0445,
+    0.0618
+   ],
+   "f1": [
+    0.0641,
+    0.1142
+   ],
+   "recall": [
+    0.0935,
+    0.1677
+   ],
+   "precision": [
+    0.0487,
+    0.0871
+   ],
+   "pair_acc": [
+    0.3521,
+    0.4771
+   ]
+  },
+  "run": {
+   "config": {
+    "arch": "encoder",
+    "model": "microsoft/unixcoder-base",
+    "data": "/tmp/repo/tasks/memsafe/data/processed",
+    "train": "primevul",
+    "train_frac": 0.5,
+    "juliet_variant": "clean",
+    "juliet_cap": 1.0,
+    "neg_ratio": 8.0,
+    "pair_loss": 1.0,
+    "type_weight": "sqrt",
+    "epochs": 3,
+    "lr": 2e-05,
+    "warmup": 0.05,
+    "wd": 0.01,
+    "max_len": 1024,
+    "stride": 896,
+    "tokens_per_batch": 8192,
+    "tokens_per_step": 32768,
+    "eval_tokens_per_batch": 32768,
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "no_grad_ckpt": false,
+    "grad_ckpt": false,
+    "pad_mask": false,
+    "val_neg": 3000,
+    "select": "balanced",
+    "neg_sampling": "random",
+    "rename_ids": 0.0,
+    "line_loss": 0.0,
+    "max_steps": null,
+    "eval_limit": null,
+    "no_boot": false,
+    "no_save_adapter": false,
+    "device": null,
+    "seed": 43,
+    "tag": "enc-half-s43",
+    "out": "/kaggle/working/outputs",
+    "smoke": false
+   },
+   "device": "cuda",
+   "trainable_params": 125934342,
+   "total_params": 125934342,
+   "window_code_tokens": 1020,
+   "history": [
+    {
+     "epoch": 1,
+     "ce": 0.6157,
+     "pair": 0.721,
+     "val_auc": 0.7653,
+     "val_pair_acc": 0.4331,
+     "val_pair_bal": 0.5196,
+     "minutes": 4.9
+    },
+    {
+     "epoch": 2,
+     "ce": 0.5268,
+     "pair": 0.7138,
+     "val_auc": 0.7779,
+     "val_pair_acc": 0.4628,
+     "val_pair_bal": 0.5029,
+     "minutes": 4.9
+    },
+    {
+     "epoch": 3,
+     "ce": 0.4947,
+     "pair": 0.7049,
+     "val_auc": 0.7783,
+     "val_pair_acc": 0.5,
+     "val_pair_bal": 0.514,
+     "minutes": 5.0
+    }
+   ],
+   "best_epoch": 1,
+   "train_minutes": 15.1,
+   "eval_minutes": 7.2,
+   "optimizer_steps": 363,
+   "comparable_to_baselines": true
+  }
+ }
+}

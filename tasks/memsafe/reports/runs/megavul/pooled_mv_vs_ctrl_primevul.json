@@ -1,0 +1,61 @@
+[
+ {
+  "a": [
+   "enc-bal-ctrl-s42",
+   "enc-bal-ctrl-s43"
+  ],
+  "b": [
+   "enc-mv-s42",
+   "enc-mv-s43"
+  ],
+  "pooled": "mean over seeds of (B_s - A_s)",
+  "mcnemar": [
+   {
+    "only_a_right": 314,
+    "only_b_right": 311,
+    "p": 0.9362457046062111
+   },
+   {
+    "only_a_right": 230,
+    "only_b_right": 442,
+    "p": 2.252266394196538e-16
+   }
+  ],
+  "auc": {
+   "diff": -0.0237,
+   "ci95": [
+    -0.04,
+    -0.0087
+   ],
+   "p_diff_le_0": 0.9985,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": 0.0037,
+   "ci95": [
+    -0.0039,
+    0.0124
+   ],
+   "p_diff_le_0": 0.182,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.0219,
+   "ci95": [
+    -0.025,
+    0.0687
+   ],
+   "p_diff_le_0": 0.189,
+   "verdict": "not resolved"
+  },
+  "pair_acc_len_balanced": {
+   "diff": 0.0229,
+   "ci95": [
+    -0.0586,
+    0.0984
+   ],
+   "p_diff_le_0": 0.2775,
+   "verdict": "not resolved"
+  }
+ }
+]

@@ -45,6 +45,26 @@
     "acc_buggy_shorter": 0.5758,
     "acc_buggy_longer": 0.5768
    },
+   "enc-half-s42": {
+    "pair_acc": 0.4956,
+    "balanced": 0.5824,
+    "balanced_ci95": [
+     0.5622,
+     0.602
+    ],
+    "acc_buggy_shorter": 0.4186,
+    "acc_buggy_longer": 0.7462
+   },
+   "enc-half-s43": {
+    "pair_acc": 0.4578,
+    "balanced": 0.5265,
+    "balanced_ci95": [
+     0.5058,
+     0.5482
+    ],
+    "acc_buggy_shorter": 0.3894,
+    "acc_buggy_longer": 0.6636
+   },
    "enc-mbert-pv": {
     "pair_acc": 0.5547,
     "balanced": 0.5711,
@@ -74,6 +94,26 @@
     ],
     "acc_buggy_shorter": 0.6157,
     "acc_buggy_longer": 0.5376
+   },
+   "enc-mv-s42": {
+    "pair_acc": 0.5756,
+    "balanced": 0.5736,
+    "balanced_ci95": [
+     0.5506,
+     0.5954
+    ],
+    "acc_buggy_shorter": 0.5696,
+    "acc_buggy_longer": 0.5776
+   },
+   "enc-mv-s43": {
+    "pair_acc": 0.5905,
+    "balanced": 0.5884,
+    "balanced_ci95": [
+     0.5654,
+     0.6105
+    ],
+    "acc_buggy_shorter": 0.5858,
+    "acc_buggy_longer": 0.591
    },
    "enc-pv": {
     "pair_acc": 0.5924,

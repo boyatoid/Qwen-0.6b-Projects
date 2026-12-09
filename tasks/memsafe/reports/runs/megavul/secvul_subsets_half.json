@@ -1,0 +1,2220 @@
+{
+ "subset_pairs": {
+  "all": 2640,
+  "seen_project": 2101,
+  "unseen_project": 539,
+  "cve_2023_2024": 1084,
+  "class:double_free": 84,
+  "class:int_overflow": 370,
+  "class:null_deref": 466,
+  "class:oob": 1327,
+  "class:uaf": 393
+ },
+ "models": {
+  "enc-bal-ctrl-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5811,
+    "ci95": [
+     0.5583,
+     0.6021
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5839,
+    "ci95": [
+     0.5598,
+     0.607
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5717,
+    "ci95": [
+     0.5097,
+     0.6282
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6078,
+    "ci95": [
+     0.5735,
+     0.641
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6599,
+    "ci95": [
+     0.5312,
+     0.7849
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5978,
+    "ci95": [
+     0.5276,
+     0.6676
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5993,
+    "ci95": [
+     0.5439,
+     0.6541
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5811,
+    "ci95": [
+     0.5506,
+     0.6107
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5223,
+    "ci95": [
+     0.4636,
+     0.5814
+    ]
+   }
+  },
+  "enc-bal-ctrl-s43": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5782,
+    "ci95": [
+     0.555,
+     0.5998
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.594,
+    "ci95": [
+     0.5692,
+     0.6176
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5098,
+    "ci95": [
+     0.4517,
+     0.5684
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5612,
+    "ci95": [
+     0.5242,
+     0.5953
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.7022,
+    "ci95": [
+     0.5827,
+     0.818
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5584,
+    "ci95": [
+     0.4876,
+     0.6278
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5889,
+    "ci95": [
+     0.5342,
+     0.6457
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5813,
+    "ci95": [
+     0.5514,
+     0.6104
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5479,
+    "ci95": [
+     0.4889,
+     0.6067
+    ]
+   }
+  },
+  "enc-ettin-pv": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5763,
+    "ci95": [
+     0.5538,
+     0.5988
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5886,
+    "ci95": [
+     0.5637,
+     0.6138
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5212,
+    "ci95": [
+     0.4609,
+     0.5839
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6272,
+    "ci95": [
+     0.5932,
+     0.6614
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6599,
+    "ci95": [
+     0.5386,
+     0.7868
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5383,
+    "ci95": [
+     0.4692,
+     0.6072
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6673,
+    "ci95": [
+     0.6132,
+     0.718
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5578,
+    "ci95": [
+     0.5272,
+     0.5889
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5741,
+    "ci95": [
+     0.5184,
+     0.6276
+    ]
+   }
+  },
+  "enc-half-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5824,
+    "ci95": [
+     0.5622,
+     0.602
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.567,
+    "ci95": [
+     0.5451,
+     0.5882
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.6224,
+    "ci95": [
+     0.5678,
+     0.6746
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6037,
+    "ci95": [
+     0.5725,
+     0.6346
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6875,
+    "ci95": [
+     0.5827,
+     0.7794
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.6698,
+    "ci95": [
+     0.608,
+     0.7336
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5937,
+    "ci95": [
+     0.5458,
+     0.6445
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5566,
+    "ci95": [
+     0.5281,
+     0.5853
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5312,
+    "ci95": [
+     0.4776,
+     0.5803
+    ]
+   }
+  },
+  "enc-half-s43": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5265,
+    "ci95": [
+     0.5058,
+     0.5482
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5272,
+    "ci95": [
+     0.5035,
+     0.5503
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.4958,
+    "ci95": [
+     0.4338,
+     0.5574
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.495,
+    "ci95": [
+     0.4603,
+     0.5293
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6801,
+    "ci95": [
+     0.5772,
+     0.7721
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.517,
+    "ci95": [
+     0.4507,
+     0.5829
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.53,
+    "ci95": [
+     0.4787,
+     0.5834
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5304,
+    "ci95": [
+     0.5021,
+     0.5592
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.4605,
+    "ci95": [
+     0.4035,
+     0.5182
+    ]
+   }
+  },
+  "enc-mbert-pv": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5711,
+    "ci95": [
+     0.549,
+     0.5922
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5768,
+    "ci95": [
+     0.5531,
+     0.6014
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5463,
+    "ci95": [
+     0.4868,
+     0.6038
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5828,
+    "ci95": [
+     0.5501,
+     0.6159
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.693,
+    "ci95": [
+     0.5772,
+     0.7978
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5792,
+    "ci95": [
+     0.5125,
+     0.6483
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6183,
+    "ci95": [
+     0.5677,
+     0.6711
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5522,
+    "ci95": [
+     0.5219,
+     0.583
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5798,
+    "ci95": [
+     0.5246,
+     0.6305
+    ]
+   }
+  },
+  "enc-mix-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5828,
+    "ci95": [
+     0.5586,
+     0.6051
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5913,
+    "ci95": [
+     0.5673,
+     0.616
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5397,
+    "ci95": [
+     0.4782,
+     0.6014
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5719,
+    "ci95": [
+     0.5355,
+     0.6066
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.5919,
+    "ci95": [
+     0.4632,
+     0.7335
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5691,
+    "ci95": [
+     0.5019,
+     0.6382
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5798,
+    "ci95": [
+     0.5241,
+     0.6346
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5979,
+    "ci95": [
+     0.5675,
+     0.6273
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5497,
+    "ci95": [
+     0.4887,
+     0.61
+    ]
+   }
+  },
+  "enc-mix-s43": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5766,
+    "ci95": [
+     0.555,
+     0.5995
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5823,
+    "ci95": [
+     0.5591,
+     0.6067
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5602,
+    "ci95": [
+     0.501,
+     0.62
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5758,
+    "ci95": [
+     0.5386,
+     0.6114
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6397,
+    "ci95": [
+     0.5055,
+     0.7684
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.6015,
+    "ci95": [
+     0.5324,
+     0.6674
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6039,
+    "ci95": [
+     0.55,
+     0.6585
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.56,
+    "ci95": [
+     0.5305,
+     0.5903
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5881,
+    "ci95": [
+     0.5296,
+     0.6454
+    ]
+   }
+  },
+  "enc-mv-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5736,
+    "ci95": [
+     0.5506,
+     0.5954
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5893,
+    "ci95": [
+     0.5657,
+     0.6132
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5084,
+    "ci95": [
+     0.4513,
+     0.5658
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5533,
+    "ci95": [
+     0.5191,
+     0.5879
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.7096,
+    "ci95": [
+     0.5754,
+     0.8382
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.544,
+    "ci95": [
+     0.4791,
+     0.6077
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.613,
+    "ci95": [
+     0.5589,
+     0.667
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5708,
+    "ci95": [
+     0.5398,
+     0.6012
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5503,
+    "ci95": [
+     0.4936,
+     0.6108
+    ]
+   }
+  },
+  "enc-mv-s43": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5884,
+    "ci95": [
+     0.5654,
+     0.6105
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.605,
+    "ci95": [
+     0.5812,
+     0.6287
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5213,
+    "ci95": [
+     0.4605,
+     0.5809
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.575,
+    "ci95": [
+     0.5418,
+     0.608
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6581,
+    "ci95": [
+     0.5257,
+     0.7886
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.4796,
+    "ci95": [
+     0.4104,
+     0.5516
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6495,
+    "ci95": [
+     0.5974,
+     0.6983
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.6235,
+    "ci95": [
+     0.5919,
+     0.6537
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.4767,
+    "ci95": [
+     0.417,
+     0.536
+    ]
+   }
+  },
+  "enc-pv": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5838,
+    "ci95": [
+     0.5615,
+     0.6045
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5849,
+    "ci95": [
+     0.5613,
+     0.6081
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5855,
+    "ci95": [
+     0.5237,
+     0.6409
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.609,
+    "ci95": [
+     0.5735,
+     0.642
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6305,
+    "ci95": [
+     0.4981,
+     0.7574
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5962,
+    "ci95": [
+     0.5257,
+     0.6661
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6075,
+    "ci95": [
+     0.5525,
+     0.6625
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5825,
+    "ci95": [
+     0.5517,
+     0.6119
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.536,
+    "ci95": [
+     0.4752,
+     0.5971
+    ]
+   }
+  },
+  "enc-pv-juliet": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5628,
+    "ci95": [
+     0.5396,
+     0.5847
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5612,
+    "ci95": [
+     0.5366,
+     0.5846
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5851,
+    "ci95": [
+     0.5257,
+     0.6427
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5432,
+    "ci95": [
+     0.5077,
+     0.5812
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6838,
+    "ci95": [
+     0.5569,
+     0.7941
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5896,
+    "ci95": [
+     0.5217,
+     0.6571
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5292,
+    "ci95": [
+     0.4738,
+     0.5848
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.57,
+    "ci95": [
+     0.5382,
+     0.5997
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.538,
+    "ci95": [
+     0.4799,
+     0.5959
+    ]
+   }
+  },
+  "enc-sig-all": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5268,
+    "ci95": [
+     0.5052,
+     0.5494
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5505,
+    "ci95": [
+     0.5283,
+     0.5745
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.4754,
+    "ci95": [
+     0.4168,
+     0.5361
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5175,
+    "ci95": [
+     0.4837,
+     0.5523
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.4614,
+    "ci95": [
+     0.3585,
+     0.5754
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.3709,
+    "ci95": [
+     0.3057,
+     0.4381
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5925,
+    "ci95": [
+     0.5413,
+     0.6447
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5523,
+    "ci95": [
+     0.524,
+     0.5815
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5238,
+    "ci95": [
+     0.4691,
+     0.5794
+    ]
+   }
+  },
+  "enc-sig-ctrl": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5769,
+    "ci95": [
+     0.5547,
+     0.5983
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5924,
+    "ci95": [
+     0.5679,
+     0.6167
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5098,
+    "ci95": [
+     0.452,
+     0.5681
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5624,
+    "ci95": [
+     0.525,
+     0.5961
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6949,
+    "ci95": [
+     0.5772,
+     0.8107
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.56,
+    "ci95": [
+     0.4909,
+     0.6287
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5814,
+    "ci95": [
+     0.5258,
+     0.6369
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5822,
+    "ci95": [
+     0.5521,
+     0.6111
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5436,
+    "ci95": [
+     0.484,
+     0.6026
+    ]
+   }
+  },
+  "enc-sig-lines": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5625,
+    "ci95": [
+     0.5401,
+     0.5843
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5905,
+    "ci95": [
+     0.5663,
+     0.6141
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.4266,
+    "ci95": [
+     0.3669,
+     0.486
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5493,
+    "ci95": [
+     0.5146,
+     0.5839
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6471,
+    "ci95": [
+     0.5147,
+     0.7812
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.4221,
+    "ci95": [
+     0.3529,
+     0.4908
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6345,
+    "ci95": [
+     0.5803,
+     0.6874
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5733,
+    "ci95": [
+     0.5431,
+     0.6025
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5482,
+    "ci95": [
+     0.4892,
+     0.6035
+    ]
+   }
+  },
+  "enc-sig-matched": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5547,
+    "ci95": [
+     0.5332,
+     0.5768
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5674,
+    "ci95": [
+     0.5434,
+     0.5902
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5256,
+    "ci95": [
+     0.4661,
+     0.5869
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5601,
+    "ci95": [
+     0.5254,
+     0.5953
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.4504,
+    "ci95": [
+     0.3474,
+     0.5588
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5156,
+    "ci95": [
+     0.4453,
+     0.5818
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5553,
+    "ci95": [
+     0.5005,
+     0.6139
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.583,
+    "ci95": [
+     0.5541,
+     0.6112
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5269,
+    "ci95": [
+     0.4679,
+     0.5847
+    ]
+   }
+  },
+  "enc-sig-rename": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5686,
+    "ci95": [
+     0.5466,
+     0.5909
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5827,
+    "ci95": [
+     0.5586,
+     0.6064
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5111,
+    "ci95": [
+     0.4472,
+     0.5712
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5213,
+    "ci95": [
+     0.4853,
+     0.5569
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6268,
+    "ci95": [
+     0.5,
+     0.7537
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5408,
+    "ci95": [
+     0.4722,
+     0.6074
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5592,
+    "ci95": [
+     0.5037,
+     0.6156
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.586,
+    "ci95": [
+     0.5553,
+     0.6156
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5423,
+    "ci95": [
+     0.4888,
+     0.5952
+    ]
+   }
+  },
+  "length": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   }
+  },
+  "qwen-pv": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.6007,
+    "ci95": [
+     0.5776,
+     0.6237
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5919,
+    "ci95": [
+     0.5686,
+     0.6175
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.6344,
+    "ci95": [
+     0.5728,
+     0.6924
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6201,
+    "ci95": [
+     0.5842,
+     0.6551
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6232,
+    "ci95": [
+     0.489,
+     0.7482
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.6702,
+    "ci95": [
+     0.5997,
+     0.7377
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5685,
+    "ci95": [
+     0.5125,
+     0.6272
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.6131,
+    "ci95": [
+     0.5831,
+     0.6418
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5174,
+    "ci95": [
+     0.4583,
+     0.5759
+    ]
+   }
+  },
+  "qwen-pv-juliet": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5779,
+    "ci95": [
+     0.5548,
+     0.6008
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.569,
+    "ci95": [
+     0.543,
+     0.5946
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5939,
+    "ci95": [
+     0.5359,
+     0.648
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5456,
+    "ci95": [
+     0.512,
+     0.5811
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.5699,
+    "ci95": [
+     0.4357,
+     0.7059
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.7024,
+    "ci95": [
+     0.6389,
+     0.7723
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5511,
+    "ci95": [
+     0.4938,
+     0.6084
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5578,
+    "ci95": [
+     0.5277,
+     0.5874
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5959,
+    "ci95": [
+     0.5398,
+     0.6511
+    ]
+   }
+  },
+  "qwen-pv-juliet-shortcut": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.609,
+    "ci95": [
+     0.5864,
+     0.6309
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.6006,
+    "ci95": [
+     0.5765,
+     0.626
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.6285,
+    "ci95": [
+     0.5691,
+     0.6898
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6359,
+    "ci95": [
+     0.6017,
+     0.6709
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6985,
+    "ci95": [
+     0.5699,
+     0.8199
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.7135,
+    "ci95": [
+     0.6493,
+     0.7802
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6082,
+    "ci95": [
+     0.5542,
+     0.6615
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5913,
+    "ci95": [
+     0.5622,
+     0.6227
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5593,
+    "ci95": [
+     0.5011,
+     0.6193
+    ]
+   }
+  },
+  "tfidf": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.51,
+    "ci95": [
+     0.4877,
+     0.532
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5421,
+    "ci95": [
+     0.5184,
+     0.5679
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.3518,
+    "ci95": [
+     0.2946,
+     0.4084
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5134,
+    "ci95": [
+     0.4803,
+     0.5488
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.5303,
+    "ci95": [
+     0.4182,
+     0.6434
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.4127,
+    "ci95": [
+     0.3508,
+     0.4756
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.4921,
+    "ci95": [
+     0.4365,
+     0.5495
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.549,
+    "ci95": [
+     0.5204,
+     0.5772
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.4689,
+    "ci95": [
+     0.4124,
+     0.5271
+    ]
+   }
+  }
+ },
+ "q3_spearman": {
+  "models": [
+   "enc-bal-ctrl-s42",
+   "enc-bal-ctrl-s43",
+   "enc-ettin-pv",
+   "enc-mbert-pv",
+   "enc-mix-s42",
+   "enc-mix-s43",
+   "enc-pv",
+   "enc-pv-juliet",
+   "enc-sig-all",
+   "enc-sig-ctrl",
+   "enc-sig-lines",
+   "enc-sig-matched",
+   "enc-sig-rename",
+   "qwen-pv",
+   "qwen-pv-juliet",
+   "qwen-pv-juliet-shortcut"
+  ],
+  "rho": 0.253,
+  "ci95_over_models": [
+   -0.369,
+   0.809
+  ],
+  "primevul_test": {
+   "enc-bal-ctrl-s42": 0.5074,
+   "enc-bal-ctrl-s43": 0.6246,
+   "enc-ettin-pv": 0.565,
+   "enc-mbert-pv": 0.6008,
+   "enc-mix-s42": 0.6372,
+   "enc-mix-s43": 0.6339,
+   "enc-pv": 0.5086,
+   "enc-pv-juliet": 0.5854,
+   "enc-sig-all": 0.5632,
+   "enc-sig-ctrl": 0.6326,
+   "enc-sig-lines": 0.5088,
+   "enc-sig-matched": 0.6567,
+   "enc-sig-rename": 0.5314,
+   "qwen-pv": 0.6421,
+   "qwen-pv-juliet": 0.5716,
+   "qwen-pv-juliet-shortcut": 0.6622
+  },
+  "secvul": {
+   "enc-bal-ctrl-s42": 0.5811,
+   "enc-bal-ctrl-s43": 0.5782,
+   "enc-ettin-pv": 0.5763,
+   "enc-mbert-pv": 0.5711,
+   "enc-mix-s42": 0.5828,
+   "enc-mix-s43": 0.5766,
+   "enc-pv": 0.5838,
+   "enc-pv-juliet": 0.5628,
+   "enc-sig-all": 0.5268,
+   "enc-sig-ctrl": 0.5769,
+   "enc-sig-lines": 0.5625,
+   "enc-sig-matched": 0.5547,
+   "enc-sig-rename": 0.5686,
+   "qwen-pv": 0.6007,
+   "qwen-pv-juliet": 0.5779,
+   "qwen-pv-juliet-shortcut": 0.609
+  }
+ },
+ "pooled": {
+  "a": [
+   "enc-bal-ctrl-s42",
+   "enc-bal-ctrl-s43"
+  ],
+  "b": [
+   "enc-half-s42",
+   "enc-half-s43"
+  ],
+  "subsets": {
+   "all": {
+    "n": 2640,
+    "delta": -0.0252,
+    "ci95": [
+     -0.0449,
+     -0.005
+    ],
+    "per_seed": [
+     0.0014,
+     -0.0517
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "delta": -0.0418,
+    "ci95": [
+     -0.0633,
+     -0.0207
+    ],
+    "per_seed": [
+     -0.0168,
+     -0.0668
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "delta": 0.0184,
+    "ci95": [
+     -0.0272,
+     0.0656
+    ],
+    "per_seed": [
+     0.0507,
+     -0.0139
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "delta": -0.0351,
+    "ci95": [
+     -0.0645,
+     -0.0071
+    ],
+    "per_seed": [
+     -0.004,
+     -0.0662
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "delta": 0.0028,
+    "ci95": [
+     -0.0836,
+     0.0965
+    ],
+    "per_seed": [
+     0.0276,
+     -0.0221
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "delta": 0.0153,
+    "ci95": [
+     -0.0423,
+     0.079
+    ],
+    "per_seed": [
+     0.072,
+     -0.0414
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "delta": -0.0322,
+    "ci95": [
+     -0.0772,
+     0.0124
+    ],
+    "per_seed": [
+     -0.0056,
+     -0.0589
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "delta": -0.0377,
+    "ci95": [
+     -0.067,
+     -0.0095
+    ],
+    "per_seed": [
+     -0.0246,
+     -0.0509
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "delta": -0.0393,
+    "ci95": [
+     -0.088,
+     0.01
+    ],
+    "per_seed": [
+     0.0088,
+     -0.0874
+    ]
+   }
+  }
+ }
+}

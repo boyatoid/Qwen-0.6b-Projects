@@ -3,6 +3,7 @@
   "all": 2640,
   "seen_project": 2101,
   "unseen_project": 539,
+  "cve_2023_2024": 1084,
   "class:double_free": 84,
   "class:int_overflow": 370,
   "class:null_deref": 466,
@@ -39,6 +40,16 @@
     "ci95": [
      0.5097,
      0.6282
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6078,
+    "ci95": [
+     0.5735,
+     0.641
     ]
    },
    "class:double_free": {
@@ -123,6 +134,16 @@
      0.5684
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5612,
+    "ci95": [
+     0.5242,
+     0.5953
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -205,6 +226,16 @@
      0.5839
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6272,
+    "ci95": [
+     0.5932,
+     0.6614
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -256,6 +287,190 @@
     ]
    }
   },
+  "enc-half-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5824,
+    "ci95": [
+     0.5622,
+     0.602
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.567,
+    "ci95": [
+     0.5451,
+     0.5882
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.6224,
+    "ci95": [
+     0.5678,
+     0.6746
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6037,
+    "ci95": [
+     0.5725,
+     0.6346
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6875,
+    "ci95": [
+     0.5827,
+     0.7794
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.6698,
+    "ci95": [
+     0.608,
+     0.7336
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5937,
+    "ci95": [
+     0.5458,
+     0.6445
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5566,
+    "ci95": [
+     0.5281,
+     0.5853
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5312,
+    "ci95": [
+     0.4776,
+     0.5803
+    ]
+   }
+  },
+  "enc-half-s43": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5265,
+    "ci95": [
+     0.5058,
+     0.5482
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5272,
+    "ci95": [
+     0.5035,
+     0.5503
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.4958,
+    "ci95": [
+     0.4338,
+     0.5574
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.495,
+    "ci95": [
+     0.4603,
+     0.5293
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6801,
+    "ci95": [
+     0.5772,
+     0.7721
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.517,
+    "ci95": [
+     0.4507,
+     0.5829
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.53,
+    "ci95": [
+     0.4787,
+     0.5834
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5304,
+    "ci95": [
+     0.5021,
+     0.5592
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.4605,
+    "ci95": [
+     0.4035,
+     0.5182
+    ]
+   }
+  },
   "enc-mbert-pv": {
    "all": {
     "n": 2640,
@@ -285,6 +500,16 @@
     "ci95": [
      0.4868,
      0.6038
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5828,
+    "ci95": [
+     0.5501,
+     0.6159
     ]
    },
    "class:double_free": {
@@ -369,6 +594,16 @@
      0.6014
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5719,
+    "ci95": [
+     0.5355,
+     0.6066
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -451,6 +686,16 @@
      0.62
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5758,
+    "ci95": [
+     0.5386,
+     0.6114
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -502,6 +747,190 @@
     ]
    }
   },
+  "enc-mv-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5736,
+    "ci95": [
+     0.5506,
+     0.5954
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5893,
+    "ci95": [
+     0.5657,
+     0.6132
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5084,
+    "ci95": [
+     0.4513,
+     0.5658
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5533,
+    "ci95": [
+     0.5191,
+     0.5879
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.7096,
+    "ci95": [
+     0.5754,
+     0.8382
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.544,
+    "ci95": [
+     0.4791,
+     0.6077
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.613,
+    "ci95": [
+     0.5589,
+     0.667
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5708,
+    "ci95": [
+     0.5398,
+     0.6012
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5503,
+    "ci95": [
+     0.4936,
+     0.6108
+    ]
+   }
+  },
+  "enc-mv-s43": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5884,
+    "ci95": [
+     0.5654,
+     0.6105
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.605,
+    "ci95": [
+     0.5812,
+     0.6287
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5213,
+    "ci95": [
+     0.4605,
+     0.5809
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.575,
+    "ci95": [
+     0.5418,
+     0.608
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6581,
+    "ci95": [
+     0.5257,
+     0.7886
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.4796,
+    "ci95": [
+     0.4104,
+     0.5516
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6495,
+    "ci95": [
+     0.5974,
+     0.6983
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.6235,
+    "ci95": [
+     0.5919,
+     0.6537
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.4767,
+    "ci95": [
+     0.417,
+     0.536
+    ]
+   }
+  },
   "enc-pv": {
    "all": {
     "n": 2640,
@@ -531,6 +960,16 @@
     "ci95": [
      0.5237,
      0.6409
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.609,
+    "ci95": [
+     0.5735,
+     0.642
     ]
    },
    "class:double_free": {
@@ -615,6 +1054,16 @@
      0.6427
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5432,
+    "ci95": [
+     0.5077,
+     0.5812
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -695,6 +1144,16 @@
     "ci95": [
      0.4168,
      0.5361
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5175,
+    "ci95": [
+     0.4837,
+     0.5523
     ]
    },
    "class:double_free": {
@@ -779,6 +1238,16 @@
      0.5681
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5624,
+    "ci95": [
+     0.525,
+     0.5961
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -859,6 +1328,16 @@
     "ci95": [
      0.3669,
      0.486
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5493,
+    "ci95": [
+     0.5146,
+     0.5839
     ]
    },
    "class:double_free": {
@@ -943,6 +1422,16 @@
      0.5869
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5601,
+    "ci95": [
+     0.5254,
+     0.5953
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -1025,6 +1514,16 @@
      0.5712
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5213,
+    "ci95": [
+     0.4853,
+     0.5569
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -1101,6 +1600,16 @@
     "n": 539,
     "shorter": 437,
     "longer": 79,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
     "balanced": 0.5,
     "ci95": [
      0.5,
@@ -1189,6 +1698,16 @@
      0.6924
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6201,
+    "ci95": [
+     0.5842,
+     0.6551
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -1269,6 +1788,16 @@
     "ci95": [
      0.5359,
      0.648
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5456,
+    "ci95": [
+     0.512,
+     0.5811
     ]
    },
    "class:double_free": {
@@ -1353,6 +1882,16 @@
      0.6898
     ]
    },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6359,
+    "ci95": [
+     0.6017,
+     0.6709
+    ]
+   },
    "class:double_free": {
     "n": 84,
     "shorter": 68,
@@ -1433,6 +1972,16 @@
     "ci95": [
      0.2946,
      0.4084
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5134,
+    "ci95": [
+     0.4803,
+     0.5488
     ]
    },
    "class:double_free": {
@@ -1546,6 +2095,126 @@
    "qwen-pv": 0.6007,
    "qwen-pv-juliet": 0.5779,
    "qwen-pv-juliet-shortcut": 0.609
+  }
+ },
+ "pooled": {
+  "a": [
+   "enc-bal-ctrl-s42",
+   "enc-bal-ctrl-s43"
+  ],
+  "b": [
+   "enc-mv-s42",
+   "enc-mv-s43"
+  ],
+  "subsets": {
+   "all": {
+    "n": 2640,
+    "delta": 0.0014,
+    "ci95": [
+     -0.0194,
+     0.0229
+    ],
+    "per_seed": [
+     -0.0074,
+     0.0102
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "delta": 0.0082,
+    "ci95": [
+     -0.0129,
+     0.0303
+    ],
+    "per_seed": [
+     0.0054,
+     0.0109
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "delta": -0.0259,
+    "ci95": [
+     -0.0938,
+     0.0375
+    ],
+    "per_seed": [
+     -0.0633,
+     0.0116
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "delta": -0.0203,
+    "ci95": [
+     -0.052,
+     0.0123
+    ],
+    "per_seed": [
+     -0.0544,
+     0.0138
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "delta": 0.0028,
+    "ci95": [
+     -0.0956,
+     0.0965
+    ],
+    "per_seed": [
+     0.0496,
+     -0.0441
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "delta": -0.0664,
+    "ci95": [
+     -0.1253,
+     -0.0103
+    ],
+    "per_seed": [
+     -0.0539,
+     -0.0788
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "delta": 0.0371,
+    "ci95": [
+     -0.0108,
+     0.0857
+    ],
+    "per_seed": [
+     0.0137,
+     0.0606
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "delta": 0.0159,
+    "ci95": [
+     -0.0127,
+     0.0428
+    ],
+    "per_seed": [
+     -0.0104,
+     0.0422
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "delta": -0.0217,
+    "ci95": [
+     -0.0757,
+     0.0316
+    ],
+    "per_seed": [
+     0.028,
+     -0.0713
+    ]
+   }
   }
  }
 }
