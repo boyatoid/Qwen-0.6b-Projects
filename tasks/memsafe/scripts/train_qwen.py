@@ -12,6 +12,9 @@ Sampling (fresh every epoch, shuffled: PrimeVul files list vulnerable rows first
   * --neg-ratio x (#vulnerable) random unpaired safe functions
   * optionally Juliet (clean or shortcut), at most --juliet-cap x (#PrimeVul
     vulnerable) vulnerable Juliet rows, keeping Juliet's own safe ratio
+  * --train primevul+megavul: MegaVul's pairs and safe functions
+    (build_megavul_train.py) join PrimeVul's; --train-frac f keeps a fraction f of
+    the vulnerable units (learning curve)
 Loss
   * cross-entropy over the 6 classes (bug classes sqrt-inverse-frequency weighted)
   * + --pair-loss x softplus(-(s_vuln - s_patched)) over pairs, where
@@ -199,7 +202,15 @@ def main():
                          "fine-tune, <s> <encoder-only> </s> code </s> windows (train_encoder.py)")
     ap.add_argument("--model", default="Qwen/Qwen3-0.6B")
     ap.add_argument("--data", default=DATA)
-    ap.add_argument("--train", default="primevul", choices=["primevul", "primevul+juliet", "juliet"])
+    ap.add_argument("--train", default="primevul",
+                    choices=["primevul", "primevul+juliet", "juliet", "primevul+megavul"],
+                    help="primevul+megavul: add data/processed/megavul/train.jsonl "
+                         "(build_megavul_train.py) to PrimeVul train: its pairs, and its safe "
+                         "functions to the negative pool")
+    ap.add_argument("--train-frac", type=float, default=1.0,
+                    help="keep this fraction of the vulnerable training units (pairs and unpaired "
+                         "vulnerable functions), drawn once with seed 1000+--seed; every safe "
+                         "function stays in the pool (learning curve)")
     ap.add_argument("--juliet-variant", default="clean", choices=["clean", "shortcut"])
     ap.add_argument("--juliet-cap", type=float, default=1.0)
     ap.add_argument("--neg-ratio", type=float, default=8.0)
@@ -291,6 +302,10 @@ def main():
 
     # ------------------------------------------------------------- data
     pv_tr = load(a.data, "primevul/train.jsonl") if a.train != "juliet" else []
+    if "megavul" in a.train:
+        mv_tr = load(a.data, "megavul/train.jsonl")
+        log(f"MegaVul: {len(mv_tr):,} rows ({sum(x['target'] for x in mv_tr):,} vulnerable) added to train")
+        pv_tr = pv_tr + mv_tr
     va = load(a.data, "primevul/valid.jsonl")
     te = load(a.data, "primevul/test.jsonl")
     ju_tr, ju_va = [], []
@@ -325,6 +340,16 @@ def main():
         va = subset_eval(va, a.eval_limit // 8, a.eval_limit, 1)
         te = subset_eval(te, a.eval_limit // 8, a.eval_limit, 2)
 
+    if a.train_frac < 1.0:
+        r = random.Random(1000 + a.seed)
+        pids = sorted({x["pair_id"] for x in pv_tr if x["pair_id"]})
+        single = [i for i, x in enumerate(pv_tr) if x["target"] == 1 and not x["pair_id"]]
+        keep_p = set(r.sample(pids, round(a.train_frac * len(pids))))
+        keep_s = set(r.sample(single, round(a.train_frac * len(single))))
+        pv_tr = [x for i, x in enumerate(pv_tr)
+                 if ((x["pair_id"] in keep_p) if x["pair_id"] else (x["target"] == 0 or i in keep_s))]
+        log(f"--train-frac {a.train_frac}: kept {len(keep_p)}/{len(pids)} pair ids and "
+            f"{len(keep_s)}/{len(single)} unpaired vulnerable; all safe functions")
     pv_vul = [x for x in pv_tr if x["target"] == 1]
     pv_pairs = collections.defaultdict(dict)
     for x in pv_tr:

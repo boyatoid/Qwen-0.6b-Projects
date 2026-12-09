@@ -12,6 +12,11 @@
                             (UniXcoder 125M, same loop and metrics), one per GPU.
   memsafe_data_raw.ipynb        CPU only. Output = the private Kaggle dataset memsafe-raw
   memsafe_data_processed.ipynb  (raw sources) and memsafe-processed (the built splits).
+  memsafe_data_combined.ipynb   CPU only. Processed splits + SecVulEval benchmark + MegaVul
+                                training data, each checked against its committed manifest;
+                                training notebooks attach its output with --kernel.
+  memsafe_encoder_megavul.ipynb UniXcoder + MegaVul pairs, and a half-data point (2 seeds each),
+                                then the pooled test on the SecVulEval benchmark.
 
 Training notebooks take their data from an attached memsafe-processed dataset, else build it
 from an attached memsafe-raw, else from downloads. Every path ends in verify_splits.py: no
@@ -85,6 +90,14 @@ RUNS = {
         ("enc-bal-ctrl-s43", "--train primevul --select balanced --seed 43"),
         ("enc-mix-s43", "--train primevul --select balanced --neg-sampling mixed --seed 43"),
     ],
+    # more data: PrimeVul + MegaVul pairs (build_megavul_train.py), and a half-data learning-curve
+    # point; settings as enc-bal-ctrl-s42/s43 (the controls, already trained and committed)
+    "megavul": [
+        ("enc-mv-s42", "--train primevul+megavul --select balanced --seed 42"),
+        ("enc-mv-s43", "--train primevul+megavul --select balanced --seed 43"),
+        ("enc-half-s42", "--train primevul --train-frac 0.5 --select balanced --seed 42"),
+        ("enc-half-s43", "--train primevul --train-frac 0.5 --select balanced --seed 43"),
+    ],
 }
 # paired comparisons run after the full notebook: (A, B) -> "does B beat A?"
 COMPARISONS = {
@@ -103,15 +116,19 @@ COMPARISONS = {
     "mixed": [("enc-bal-ctrl-s42", "enc-mix-s42"), ("enc-bal-ctrl-s43", "enc-mix-s43")]
              + [(a, b) for b in ("enc-bal-ctrl-s42", "enc-mix-s42", "enc-bal-ctrl-s43", "enc-mix-s43")
                 for a in ("tfidf", "length")],
+    # the pre-registered endpoint (pooled, on the SecVulEval benchmark) runs in its own cell
+    "megavul": [(a, b) for b in ("enc-mv-s42", "enc-mv-s43") for a in ("tfidf", "length")],
 }
 TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6B memory-bug classifier",
          "encoder": "UniXcoder-base (125M) encoder tier",
          "bases": "encoder bases: ModernBERT-base vs Ettin-150m",
          "signal": "UniXcoder training-signal experiments (matched negatives, renaming, line loss)",
-         "mixed": "UniXcoder mixed negatives vs control, 2 seeds, length-balanced selection"}
+         "mixed": "UniXcoder mixed negatives vs control, 2 seeds, length-balanced selection",
+         "megavul": "UniXcoder with MegaVul pairs added, and a half-data point, 2 seeds"}
 NB_NAME = {"probe": "memsafe_qwen_probe.ipynb", "full": "memsafe_qwen.ipynb",
            "encoder": "memsafe_encoder.ipynb", "bases": "memsafe_encoder_bases.ipynb",
-           "signal": "memsafe_encoder_signal.ipynb", "mixed": "memsafe_encoder_mixed.ipynb"}
+           "signal": "memsafe_encoder_signal.ipynb", "mixed": "memsafe_encoder_mixed.ipynb",
+           "megavul": "memsafe_encoder_megavul.ipynb"}
 
 
 def build(mode, commit, extra_args, juliet=True):
@@ -140,6 +157,7 @@ RAW = "/tmp/memsafe-raw"
 OUT = "/kaggle/working/outputs"
 RUNS = {runs!r}
 COMPARISONS = {[c for c in COMPARISONS.get(mode, []) if juliet or "juliet" not in c[0] + c[1]]!r}
+NEED_EXTRA = {["megavul", "secvul"] if mode == "megavul" else []!r}   # from memsafe-data-combined
 """),
              code("""
 import os, subprocess, sys, time, json, glob
@@ -237,6 +255,27 @@ else:
         sh(f"python3 {S}/prepare_data.py --raw {RAW} --download --skip-juliet")
         sh(f"python3 {S}/verify_splits.py --only primevul")   # hashes vs the committed MANIFEST.json
 print(f"data from {SOURCE}: ready in {(time.time() - t0) / 60:.1f} min")
+
+# extra sets built by memsafe_data_combined.ipynb, each checked against its committed manifest
+import hashlib
+def sha256(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        while b := f.read(1 << 20):
+            h.update(b)
+    return h.hexdigest()
+EXTRA = {"secvul/pairs.jsonl": ("tasks/memsafe/reports/secvul_bench.json", "pairs_jsonl_sha256"),
+         "megavul/train.jsonl": ("tasks/memsafe/reports/megavul_train.json", "train_jsonl_sha256")}
+for f, (man, key) in EXTRA.items():
+    hit = find_input(f)
+    if hit:
+        os.makedirs(os.path.dirname(f"{PROC}/{f}"), exist_ok=True)
+        sh(f"cp {hit}/{os.path.basename(f)} {PROC}/{f}")
+        got, want = sha256(f"{PROC}/{f}"), json.load(open(man))[key]
+        assert got == want, f"{f}: sha256 {got} != committed {want} ({man})"
+        print(f"{f}: from {hit}, sha256 matches {man}")
+    elif f.split("/")[0] in globals().get("NEED_EXTRA", []):
+        raise SystemExit(f"{f} not attached (kaggle_run.py push --kernel <user>/memsafe-data-combined)")
 """),
              md("## Training runs (one per GPU at a time; progress lines are streamed below)"),
              code("""
@@ -329,6 +368,26 @@ sh(f"du -sh {OUT}/* | sort -h | tail -20")
 print("total wall time so far: see run logs; outputs in", OUT)
 """),
              ]
+    if mode == "megavul":
+        cells += [md("## The SecVulEval pair benchmark: every run, plus the pre-registered pooled test"),
+                  code("""
+BENCH = f"{PROC}/secvul/pairs.jsonl"
+os.makedirs(f"{OUT}/scores", exist_ok=True)
+for t, _ in RUNS:
+    if rc.get(t) == 0:
+        sh(f"CUDA_VISIBLE_DEVICES=0 python3 {S}/score_model.py --run {OUT}/{t} --data {BENCH} "
+           f"--out {OUT}/scores/{t}_secvul.npy --device cuda --eval-tokens 32768")
+sh(f"cp {OUT}/scores/*_secvul.npy tasks/memsafe/reports/scores/")
+runs = " ".join(t for t, _ in RUNS if rc.get(t) == 0)
+sh(f"python3 {S}/length_balanced_pairs.py --data {BENCH} --split secvul "
+   f"--models enc-bal-ctrl-s42 enc-bal-ctrl-s43 {runs} --out {OUT}/length_balanced_secvul.json")
+X = ("--extra-results tasks/memsafe/reports/runs/enc-bal-ctrl-s42/metrics.json "
+     "tasks/memsafe/reports/runs/enc-bal-ctrl-s43/metrics.json " + " ".join(f"{OUT}/{t}/metrics.json" for t in runs.split()))
+for b in ("mv", "half"):
+    if all(rc.get(f"enc-{b}-s{s}") == 0 for s in (42, 43)):
+        sh(f"python3 {S}/compare_models.py --pool --a enc-bal-ctrl-s42 enc-bal-ctrl-s43 --b enc-{b}-s42 enc-{b}-s43 "
+           f"--data {BENCH} --split secvul {X} --out {OUT}/pooled_{b}_vs_ctrl_secvul.json")
+""")]
     nb = {"cells": cells, "metadata": {
         "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
         "language_info": {"name": "python"},
@@ -492,6 +551,18 @@ Notebooks that use this dataset re-check every file against the committed MANIFE
 How the splits were made: `tasks/memsafe/reports/data_splits.md`. The sources' own terms
 apply; this copy is kept private.
 """,
+    "combined": """# memsafe-data-combined
+
+Every memsafe data set in one place, for training notebooks to attach (`--kernel`):
+- `primevul/`, `juliet/` and `MANIFEST.json`: the processed splits (verify_splits.py passed);
+- `secvul/pairs.jsonl`: the SecVulEval pair benchmark (TEST ONLY), identical to the committed
+  `reports/secvul_bench.json`;
+- `megavul/train.jsonl`: extra TRAINING pairs and safe functions from MegaVul (GPL-3.0),
+  identical to the committed `reports/megavul_train.json`.
+
+Built by `memsafe_data_combined.ipynb` from https://github.com/boyatoid/Qwen-0.6b-Projects
+(branch `Sec-Suite`, commit `{commit}`). The sources' own terms apply; this copy is kept private.
+""",
 }
 
 
@@ -513,6 +584,7 @@ COMMIT = {commit!r}
 SRC = "/tmp/repo"
 W = "/kaggle/working"
 README = {readme!r}
+SECVUL_URL = "https://huggingface.co/datasets/arag0rn/SecVulEval/resolve/bde3e7c3225cc61c9ad727133737255428a2ea3d/data/train-00000-of-00001.parquet"
 """),
              code("""
 import glob, hashlib, json, os, subprocess, sys, time
@@ -535,7 +607,35 @@ S = "tasks/memsafe/scripts"
 sys.path.insert(0, S)
 """),
              ]
-    if kind == "raw":
+    if kind == "combined":
+        cells.append(code("""
+sh(f"{sys.executable} -m pip install -q tree-sitter==0.27.0 tree-sitter-c==0.24.2 tree-sitter-cpp==0.23.4")
+t0 = time.time()
+PROC = "tasks/memsafe/data/processed"
+def find_input(marker):
+    hits = sorted(glob.glob(f"/kaggle/input/**/{marker}", recursive=True))
+    return os.path.dirname(hits[0]) if hits else None
+# 1) processed PrimeVul + Juliet from the memsafe-processed dataset, checked file by file
+proc_in = os.path.dirname(find_input("primevul/test_paired.jsonl"))
+for f in json.load(open(f"{PROC}/MANIFEST.json"))["files"]:
+    os.makedirs(os.path.dirname(f"{PROC}/{f}"), exist_ok=True)
+    sh(f"cp {proc_in}/{f} {PROC}/{f}")
+sh(f"python3 {S}/verify_splits.py")
+# 2) the SecVulEval benchmark, from Hugging Face + raw PrimeVul (memsafe-data-raw)
+RAWPV = find_input("primevul/primevul_train_paired.jsonl")
+assert RAWPV, "raw PrimeVul not attached (--kernel <user>/memsafe-data-raw)"
+sh(f"mkdir -p /tmp/secvul && curl -sSfL --retry 5 -o /tmp/secvul/train.parquet {SECVUL_URL}")
+sh(f"python3 {S}/build_pair_bench.py --parquet /tmp/secvul/train.parquet --primevul-raw {RAWPV}")
+sh("git diff --exit-code --stat -- tasks/memsafe/reports/secvul_bench.json")
+# 3) MegaVul training data, from the attached MegaVul dataset
+MV = find_input("c_cpp/megavul_simple.json")
+assert MV, "MegaVul not attached (--dataset marcdamie/megavul-a-cc-java-vulnerability-dataset)"
+sh(f"python3 {S}/build_megavul_train.py --json {MV}/megavul_simple.json --primevul-raw {RAWPV}")
+sh("git diff --exit-code --stat -- tasks/memsafe/reports/megavul_train.json")
+sh(f"cp -r {PROC}/. {W}/")
+print(f"built and verified in {(time.time() - t0) / 60:.1f} min")
+"""))
+    elif kind == "raw":
         cells.append(code("""
 import audit_code_data as audit, prepare_data as prep
 t0 = time.time()
@@ -581,27 +681,28 @@ def main():
     ap.add_argument("--extra-args", default="", help="appended to every trainer call")
     ap.add_argument("--no-juliet", action="store_true",
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
-    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed", "secvul", "data"],
+    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed",
+                                                  "megavul", "secvul", "data", "combined"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
                          "so rebuild only what you are about to push")
     a = ap.parse_args()
     commit = a.commit if a.commit is not None else subprocess.run(
         ["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    for mode in ("probe", "full", "encoder", "bases", "signal", "mixed"):
+    for mode in ("probe", "full", "encoder", "bases", "signal", "mixed", "megavul"):
         if mode not in a.only:
             continue
         name = NB_NAME[mode]
         with open(os.path.join(HERE, name), "w") as f:
-            json.dump(build(mode, commit, a.extra_args, juliet=not a.no_juliet), f, indent=1)
+            json.dump(build(mode, commit, a.extra_args, juliet=not a.no_juliet and mode != "megavul"), f, indent=1)
             f.write("\n")
-        print(f"wrote {name} (commit {commit[:12] or 'branch head'}, juliet={not a.no_juliet})")
+        print(f"wrote {name} (commit {commit[:12] or 'branch head'}, juliet={not a.no_juliet and mode != 'megavul'})")
     if "secvul" in a.only:
         with open(os.path.join(HERE, "memsafe_score_secvul.ipynb"), "w") as f:
             json.dump(build_score(commit), f, indent=1)
             f.write("\n")
         print(f"wrote memsafe_score_secvul.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
-    for kind in (("raw", "processed") if "data" in a.only else ()):
+    for kind in (("raw", "processed") if "data" in a.only else ()) + (("combined",) if "combined" in a.only else ()):
         name = f"memsafe_data_{kind}.ipynb"
         with open(os.path.join(HERE, name), "w") as f:
             json.dump(build_data(kind, commit), f, indent=1)

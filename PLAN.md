@@ -357,7 +357,53 @@ The original Phase 1 spec:
         TF-IDF is inverted there (0.35). qwen-pv vs enc-pv Δbalanced +0.017 [−0.011, +0.046].
       - The models PrimeVul liked most (enc-sig-matched, enc-sig-all) leaned on inverse length
         and fall to the bottom.
-    - Next (GPU, waits for the user): see the check-in proposals in the session.
+- **More training data: MegaVul** (Dec 9; user: "build the sets with more data", drive the
+  ceiling up before any harness tricks). Pre-registered before any model trains on it.
+  - **Data** (`scripts/build_megavul_train.py`, manifest `reports/megavul_train.json`): MegaVul
+    C/C++ (Kaggle re-upload of the authors' release, GPL-3.0, sha256-pinned).
+    - **3,375 new memory pairs** (PrimeVul train: 1,881) and 177,541 safe functions from the
+      same fix commits; 386 projects.
+    - Rows sharing a CVE, a commit, the normalised text, or a vulnerable project + function name
+      with PrimeVul valid/test or the SecVulEval benchmark are dropped (asserted). Texts already
+      in PrimeVul train are dropped.
+    - CVEs up to 2022 only, so the benchmark's 2023-2024 pairs (1,084) are later than all
+      training data.
+    - GPL-3.0: local training is fine; shipping weights trained on it is a licence question to
+      settle before release.
+  - **Data notebook** `memsafe_data_combined.ipynb` (CPU): builds PrimeVul + Juliet + the
+    benchmark + MegaVul once on Kaggle, each checked against its committed manifest. Training
+    notebooks attach its output (`--kernel`) and re-check the sha256s.
+  - **Trainer:** `--train primevul+megavul` (MegaVul pairs join PrimeVul's; its safe functions
+    join the negative pool; negatives stay 8x the vulnerable count) and `--train-frac f` (keep
+    a fraction f of the vulnerable units). With the default flags, the CPU smoke-test metrics
+    are identical to before.
+  - **Job** `memsafe_encoder_megavul.ipynb`: UniXcoder, enc-bal-ctrl settings
+    (`--select balanced`, random negatives), 3 epochs.
+    - `enc-mv-s42/s43`: PrimeVul + MegaVul (5,256 pairs).
+    - `enc-half-s42/s43`: half of PrimeVul (about 940 pairs).
+    - The controls are the committed `enc-bal-ctrl-s42/s43` (1,881 pairs).
+    - Estimate: about 80 min per mv run, 25 min per half run; about 3.5 GPU-hours, under 2 h
+      wall.
+  - **Pre-registered decision.**
+    - Primary endpoint: pooled (seeds 42, 43) Δ length-balanced pair accuracy on the
+      SecVulEval benchmark, enc-mv minus enc-bal-ctrl.
+    - **More data helps** only if the pooled CI excludes 0 in enc-mv's favour AND both same-seed
+      Δ are > 0.
+    - Reported, no decision: the same Δ on the benchmark's 2023-2024 and unseen-project
+      subsets; PrimeVul test AUC / AP / recall@5% vs TF-IDF (bar 2) and vs the control; the
+      learning curve (pooled balanced accuracy at about 940, 1,881 and 5,256 pairs) with the
+      pooled half-vs-control Δ.
+    - Known confound: an mv epoch has about 2.35x the steps of a control epoch, so "more data"
+      also means "more updates".
+  - **What follows** (each GPU step still waits for the user):
+    - Helps → data is a lever: Qwen on PrimeVul + MegaVul next (an mv epoch is about 2.35x
+      longer, so likely 1 epoch, about 4 GPU-hours), then look for more pairs and use
+      distillation to multiply them.
+    - No help, and half ≈ control (flat curve) → the amount of this kind of data is not the
+      limit: measure GLM 5.3 on the benchmark before any distillation, and try model or
+      objective changes instead.
+    - No help, but half < control → the curve rises on PrimeVul but MegaVul doesn't add to
+      it: check MegaVul's labels and its fit to PrimeVul before using it further.
   - New trainer flags:
     - `--select pair`;
     - `--neg-sampling matched` (same project, nearest length);

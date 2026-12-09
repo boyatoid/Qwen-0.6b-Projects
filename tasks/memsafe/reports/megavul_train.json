@@ -1,0 +1,70 @@
+{
+ "source": {
+  "dataset": "MegaVul C/C++ (Ni et al., MSR 2024), Kaggle re-upload marcdamie/megavul-a-cc-java-vulnerability-dataset",
+  "license": "GPL-3.0",
+  "file": "megavul/c_cpp/megavul_simple.json",
+  "sha256": "5316dc02e04f4dfd6a9c93e146236ed76da17d8473e1f4721f7e49dc23424b84"
+ },
+ "rules": "1. pairs: a vulnerable row whose CWEs map to exactly one memsafe class (classes.classify,\n     the rule prepare_data.py applies), and whose two sides differ after prepare_data.norm;\n  2. time: drop every row whose CVE year is after MAX_CVE_YEAR (2022), so the SecVulEval\n     benchmark's 2023-2024 pairs are strictly later than all added training data;\n  3. evaluation stays clean: drop a row (pair or safe function) if\n       - its CVE or its commit appears in raw PrimeVul valid or test (paired and unpaired files)\n         or in the SecVulEval benchmark,\n       - its normalised text (either side of a pair) appears in raw PrimeVul valid or test or\n         in the benchmark,\n       - its project + function name matches a vulnerable function of raw PrimeVul valid or\n         test or any benchmark function (no other version of an evaluated function);\n  4. no duplicates of PrimeVul train: drop a row if its normalised text (either side) appears\n     in raw PrimeVul train (paired and unpaired). Safe functions are kept whatever their\n     commit's CWE, as PrimeVul's are;\n  5. inside the set, a text appears once (pairs first, in file order; then safe functions);\n     a safe function whose text equals either side of a kept pair is dropped.",
+ "max_cve_year": 2022,
+ "train_jsonl_sha256": "8bc20ddd82c5b78d1b32df28ebc8c36a53e7d082e0a3c809f8912b8418dfdb0e",
+ "rows": 184291,
+ "counts_pairs": {
+  "vulnerable_rows": 17975,
+  "in_primevul_train_by_text": 1604,
+  "cwe_other": 8329,
+  "cwe_multi": 342,
+  "eval_cve": 1854,
+  "eval_commit": 60,
+  "eval_project_and_name": 104,
+  "sides_missing_or_identical_after_norm": 238,
+  "eval_text": 97,
+  "duplicate_text_within_set": 281,
+  "cve_after_2022_or_missing": 1691,
+  "pairs_kept": 3375
+ },
+ "counts_safe": {
+  "safe_rows": 335898,
+  "in_primevul_train_by_text": 66219,
+  "eval_text": 3661,
+  "eval_commit": 3492,
+  "eval_cve": 40712,
+  "duplicate_text_within_set": 6142,
+  "eval_project_and_name": 333,
+  "cve_after_2022_or_missing": 37798,
+  "safe_kept": 177541
+ },
+ "pairs": 3375,
+ "safe_functions": 177541,
+ "buggy_shorter": 2771,
+ "buggy_longer": 510,
+ "same_length": 94,
+ "classes": {
+  "oob": 2093,
+  "null_deref": 515,
+  "int_overflow": 376,
+  "uaf": 331,
+  "double_free": 60
+ },
+ "projects": 386,
+ "cve_years": {
+  "2005": 4,
+  "2006": 1,
+  "2007": 6,
+  "2008": 24,
+  "2009": 71,
+  "2010": 69,
+  "2011": 70,
+  "2012": 43,
+  "2013": 81,
+  "2014": 134,
+  "2015": 143,
+  "2016": 318,
+  "2017": 477,
+  "2018": 412,
+  "2019": 333,
+  "2020": 328,
+  "2021": 461,
+  "2022": 400
+ }
+}
