@@ -336,6 +336,135 @@ print("total wall time so far: see run logs; outputs in", OUT)
     return nb
 
 
+
+# scoring-only job: every trained model, read from the earlier notebooks' outputs (attached with
+# kaggle_run.py push --kernel ...), scores the SecVulEval pair benchmark; then the line-hit check.
+SCORE_RUNS = ["qwen-pv", "qwen-pv-juliet", "qwen-pv-juliet-shortcut",
+              "enc-bal-ctrl-s42", "enc-bal-ctrl-s43", "enc-mix-s42", "enc-mix-s43",
+              "enc-pv", "enc-pv-juliet", "enc-sig-ctrl", "enc-sig-matched", "enc-sig-rename",
+              "enc-sig-lines", "enc-sig-all", "enc-mbert-pv", "enc-ettin-pv"]
+SCORE_KERNELS = ["memsafe-qwen", "memsafe-encoder", "memsafe-encoder-bases", "memsafe-encoder-signal",
+                 "memsafe-encoder-mixed", "memsafe-data-raw"]
+
+
+def build_score(commit):
+    """GPU notebook: rebuild the SecVulEval benchmark (must match the committed manifest), check
+    the GPU scorer against stored valid scores, score the benchmark with every run, line hits."""
+    base = build("mixed", commit, "", juliet=False)["cells"]  # reuse: imports/GPU check, pip, clone, data
+    cells = [md(f"""
+# memsafe: score every trained model on the SecVulEval pair benchmark, and the line-hit check
+
+No training. Models are read from earlier notebooks' outputs, attached as inputs
+({", ".join(f"`{k}`" for k in SCORE_KERNELS)}). Pinned to commit `{commit or 'branch head'}`.
+Settings: **GPU T4 x2, Internet on**. Outputs under `/kaggle/working/outputs`.
+
+1. Data: PrimeVul splits (checked against `MANIFEST.json`), then the benchmark rebuilt with
+   `build_pair_bench.py`; its manifest must be identical to the committed
+   `reports/secvul_bench.json` (same pairs, byte for byte).
+2. Check: `score_model.py` on 600 valid rows (all pairs first) with `enc-pv` and `qwen-pv`,
+   against the scores those runs stored.
+3. Score the benchmark with {len(SCORE_RUNS)} runs. 4. `line_hits.py` on PrimeVul valid/test (the
+   pre-registered check) and on the benchmark.
+"""),
+             code(f"""
+REPO = "https://github.com/boyatoid/Qwen-0.6b-Projects"
+BRANCH = "Sec-Suite"
+COMMIT = {commit!r}
+JULIET = False
+SRC = "/tmp/repo"
+RAW = "/tmp/memsafe-raw"
+OUT = "/kaggle/working/outputs"
+SCORE_RUNS = {SCORE_RUNS!r}
+SECVUL_URL = "https://huggingface.co/datasets/arag0rn/SecVulEval/resolve/bde3e7c3225cc61c9ad727133737255428a2ea3d/data/train-00000-of-00001.parquet"
+""")] + base[2:7] + [
+             md("## The benchmark, rebuilt and proven identical to the committed one"),
+             code("""
+t0 = time.time()
+rawpv = sorted(glob.glob("/kaggle/input/**/primevul/primevul_train_paired.jsonl", recursive=True))
+assert rawpv, "raw PrimeVul not attached (kaggle_run.py push --kernel boyatoid/memsafe-data-raw)"
+RAWPV = os.path.dirname(rawpv[0])
+sh(f"mkdir -p /tmp/secvul && curl -sSfL --retry 5 -o /tmp/secvul/train.parquet {SECVUL_URL}")
+sh(f"python3 {S}/build_pair_bench.py --parquet /tmp/secvul/train.parquet --primevul-raw {RAWPV}")
+sh("git diff --exit-code --stat -- tasks/memsafe/reports/secvul_bench.json")  # same pairs as committed
+BENCH = "tasks/memsafe/data/processed/secvul/pairs.jsonl"
+print(f"benchmark ready in {(time.time() - t0) / 60:.1f} min")
+"""),
+             md("## Jobs, one per GPU at a time"),
+             code("""
+os.makedirs(f"{OUT}/scores", exist_ok=True)
+RUN_DIR = {}
+for r in SCORE_RUNS:
+    hit = sorted(glob.glob(f"/kaggle/input/**/outputs/{r}/metrics.json", recursive=True))
+    assert hit, f"run {r} not found under /kaggle/input"
+    RUN_DIR[r] = os.path.dirname(hit[0])
+print(json.dumps(RUN_DIR, indent=1))
+V = "tasks/memsafe/data/processed/primevul/valid.jsonl"
+
+def score(r, data, out, extra=""):
+    et = 16384 if r.startswith("qwen") else 32768
+    return f"python3 {S}/score_model.py --run {RUN_DIR[r]} --data {data} --out {out} --device cuda --eval-tokens {et} {extra}"
+
+sig = lambda r: RUN_DIR[r]
+JOBS = [("check-qwen-pv", score("qwen-pv", V, f"{OUT}/check_qwen-pv_valid600.npy", "--limit 600 --pairs-first")),
+        ("check-enc-pv", score("enc-pv", V, f"{OUT}/check_enc-pv_valid600.npy", "--limit 600 --pairs-first"))]
+JOBS += [(f"secvul-{r}", score(r, BENCH, f"{OUT}/scores/{r}_secvul.npy")) for r in SCORE_RUNS]
+LH = (f"--runs {sig('enc-sig-lines')} {sig('enc-sig-all')} --gxi {sig('enc-sig-lines')} {sig('enc-pv')} "
+      f"--device cuda")
+JOBS += [("lines-primevul", f"python3 {S}/line_hits.py {LH} --split valid test --out {OUT}/line_hits.json"),
+         ("lines-secvul", f"python3 {S}/line_hits.py {LH} --split secvul --data {BENCH} --out {OUT}/line_hits_secvul.json")]
+
+def launch(tag, cmd, gpu):
+    log = open(f"{OUT}/{tag}.log", "w")
+    env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu), "PYTHONUNBUFFERED": "1", "TOKENIZERS_PARALLELISM": "false"}
+    print(f"== GPU{gpu} start {tag}", flush=True)
+    return subprocess.Popen(cmd.split(), stdout=log, stderr=subprocess.STDOUT, env=env)
+
+queue, running, rc, t0 = list(JOBS), {}, {}, time.time()
+while queue or running:
+    for g in range(NGPU):
+        if g not in running and queue:
+            tag, cmd = queue.pop(0)
+            running[g] = (tag, launch(tag, cmd, g))
+    time.sleep(15)
+    for g, (tag, p) in list(running.items()):
+        if p.poll() is not None:
+            rc[tag] = p.returncode
+            tail = open(f"{OUT}/{tag}.log", errors="replace").read().splitlines()
+            print(f"== GPU{g} {tag} rc={p.returncode} at {(time.time() - t0) / 60:.1f} min | {tail[-1] if tail else ''}", flush=True)
+            if p.returncode:
+                print("\\n".join(tail[-40:]), flush=True)
+            del running[g]
+print("return codes:", rc)
+"""),
+             md("## Checks and a first look (the analysis runs locally on the downloaded scores)"),
+             code("""
+import numpy as np
+for r in ("enc-pv", "qwen-pv"):
+    p = f"{OUT}/check_{r}_valid600.npy"
+    if os.path.exists(p):
+        s, idx = np.load(p), np.load(p.replace(".npy", "_idx.npy"))
+        ref = np.load(f"{RUN_DIR[r]}/{r}_valid.npy").astype(float)
+        d = np.abs(s - ref[idx])
+        print(f"{r}: GPU re-score vs stored valid scores on {len(idx)} rows: max |diff| {d.max():.2e}, mean {d.mean():.2e}")
+"""),
+             code("""
+# length_balanced_pairs.py reads reports/scores; point it at this run's scores instead
+sh(f"cp {OUT}/scores/*_secvul.npy tasks/memsafe/reports/scores/ 2>/dev/null; "
+   f"python3 {S}/length_balanced_pairs.py --data {BENCH} --split secvul --models " + " ".join(SCORE_RUNS)
+   + f" --out {OUT}/length_balanced_secvul.json", check=False)
+for f in ("line_hits.json", "line_hits_secvul.json"):
+    if os.path.exists(f"{OUT}/{f}"):
+        print(f, json.dumps({s: {m: {k: v[k] for k in ("top1", "top5", "top5_minus_random", "top5_minus_random_ci95")}
+                                 for m, v in d["methods"].items()} for s, d in json.load(open(f"{OUT}/{f}")).items()}, indent=1))
+sh(f"du -sh {OUT}/* | sort -h | tail -8")
+"""),
+             ]
+    nb = {"cells": cells, "metadata": {
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python"}, "accelerator": "GPU"}, "nbformat": 4, "nbformat_minor": 5}
+    return nb
+
+
 DATA_README = {
     "raw": """# memsafe-raw
 
@@ -452,7 +581,7 @@ def main():
     ap.add_argument("--extra-args", default="", help="appended to every trainer call")
     ap.add_argument("--no-juliet", action="store_true",
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
-    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed", "data"],
+    ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed", "secvul", "data"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
                          "so rebuild only what you are about to push")
@@ -467,6 +596,11 @@ def main():
             json.dump(build(mode, commit, a.extra_args, juliet=not a.no_juliet), f, indent=1)
             f.write("\n")
         print(f"wrote {name} (commit {commit[:12] or 'branch head'}, juliet={not a.no_juliet})")
+    if "secvul" in a.only:
+        with open(os.path.join(HERE, "memsafe_score_secvul.ipynb"), "w") as f:
+            json.dump(build_score(commit), f, indent=1)
+            f.write("\n")
+        print(f"wrote memsafe_score_secvul.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
     for kind in (("raw", "processed") if "data" in a.only else ()):
         name = f"memsafe_data_{kind}.ipynb"
         with open(os.path.join(HERE, name), "w") as f:

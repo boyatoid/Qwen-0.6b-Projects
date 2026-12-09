@@ -330,9 +330,14 @@ The original Phase 1 spec:
          `mixed.md`.
       3. Does the order of models agree with PrimeVul test? (Spearman over models, reported
          only.)
-    - Every model is scored on CPU with `scripts/score_model.py`.
-      - It reproduces stored GPU scores to within fp16 rounding: max |Δ| 0.0014, 268 of 269
-        pair orderings the same, the one flip a near-tie.
+    - Scoring moved to Kaggle (user, Dec 9: a day of CPU "is a job for Kaggle"). The job is
+      `memsafe-score-secvul`, scoring only and no training.
+      - Models are read from the earlier notebooks' outputs.
+      - The benchmark is rebuilt there and must reproduce `secvul_bench.json` exactly.
+    - `scripts/score_model.py` checks:
+      - on CPU it reproduces enc-pv's stored GPU scores to within fp16 rounding (max |Δ| 0.0014;
+        268 of 269 pair orderings the same, the one flip a near-tie);
+      - the Kaggle job re-checks enc-pv and qwen-pv on GPU.
       - TF-IDF is refit exactly (max |Δ| 0).
   - New trainer flags:
     - `--select pair`;

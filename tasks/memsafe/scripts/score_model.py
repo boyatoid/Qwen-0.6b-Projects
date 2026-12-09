@@ -41,11 +41,17 @@ def run_config(run):
 class Scorer:
     """A saved run, loaded once for scoring (and, with token_head.pt, for per-token logits)."""
 
-    def __init__(self, run, threads=4, eval_tokens=8192):
+    def __init__(self, run, threads=4, eval_tokens=8192, device="cpu"):
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
         torch.set_num_threads(threads)
         self.torch = torch
+        self.dev = device
+        # on a GPU, score() runs under the autocast train_qwen.py scored with (fp16 on a T4,
+        # bf16 from compute capability 8); the line-hint methods stay in fp32
+        self.amp = None
+        if device.startswith("cuda"):
+            self.amp = torch.bfloat16 if torch.cuda.get_device_capability(device)[0] >= 8 else torch.float16
         c = run_config(run)
         self.enc = c.get("arch") == "encoder"
         self.max_len, self.stride, self.eval_tokens = c["max_len"], c["stride"], eval_tokens
@@ -67,6 +73,7 @@ class Scorer:
             m.config.pad_token_id = self.tok.pad_token_id
             self.model = PeftModel.from_pretrained(m, d)
         self.tok.padding_side = "right"
+        self.model.to(device)
         self.model.eval()
         self.pre, self.post = [], []
         if self.enc:  # the same wrapper train_qwen.py builds
@@ -82,6 +89,7 @@ class Scorer:
             h = torch.load(hp, map_location="cpu")
             self.head = torch.nn.Linear(h["hidden_size"], 1)
             self.head.load_state_dict(h["state"])
+            self.head.to(device)
             self.head_offset = h["offset"]
             assert self.head_offset == len(self.pre), (self.head_offset, self.pre)
 
@@ -104,7 +112,7 @@ class Scorer:
         for i, s in enumerate(seqs):
             x[i, :len(s)] = torch.tensor(s)
             m[i, :len(s)] = 1
-        return x, m
+        return x.to(self.dev), m.to(self.dev)
 
     def encode(self, texts):
         return self.tok(texts, add_special_tokens=False)["input_ids"]
@@ -128,7 +136,12 @@ class Scorer:
                 while j < len(wins) and (len(wins[j][1]) + extra) * (j + 1 - i) <= self.eval_tokens:
                     j += 1
                 x, m = self.batch([w for _, w in wins[i:j]])
-                pr = torch.softmax(self.model(input_ids=x, attention_mask=m).logits.float(), -1).numpy()
+                if self.amp:
+                    with torch.autocast("cuda", dtype=self.amp):
+                        lg = self.model(input_ids=x, attention_mask=m).logits.float()
+                else:
+                    lg = self.model(input_ids=x, attention_mask=m).logits.float()
+                pr = torch.softmax(lg, -1).cpu().numpy()
                 for (ri, _), p in zip(wins[i:j], pr):
                     pv[ri] = max(pv[ri], 1.0 - p[SAFE])
                 done += sum(len(w) for _, w in wins[i:j])
@@ -151,7 +164,7 @@ class Scorer:
             for s, w in self.windows(ids):
                 x, m = self.batch([w])
                 h = self.model(input_ids=x, attention_mask=m, output_hidden_states=True).hidden_states[-1]
-                lg = self.head(h.float())[0, self.head_offset:self.head_offset + len(w), 0].numpy()
+                lg = self.head(h.float())[0, self.head_offset:self.head_offset + len(w), 0].cpu().numpy()
                 out[s:s + len(w)] = np.maximum(out[s:s + len(w)], lg)
         return out, offs
 
@@ -167,7 +180,7 @@ class Scorer:
             e = emb(x).detach().requires_grad_(True)
             p = torch.softmax(self.model(inputs_embeds=e, attention_mask=m).logits.float(), -1)[0]
             (1.0 - p[SAFE]).backward()
-            g = (e.grad * e).sum(-1)[0, len(self.pre):len(self.pre) + len(w)].abs().detach().numpy()
+            g = (e.grad * e).sum(-1)[0, len(self.pre):len(self.pre) + len(w)].abs().detach().cpu().numpy()
             out[s:s + len(w)] = np.maximum(out[s:s + len(w)], g)
             self.model.zero_grad(set_to_none=True)
         return out, offs
@@ -182,6 +195,8 @@ def main():
                     help="with --limit: take every paired row first, then the rest in file order")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--eval-tokens", type=int, default=8192)
+    ap.add_argument("--device", default="cpu", help="cpu, cuda, cuda:0, ...")
+    ap.add_argument("--chunk", type=int, default=400, help="rows per saved chunk (resume after a restart)")
     ap.add_argument("--out", required=True, help=".npy of P(vulnerable), one per row (float32)")
     a = ap.parse_args()
 
@@ -194,9 +209,26 @@ def main():
             idx = np.array(pi + [i for i, r in enumerate(rows) if not r.get("pair_id")])
         idx = np.sort(idx[:a.limit])
     t0 = time.time()
-    sc = Scorer(a.run, a.threads, a.eval_tokens)
-    s = sc.score([rows[i] for i in idx], what=os.path.basename(a.run.rstrip("/")))
+    # resumable: rows are scored in chunks, each saved as <out>.part<k>.npy; a restart skips the
+    # chunks already on disk. Max-pooling is per row; chunking only changes batch padding (float
+    # rounding, max |diff| 1.2e-7 measured on 120 valid rows).
+    sub = [rows[i] for i in idx]
+    starts = list(range(0, len(sub), a.chunk)) or [0]
+    part = lambda k: f"{a.out[:-4] if a.out.endswith('.npy') else a.out}.part{k}.npy"
+    sc = None
+    for k, s0 in enumerate(starts):
+        if os.path.exists(part(k)):
+            continue
+        sc = sc or Scorer(a.run, a.threads, a.eval_tokens, a.device)
+        ch = sub[s0:s0 + a.chunk]
+        np.save(part(k), sc.score(ch, what=f"{os.path.basename(a.run.rstrip('/'))} chunk {k + 1}/{len(starts)}")
+                .astype(np.float32))
+        print(f"  chunk {k + 1}/{len(starts)} saved ({(time.time() - t0) / 60:.1f} min)", flush=True)
+    s = np.concatenate([np.load(part(k)) for k in range(len(starts))])
+    assert len(s) == len(sub) and (s >= 0).all(), "missing or unscored rows"
     np.save(a.out, s.astype(np.float32))
+    for k in range(len(starts)):
+        os.remove(part(k))
     if a.limit:
         np.save(a.out.replace(".npy", "_idx.npy"), idx)
     print(f"scored {len(idx)} rows in {(time.time() - t0) / 60:.1f} min -> {a.out}")

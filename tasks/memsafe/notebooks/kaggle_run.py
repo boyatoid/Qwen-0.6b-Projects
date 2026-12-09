@@ -11,7 +11,8 @@ Kaggle's public REST API, standard library only. Auth, first found:
   python3 tasks/memsafe/notebooks/kaggle_run.py output --user U --slug memsafe-qwen-probe --dest DIR
 
 Data notebooks run on CPU (--cpu). Attach datasets to a training notebook with
---dataset U/memsafe-processed [--dataset U/memsafe-raw].
+--dataset U/memsafe-processed [--dataset U/memsafe-raw], and another notebook's
+output (e.g. trained models) with --kernel U/<slug>.
 
 A pushed version can sit in "queued" for hours, holding one of the account's 2 batch-GPU
 slots ("Maximum batch GPU session count of 2 reached"). The API cannot cancel or restart
@@ -56,7 +57,7 @@ def push(a):
     body = {"slug": f"{a.user}/{a.slug}", "newTitle": a.title or a.slug, "text": text,
             "language": "python", "kernelType": "notebook", "isPrivate": not a.public,
             "enableGpu": not a.cpu, "enableTpu": False, "enableInternet": True,
-            "datasetDataSources": a.dataset or [], "competitionDataSources": [], "kernelDataSources": [],
+            "datasetDataSources": a.dataset or [], "competitionDataSources": [], "kernelDataSources": a.kernel or [],
             "modelDataSources": [], "categoryIds": []}
     if a.machine_shape and not a.cpu:
         body["machineShape"] = a.machine_shape
@@ -115,6 +116,8 @@ def main():
             p.add_argument("--cpu", action="store_true", help="no accelerator (data notebooks)")
             p.add_argument("--dataset", action="append", metavar="OWNER/SLUG",
                            help="attach a Kaggle dataset (repeatable), mounted under /kaggle/input")
+            p.add_argument("--kernel", action="append", metavar="OWNER/SLUG",
+                           help="attach another notebook's output (repeatable), mounted under /kaggle/input")
         if name == "output":
             p.add_argument("--dest", required=True)
             p.add_argument("--only", nargs="*", help="download only files whose name contains one of these")

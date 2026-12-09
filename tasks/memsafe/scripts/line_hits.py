@@ -132,6 +132,8 @@ def main():
     ap.add_argument("--data", default=None, help="a jsonl instead of PrimeVul's <split>.jsonl (one split)")
     ap.add_argument("--cache", default=None, help="folder for per-function line scores (reused if present)")
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--limit", type=int, default=None, help="first N usable pairs per split (tests only)")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     from score_model import Scorer
@@ -154,6 +156,8 @@ def main():
                 continue
             items.append({"id": v["id"], "func": v["func"], "cand": cand, "truth": tt, "ins_only": ins,
                           "n_chars": v["n_chars"]})
+        if a.limit:
+            items = items[:a.limit]
         print(f"{split}: {len(prs)} pairs, {len(items)} usable ({skipped} skipped: fix touches no "
               f"non-blank line, or every line), insertion-only {sum(i['ins_only'] for i in items)}")
         per = {"random": [random_metrics(len(i["cand"]), len(i["truth"])) for i in items],
@@ -164,24 +168,37 @@ def main():
             per["oracle"].append(metrics(s, i["truth"]))
         for kind, run in methods:
             name = f"{kind}:{os.path.basename(run.rstrip('/'))}"
-            cp = os.path.join(a.cache, f"{split}_{name.replace(':', '_')}.json") if a.cache else None
+            # resumable: every function's line scores are appended to <cache>/<split>_<method>.jsonl
+            # as soon as they are computed; a restart computes only the missing ones
+            cp = os.path.join(a.cache, f"{split}_{name.replace(':', '_')}.jsonl") if a.cache else None
+            ls = {}
             if cp and os.path.exists(cp):
                 with open(cp) as f:
-                    ls = json.load(f)
-            else:
-                sc = Scorer(run, a.threads)
+                    for l in f:
+                        if l.strip():
+                            try:
+                                ls.update(json.loads(l))
+                            except json.JSONDecodeError:  # a line cut off by a restart
+                                pass
+            todo = [i for i in items if i["id"] not in ls]
+            if todo:
+                sc = Scorer(run, a.threads, device=a.device)
                 fn = sc.token_logits if kind == "head" else sc.grad_x_input
-                ls, t0 = {}, time.time()
-                for k, i in enumerate(items):
+                t0 = time.time()
+                if cp:
+                    os.makedirs(a.cache, exist_ok=True)
+                    fo = open(cp, "a")
+                for k, i in enumerate(todo):
                     tsc, offs = fn(i["func"])
                     full = line_scores(i["func"], tsc, offs, len(i["func"].split("\n")))
                     ls[i["id"]] = [float(full[c]) for c in i["cand"]]
+                    if cp:
+                        fo.write(json.dumps({i["id"]: ls[i["id"]]}) + "\n")
+                        fo.flush()
                     if (k + 1) % 50 == 0:
-                        print(f"  {split} {name}: {k + 1}/{len(items)} ({(time.time() - t0) / 60:.1f} min)", flush=True)
+                        print(f"  {split} {name}: {k + 1}/{len(todo)} ({(time.time() - t0) / 60:.1f} min)", flush=True)
                 if cp:
-                    os.makedirs(a.cache, exist_ok=True)
-                    with open(cp, "w") as f:
-                        json.dump(ls, f)
+                    fo.close()
                 del sc
             per[name] = [metrics(np.nan_to_num(np.array(ls[i["id"]]), neginf=-1e9), i["truth"]) for i in items]
         out = {"pairs": len(prs), "usable": len(items), "skipped": skipped,
