@@ -1,0 +1,494 @@
+{
+ "pairs": 707,
+ "buggy_shorter": 207,
+ "buggy_longer": 366,
+ "note": "held-out synthetic bugs (mutations/valid.jsonl). enc-bal-ctrl scored on CPU with score_model.py; check: enc-mut-cur-s42 re-scored on CPU vs Kaggle GPU, max |d| 0.0013, 705/707 pair orders equal",
+ "models": {
+  "tfidf-mut": {
+   "balanced": 0.9488,
+   "ci95": [
+    0.9267,
+    0.9672
+   ],
+   "raw_pair_acc": 0.867,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.0,
+     11
+    ],
+    "dup_free": [
+     0.4,
+     5
+    ],
+    "free_early": [
+     0.374,
+     107
+    ],
+    "index_plus1": [
+     1.0,
+     125
+    ],
+    "loop_le": [
+     1.0,
+     167
+    ],
+    "narrow_size": [
+     1.0,
+     58
+    ],
+    "rm_bounds_check": [
+     0.923,
+     65
+    ],
+    "rm_null_after_free": [
+     0.5,
+     2
+    ],
+    "rm_null_check": [
+     0.976,
+     41
+    ],
+    "rm_overflow_check": [
+     0.966,
+     29
+    ],
+    "size_plus1": [
+     0.948,
+     97
+    ]
+   }
+  },
+  "enc-mut-s42": {
+   "balanced": 0.8963,
+   "ci95": [
+    0.8684,
+    0.9219
+   ],
+   "raw_pair_acc": 0.8967,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.273,
+     11
+    ],
+    "dup_free": [
+     0.8,
+     5
+    ],
+    "free_early": [
+     0.897,
+     107
+    ],
+    "index_plus1": [
+     0.992,
+     125
+    ],
+    "loop_le": [
+     0.994,
+     167
+    ],
+    "narrow_size": [
+     0.517,
+     58
+    ],
+    "rm_bounds_check": [
+     0.908,
+     65
+    ],
+    "rm_null_after_free": [
+     0.0,
+     2
+    ],
+    "rm_null_check": [
+     1.0,
+     41
+    ],
+    "rm_overflow_check": [
+     0.966,
+     29
+    ],
+    "size_plus1": [
+     0.856,
+     97
+    ]
+   }
+  },
+  "enc-mut-s43": {
+   "balanced": 0.8469,
+   "ci95": [
+    0.8146,
+    0.8769
+   ],
+   "raw_pair_acc": 0.884,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.364,
+     11
+    ],
+    "dup_free": [
+     0.2,
+     5
+    ],
+    "free_early": [
+     0.953,
+     107
+    ],
+    "index_plus1": [
+     1.0,
+     125
+    ],
+    "loop_le": [
+     0.982,
+     167
+    ],
+    "narrow_size": [
+     0.397,
+     58
+    ],
+    "rm_bounds_check": [
+     0.831,
+     65
+    ],
+    "rm_null_after_free": [
+     0.0,
+     2
+    ],
+    "rm_null_check": [
+     0.951,
+     41
+    ],
+    "rm_overflow_check": [
+     0.828,
+     29
+    ],
+    "size_plus1": [
+     0.918,
+     97
+    ]
+   }
+  },
+  "enc-mut-cur-s42": {
+   "balanced": 0.9024,
+   "ci95": [
+    0.8767,
+    0.9281
+   ],
+   "raw_pair_acc": 0.8798,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.273,
+     11
+    ],
+    "dup_free": [
+     0.8,
+     5
+    ],
+    "free_early": [
+     0.785,
+     107
+    ],
+    "index_plus1": [
+     0.984,
+     125
+    ],
+    "loop_le": [
+     0.988,
+     167
+    ],
+    "narrow_size": [
+     0.552,
+     58
+    ],
+    "rm_bounds_check": [
+     0.923,
+     65
+    ],
+    "rm_null_after_free": [
+     0.0,
+     2
+    ],
+    "rm_null_check": [
+     0.927,
+     41
+    ],
+    "rm_overflow_check": [
+     1.0,
+     29
+    ],
+    "size_plus1": [
+     0.866,
+     97
+    ]
+   }
+  },
+  "enc-mut-cur-s43": {
+   "balanced": 0.8787,
+   "ci95": [
+    0.8521,
+    0.9046
+   ],
+   "raw_pair_acc": 0.8232,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.364,
+     11
+    ],
+    "dup_free": [
+     1.0,
+     5
+    ],
+    "free_early": [
+     0.654,
+     107
+    ],
+    "index_plus1": [
+     0.952,
+     125
+    ],
+    "loop_le": [
+     0.796,
+     167
+    ],
+    "narrow_size": [
+     0.655,
+     58
+    ],
+    "rm_bounds_check": [
+     0.985,
+     65
+    ],
+    "rm_null_after_free": [
+     0.0,
+     2
+    ],
+    "rm_null_check": [
+     0.902,
+     41
+    ],
+    "rm_overflow_check": [
+     0.966,
+     29
+    ],
+    "size_plus1": [
+     0.866,
+     97
+    ]
+   }
+  },
+  "enc-mv1-s42": {
+   "balanced": 0.599,
+   "ci95": [
+    0.5644,
+    0.6342
+   ],
+   "raw_pair_acc": 0.5177,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.545,
+     11
+    ],
+    "dup_free": [
+     0.6,
+     5
+    ],
+    "free_early": [
+     0.467,
+     107
+    ],
+    "index_plus1": [
+     0.688,
+     125
+    ],
+    "loop_le": [
+     0.024,
+     167
+    ],
+    "narrow_size": [
+     0.466,
+     58
+    ],
+    "rm_bounds_check": [
+     0.908,
+     65
+    ],
+    "rm_null_after_free": [
+     0.0,
+     2
+    ],
+    "rm_null_check": [
+     0.902,
+     41
+    ],
+    "rm_overflow_check": [
+     0.966,
+     29
+    ],
+    "size_plus1": [
+     0.68,
+     97
+    ]
+   }
+  },
+  "enc-mv1-s43": {
+   "balanced": 0.6676,
+   "ci95": [
+    0.6294,
+    0.7041
+   ],
+   "raw_pair_acc": 0.5955,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.182,
+     11
+    ],
+    "dup_free": [
+     0.4,
+     5
+    ],
+    "free_early": [
+     0.477,
+     107
+    ],
+    "index_plus1": [
+     0.896,
+     125
+    ],
+    "loop_le": [
+     0.126,
+     167
+    ],
+    "narrow_size": [
+     0.448,
+     58
+    ],
+    "rm_bounds_check": [
+     0.892,
+     65
+    ],
+    "rm_null_after_free": [
+     0.0,
+     2
+    ],
+    "rm_null_check": [
+     1.0,
+     41
+    ],
+    "rm_overflow_check": [
+     1.0,
+     29
+    ],
+    "size_plus1": [
+     0.814,
+     97
+    ]
+   }
+  },
+  "enc-bal-ctrl-s42": {
+   "balanced": 0.5942,
+   "ci95": [
+    0.5588,
+    0.6279
+   ],
+   "raw_pair_acc": 0.4894,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.273,
+     11
+    ],
+    "dup_free": [
+     0.4,
+     5
+    ],
+    "free_early": [
+     0.364,
+     107
+    ],
+    "index_plus1": [
+     0.624,
+     125
+    ],
+    "loop_le": [
+     0.012,
+     167
+    ],
+    "narrow_size": [
+     0.655,
+     58
+    ],
+    "rm_bounds_check": [
+     0.908,
+     65
+    ],
+    "rm_null_after_free": [
+     0.5,
+     2
+    ],
+    "rm_null_check": [
+     0.854,
+     41
+    ],
+    "rm_overflow_check": [
+     0.966,
+     29
+    ],
+    "size_plus1": [
+     0.629,
+     97
+    ]
+   }
+  },
+  "enc-bal-ctrl-s43": {
+   "balanced": 0.6247,
+   "ci95": [
+    0.588,
+    0.6598
+   ],
+   "raw_pair_acc": 0.5474,
+   "per_mutator": {
+    "alloc_drop_plus1": [
+     0.455,
+     11
+    ],
+    "dup_free": [
+     0.6,
+     5
+    ],
+    "free_early": [
+     0.486,
+     107
+    ],
+    "index_plus1": [
+     0.72,
+     125
+    ],
+    "loop_le": [
+     0.06,
+     167
+    ],
+    "narrow_size": [
+     0.517,
+     58
+    ],
+    "rm_bounds_check": [
+     0.908,
+     65
+    ],
+    "rm_null_after_free": [
+     0.0,
+     2
+    ],
+    "rm_null_check": [
+     0.927,
+     41
+    ],
+    "rm_overflow_check": [
+     1.0,
+     29
+    ],
+    "size_plus1": [
+     0.732,
+     97
+    ]
+   }
+  }
+ }
+}

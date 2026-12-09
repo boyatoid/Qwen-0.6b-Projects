@@ -8,7 +8,8 @@
   "class:int_overflow": 370,
   "class:null_deref": 466,
   "class:oob": 1327,
-  "class:uaf": 393
+  "class:uaf": 393,
+  "one_fn_commit": 763
  },
  "models": {
   "enc-bal-ctrl-s42": {
@@ -100,6 +101,16 @@
     "ci95": [
      0.4636,
      0.5814
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6298,
+    "ci95": [
+     0.5815,
+     0.6744
     ]
    }
   },
@@ -193,6 +204,16 @@
      0.4889,
      0.6067
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5779,
+    "ci95": [
+     0.531,
+     0.6274
+    ]
    }
   },
   "enc-ettin-pv": {
@@ -284,6 +305,16 @@
     "ci95": [
      0.5184,
      0.6276
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5847,
+    "ci95": [
+     0.535,
+     0.633
     ]
    }
   },
@@ -377,6 +408,16 @@
      0.4776,
      0.5803
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5775,
+    "ci95": [
+     0.5347,
+     0.6188
+    ]
    }
   },
   "enc-half-s43": {
@@ -468,6 +509,16 @@
     "ci95": [
      0.4035,
      0.5182
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5598,
+    "ci95": [
+     0.515,
+     0.602
     ]
    }
   },
@@ -561,6 +612,16 @@
      0.5246,
      0.6305
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5712,
+    "ci95": [
+     0.5224,
+     0.6175
+    ]
    }
   },
   "enc-mix-s42": {
@@ -652,6 +713,16 @@
     "ci95": [
      0.4887,
      0.61
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.582,
+    "ci95": [
+     0.5319,
+     0.6277
     ]
    }
   },
@@ -745,6 +816,424 @@
      0.5296,
      0.6454
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5851,
+    "ci95": [
+     0.5378,
+     0.6329
+    ]
+   }
+  },
+  "enc-mut-cur-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5963,
+    "ci95": [
+     0.5747,
+     0.6179
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.6125,
+    "ci95": [
+     0.5879,
+     0.636
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5224,
+    "ci95": [
+     0.4626,
+     0.5788
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5927,
+    "ci95": [
+     0.5584,
+     0.6276
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.7114,
+    "ci95": [
+     0.5827,
+     0.8328
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5328,
+    "ci95": [
+     0.4675,
+     0.6026
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5829,
+    "ci95": [
+     0.5279,
+     0.6392
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.609,
+    "ci95": [
+     0.5788,
+     0.6389
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5947,
+    "ci95": [
+     0.5391,
+     0.6512
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6196,
+    "ci95": [
+     0.5745,
+     0.6666
+    ]
+   }
+  },
+  "enc-mut-cur-s43": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5867,
+    "ci95": [
+     0.5648,
+     0.608
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5894,
+    "ci95": [
+     0.5663,
+     0.6132
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5892,
+    "ci95": [
+     0.5303,
+     0.6426
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5761,
+    "ci95": [
+     0.5404,
+     0.6111
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6452,
+    "ci95": [
+     0.5257,
+     0.7482
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5104,
+    "ci95": [
+     0.4425,
+     0.5768
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5473,
+    "ci95": [
+     0.4925,
+     0.6048
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.622,
+    "ci95": [
+     0.5919,
+     0.6514
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5481,
+    "ci95": [
+     0.4966,
+     0.599
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5811,
+    "ci95": [
+     0.5338,
+     0.6281
+    ]
+   }
+  },
+  "enc-mut-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5518,
+    "ci95": [
+     0.5303,
+     0.574
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5543,
+    "ci95": [
+     0.5298,
+     0.5774
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5583,
+    "ci95": [
+     0.4973,
+     0.618
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.587,
+    "ci95": [
+     0.5535,
+     0.6194
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6176,
+    "ci95": [
+     0.4816,
+     0.7537
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.464,
+    "ci95": [
+     0.3973,
+     0.5348
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6397,
+    "ci95": [
+     0.5858,
+     0.6905
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5636,
+    "ci95": [
+     0.5326,
+     0.5922
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.4633,
+    "ci95": [
+     0.4054,
+     0.5232
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5686,
+    "ci95": [
+     0.5221,
+     0.6154
+    ]
+   }
+  },
+  "enc-mut-s43": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5344,
+    "ci95": [
+     0.5124,
+     0.5558
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5318,
+    "ci95": [
+     0.507,
+     0.5558
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5704,
+    "ci95": [
+     0.5151,
+     0.6285
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5398,
+    "ci95": [
+     0.5035,
+     0.5742
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.511,
+    "ci95": [
+     0.3841,
+     0.6562
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5184,
+    "ci95": [
+     0.4462,
+     0.5897
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.5792,
+    "ci95": [
+     0.5258,
+     0.6314
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5258,
+    "ci95": [
+     0.4956,
+     0.5554
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5302,
+    "ci95": [
+     0.4712,
+     0.5872
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5716,
+    "ci95": [
+     0.5243,
+     0.6175
+    ]
    }
   },
   "enc-mv-s42": {
@@ -836,6 +1325,16 @@
     "ci95": [
      0.4936,
      0.6108
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6274,
+    "ci95": [
+     0.5815,
+     0.673
     ]
    }
   },
@@ -929,6 +1428,220 @@
      0.417,
      0.536
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5927,
+    "ci95": [
+     0.5463,
+     0.6387
+    ]
+   }
+  },
+  "enc-mv1-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5836,
+    "ci95": [
+     0.5622,
+     0.6045
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.594,
+    "ci95": [
+     0.5698,
+     0.6181
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.5501,
+    "ci95": [
+     0.4897,
+     0.6073
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5923,
+    "ci95": [
+     0.5599,
+     0.626
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6912,
+    "ci95": [
+     0.5607,
+     0.8088
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.5148,
+    "ci95": [
+     0.4466,
+     0.5796
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6285,
+    "ci95": [
+     0.5718,
+     0.6813
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5851,
+    "ci95": [
+     0.5549,
+     0.6148
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5791,
+    "ci95": [
+     0.5208,
+     0.6365
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6158,
+    "ci95": [
+     0.5692,
+     0.6619
+    ]
+   }
+  },
+  "enc-mv1-s43": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.5735,
+    "ci95": [
+     0.552,
+     0.5952
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5914,
+    "ci95": [
+     0.5666,
+     0.614
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.4967,
+    "ci95": [
+     0.4381,
+     0.5563
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.5576,
+    "ci95": [
+     0.5223,
+     0.5925
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6324,
+    "ci95": [
+     0.5055,
+     0.7463
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.4513,
+    "ci95": [
+     0.3807,
+     0.5178
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6445,
+    "ci95": [
+     0.5924,
+     0.6959
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.5923,
+    "ci95": [
+     0.5628,
+     0.6206
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5153,
+    "ci95": [
+     0.4557,
+     0.5735
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6016,
+    "ci95": [
+     0.5538,
+     0.6489
+    ]
    }
   },
   "enc-pv": {
@@ -1020,6 +1733,16 @@
     "ci95": [
      0.4752,
      0.5971
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6343,
+    "ci95": [
+     0.5858,
+     0.6789
     ]
    }
   },
@@ -1113,6 +1836,16 @@
      0.4799,
      0.5959
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5735,
+    "ci95": [
+     0.526,
+     0.619
+    ]
    }
   },
   "enc-sig-all": {
@@ -1204,6 +1937,16 @@
     "ci95": [
      0.4691,
      0.5794
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5641,
+    "ci95": [
+     0.5181,
+     0.6092
     ]
    }
   },
@@ -1297,6 +2040,16 @@
      0.484,
      0.6026
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.572,
+    "ci95": [
+     0.5248,
+     0.6215
+    ]
    }
   },
   "enc-sig-lines": {
@@ -1388,6 +2141,16 @@
     "ci95": [
      0.4892,
      0.6035
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6112,
+    "ci95": [
+     0.5644,
+     0.6576
     ]
    }
   },
@@ -1481,6 +2244,16 @@
      0.4679,
      0.5847
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6018,
+    "ci95": [
+     0.5552,
+     0.6488
+    ]
    }
   },
   "enc-sig-rename": {
@@ -1573,6 +2346,16 @@
      0.4888,
      0.5952
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6002,
+    "ci95": [
+     0.5546,
+     0.6444
+    ]
    }
   },
   "length": {
@@ -1660,6 +2443,16 @@
     "n": 393,
     "shorter": 286,
     "longer": 86,
+    "balanced": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
     "balanced": 0.5,
     "ci95": [
      0.5,
@@ -1757,6 +2550,16 @@
      0.4583,
      0.5759
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5865,
+    "ci95": [
+     0.5377,
+     0.6354
+    ]
    }
   },
   "qwen-pv-juliet": {
@@ -1848,6 +2651,16 @@
     "ci95": [
      0.5398,
      0.6511
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5398,
+    "ci95": [
+     0.4887,
+     0.5899
     ]
    }
   },
@@ -1941,6 +2754,16 @@
      0.5011,
      0.6193
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.6026,
+    "ci95": [
+     0.553,
+     0.6492
+    ]
    }
   },
   "tfidf": {
@@ -2033,6 +2856,118 @@
      0.4124,
      0.5271
     ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.4817,
+    "ci95": [
+     0.4312,
+     0.5351
+    ]
+   }
+  },
+  "tfidf-mut": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.588,
+    "ci95": [
+     0.565,
+     0.6096
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.5574,
+    "ci95": [
+     0.5335,
+     0.583
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.7424,
+    "ci95": [
+     0.6887,
+     0.7937
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6958,
+    "ci95": [
+     0.6636,
+     0.7277
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.4237,
+    "ci95": [
+     0.2923,
+     0.5488
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.6641,
+    "ci95": [
+     0.6024,
+     0.7275
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6162,
+    "ci95": [
+     0.5586,
+     0.6717
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.579,
+    "ci95": [
+     0.551,
+     0.6081
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5168,
+    "ci95": [
+     0.461,
+     0.5744
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5823,
+    "ci95": [
+     0.5337,
+     0.629
+    ]
    }
   }
  },
@@ -2041,9 +2976,19 @@
    "enc-bal-ctrl-s42",
    "enc-bal-ctrl-s43",
    "enc-ettin-pv",
+   "enc-half-s42",
+   "enc-half-s43",
    "enc-mbert-pv",
    "enc-mix-s42",
    "enc-mix-s43",
+   "enc-mut-cur-s42",
+   "enc-mut-cur-s43",
+   "enc-mut-s42",
+   "enc-mut-s43",
+   "enc-mv-s42",
+   "enc-mv-s43",
+   "enc-mv1-s42",
+   "enc-mv1-s43",
    "enc-pv",
    "enc-pv-juliet",
    "enc-sig-all",
@@ -2055,18 +3000,28 @@
    "qwen-pv-juliet",
    "qwen-pv-juliet-shortcut"
   ],
-  "rho": 0.253,
+  "rho": 0.294,
   "ci95_over_models": [
-   -0.369,
-   0.809
+   -0.163,
+   0.675
   ],
   "primevul_test": {
    "enc-bal-ctrl-s42": 0.5074,
    "enc-bal-ctrl-s43": 0.6246,
    "enc-ettin-pv": 0.565,
+   "enc-half-s42": 0.465,
+   "enc-half-s43": 0.4166,
    "enc-mbert-pv": 0.6008,
    "enc-mix-s42": 0.6372,
    "enc-mix-s43": 0.6339,
+   "enc-mut-cur-s42": 0.557,
+   "enc-mut-cur-s43": 0.5246,
+   "enc-mut-s42": 0.4756,
+   "enc-mut-s43": 0.6031,
+   "enc-mv-s42": 0.5473,
+   "enc-mv-s43": 0.6305,
+   "enc-mv1-s42": 0.6181,
+   "enc-mv1-s43": 0.6103,
    "enc-pv": 0.5086,
    "enc-pv-juliet": 0.5854,
    "enc-sig-all": 0.5632,
@@ -2082,9 +3037,19 @@
    "enc-bal-ctrl-s42": 0.5811,
    "enc-bal-ctrl-s43": 0.5782,
    "enc-ettin-pv": 0.5763,
+   "enc-half-s42": 0.5824,
+   "enc-half-s43": 0.5265,
    "enc-mbert-pv": 0.5711,
    "enc-mix-s42": 0.5828,
    "enc-mix-s43": 0.5766,
+   "enc-mut-cur-s42": 0.5963,
+   "enc-mut-cur-s43": 0.5867,
+   "enc-mut-s42": 0.5518,
+   "enc-mut-s43": 0.5344,
+   "enc-mv-s42": 0.5736,
+   "enc-mv-s43": 0.5884,
+   "enc-mv1-s42": 0.5836,
+   "enc-mv1-s43": 0.5735,
    "enc-pv": 0.5838,
    "enc-pv-juliet": 0.5628,
    "enc-sig-all": 0.5268,
@@ -2213,6 +3178,18 @@
     "per_seed": [
      0.028,
      -0.0713
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "delta": 0.0062,
+    "ci95": [
+     -0.0343,
+     0.0486
+    ],
+    "per_seed": [
+     -0.0024,
+     0.0148
     ]
    }
   }

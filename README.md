@@ -75,11 +75,18 @@ deserialisation, secrets.
     - [More training pairs](tasks/memsafe/reports/megavul.md) (PrimeVul + MegaVul, 5,256
       pairs vs 1,881; 2 seeds): **no help by the pre-registered rule** (benchmark pooled
       +0.001 [−0.019, +0.023]). Half of PrimeVul is worse (−0.025 [−0.045, −0.005]), so the
-      curve rises to PrimeVul's size, then goes flat. Next: a CPU check of MegaVul's labels.
+      curve rises to PrimeVul's size, then goes flat. Only PrimeVul + the cleanly labelled
+      MegaVul pairs were tried next (see below); they don't help either.
     - [Synthetic bug pairs](tasks/memsafe/reports/mutations.md): one bug injected into real
       code by 11 mutators; 9,924 pairs, length direction balanced, 45/50 hand-checked as clear
-      bugs. TF-IDF trained on them alone scores 0.588 on the benchmark (post hoc). The
-      encoder job (short first, then PrimeVul) is built and waits for a go-ahead.
+      bugs. TF-IDF trained on them alone scores 0.588 on the benchmark (post hoc).
+    - [Synthetic-bug curriculum and clean MegaVul pairs](tasks/memsafe/reports/mutation_job.md)
+      (2 seeds each): **neither helps by the pre-registered rule.**
+      - Curriculum: +0.012 [−0.007, +0.030] (both seeds gain).
+      - Clean MegaVul: −0.001.
+      - The curriculum models tie TF-IDF trained on the synthetic bugs alone.
+      - Models trained only on real pairs get off-by-one loop bounds backwards; the
+        curriculum models catch them.
     - [Two-stage scoring](tasks/memsafe/reports/two_stage.md) (TF-IDF ranks, a model re-orders
       the top slice): no help.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.

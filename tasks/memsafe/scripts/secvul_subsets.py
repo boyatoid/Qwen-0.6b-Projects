@@ -4,7 +4,8 @@
 For every model scored on the benchmark (reports/scores/<name>_secvul.npy) this prints the
 length-balanced pair accuracy (metrics.pair_len_balanced, 95% CI as in length_balanced_pairs.py):
   - on all pairs, on pairs from projects seen in PrimeVul train and from unseen projects,
-    and per memsafe class (pre-registered as "also report"; nothing here selects a model);
+    per memsafe class, and on pairs whose commit has no other pair (one_fn_commit)
+    (pre-registered as "also report"; nothing here selects a model);
   - question 3 of PLAN.md: the Spearman correlation, over the fine-tuned models, between
     the benchmark's balanced accuracy and PrimeVul test's (reports/length_balanced_pairs.json),
     with a bootstrap CI over models (reported only);
@@ -15,6 +16,7 @@ length-balanced pair accuracy (metrics.pair_len_balanced, 95% CI as in length_ba
   python3 tasks/memsafe/scripts/secvul_subsets.py --out tasks/memsafe/reports/secvul_subsets.json
 """
 import argparse
+import collections
 import glob
 import json
 import os
@@ -31,7 +33,7 @@ TASK = os.path.dirname(HERE)
 SCORES = os.path.join(TASK, "reports", "scores")
 BENCH = os.path.join(TASK, "data", "processed", "secvul", "pairs.jsonl")
 PV_BAL = os.path.join(TASK, "reports", "length_balanced_pairs.json")
-BASELINES = {"tfidf", "length"}
+BASELINES = {"tfidf", "length", "tfidf-mut"}  # tfidf-mut: mutation_baseline.py, not fine-tuned
 
 
 def vuln(s):
@@ -66,6 +68,10 @@ def main():
                "cve_2023_2024": [k for k, (v, _) in enumerate(pairs) if (rows[v]["cve_year"] or 0) >= 2023]}
     for c in sorted({rows[v]["label"] for v, _ in pairs}):
         subsets[f"class:{c}"] = [k for k, (v, _) in enumerate(pairs) if rows[v]["label"] == c]
+    # Added last so the earlier subsets keep their bootstrap draws. A pair whose commit has no
+    # other pair in the benchmark: the cleaner-label slice (reports/megavul.md, label check).
+    per_commit = collections.Counter(rows[v]["commit_id"] for v, _ in pairs)
+    subsets["one_fn_commit"] = [k for k, (v, _) in enumerate(pairs) if per_commit[rows[v]["commit_id"]] == 1]
 
     names = sorted(os.path.basename(p)[:-len("_secvul.npy")] for p in glob.glob(os.path.join(SCORES, "*_secvul.npy")))
     res = {"subset_pairs": {k: len(v) for k, v in subsets.items()}, "models": {}}

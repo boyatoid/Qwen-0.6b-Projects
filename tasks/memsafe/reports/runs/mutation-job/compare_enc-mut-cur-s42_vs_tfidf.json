@@ -1,0 +1,47 @@
+[
+ {
+  "a": "tfidf",
+  "b": "enc-mut-cur-s42",
+  "mcnemar": {
+   "only_a_right": 826,
+   "only_b_right": 217,
+   "p": 3.7584761323546675e-84
+  },
+  "auc": {
+   "diff": -0.0483,
+   "ci95": [
+    -0.0757,
+    -0.0225
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.0719,
+   "ci95": [
+    -0.1066,
+    -0.0409
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.1167,
+   "ci95": [
+    0.0333,
+    0.2042
+   ],
+   "p_diff_le_0": 0.004,
+   "verdict": "B better"
+  },
+  "pair_acc_len_balanced": {
+   "diff": 0.0912,
+   "ci95": [
+    -0.0615,
+    0.2388
+   ],
+   "p_diff_le_0": 0.1345,
+   "verdict": "not resolved"
+  }
+ }
+]

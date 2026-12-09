@@ -12,6 +12,8 @@ Two variants: mutation pairs only, and mutation pairs plus twice as many random 
 train safe functions (the negatives train_qwen.py --train mutations samples).
 
   python3 tasks/memsafe/scripts/mutation_baseline.py
+  --save-scores DIR also writes the mutations-only model's scores as DIR/tfidf-mut_{mutvalid,secvul,test}.npy
+  (P(vulnerable), row order of each file), so paired tests can compare it with the encoders.
 """
 import argparse
 import collections
@@ -50,6 +52,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--data", default=DATA)
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--save-scores", default=None, metavar="DIR")
     a = ap.parse_args()
     tr = load(os.path.join(a.data, "mutations/train.jsonl"))
     va = load(os.path.join(a.data, "mutations/valid.jsonl"))
@@ -64,6 +67,8 @@ def main():
         rng = np.random.default_rng(0)
         r = {}
         s, _ = B.score_tfidf(vec, clf, va)
+        if a.save_scores and name == "mutations_only":
+            np.save(os.path.join(a.save_scores, "tfidf-mut_mutvalid.npy"), s.astype(np.float32))
         P = M.pairs_of(va)
         acc = M.pair_len_balanced(s, P, M.len_groups(va, P))[1]
         by = collections.defaultdict(list)
@@ -73,6 +78,9 @@ def main():
                                 "per_mutator": {k: [round(float(np.mean(x)), 3), len(x)] for k, x in sorted(by.items())}}
         for e, rows_e in evals.items():
             s, _ = B.score_tfidf(vec, clf, rows_e)
+            if a.save_scores and name == "mutations_only":
+                np.save(os.path.join(a.save_scores, f"tfidf-mut_{'test' if e == 'primevul_test' else e}.npy"),
+                        s.astype(np.float32))
             r[e] = balanced(s, rows_e, rng)
         names = np.array(vec.get_feature_names_out())
         w = -clf.coef_[list(clf.classes_).index("safe")]

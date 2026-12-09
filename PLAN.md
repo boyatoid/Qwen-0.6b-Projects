@@ -453,6 +453,24 @@ The original Phase 1 spec:
         pairs in one stage;
       - neither helps → the mutants are too crude for the encoder; measure GLM 5.3 on the
         benchmark before any distillation.
+  - **Result** ([`reports/mutation_job.md`](tasks/memsafe/reports/mutation_job.md); job
+    `memsafe-encoder-mutation` v1, all 6 runs `rc=0`, 2 h 25 min):
+    - **Neither helps by the rule.**
+      - Curriculum: pooled +0.012 [−0.007, +0.030]; both seeds gain (+0.015, +0.009), but
+        the CI includes 0.
+      - Clean MegaVul: −0.001 [−0.018, +0.015].
+    - Synthetic only: passes bar 1 (0.552 / 0.534) but is below control, −0.037
+      [−0.060, −0.014]. It also trails TF-IDF trained on the same synthetic bugs by −0.045.
+      Its second (all-lengths) epoch overfits the synthetic bugs, so both seeds kept epoch 1.
+    - Curriculum vs `tfidf-mut` on the benchmark: +0.004 [−0.024, +0.030], a tie.
+    - Held-out synthetic bugs: curriculum 0.88–0.90; real-data-only models (controls included)
+      0.59–0.67. Those get `<` → `<=` loop bounds backwards (right on 1–13% of pairs).
+    - Post hoc: the curriculum gains on oob, +0.034 [+0.009, +0.059], where 59% of the
+      synthetic bugs are.
+    - Bar 2 still fails for every run.
+    - Branch taken: **neither helps → measure GLM 5.3 on the benchmark** (and a CPU score
+      combination with `tfidf-mut`). Fixing stage 1 (one synthetic epoch, mixed with real
+      pairs, more int_overflow/double_free mutators) is the GPU option, if the user wants it.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

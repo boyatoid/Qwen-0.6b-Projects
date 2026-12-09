@@ -1,0 +1,45 @@
+[17:37:04] device cuda: Tesla T4 cap=(7, 5) -> torch.float16
+[17:37:07] mutations: 9,217 synthetic pairs; negatives from 168,460 PrimeVul train safe functions; no real vulnerable function
+[17:37:08] train pool: PrimeVul 9217 pairs + 0 unpaired vulnerable + 18434/168460 safe per epoch; Juliet[-] 0 vulnerable + 0 safe per epoch
+[17:37:08] eval: valid 23562 rows (335 vulnerable), test 24502 (310), per-epoch selection subset 3604
+[17:37:08] class weights safe=1.00 oob=0.67 uaf=1.24 double_free=4.65 null_deref=1.29 int_overflow=1.81
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 7871.26it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: microsoft/unixcoder-base
+Key                        | Status     | 
+---------------------------+------------+-
+pooler.dense.bias          | UNEXPECTED | 
+pooler.dense.weight        | UNEXPECTED | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[17:37:15] trainable 125,934,342 / 125,934,342 (100.00%)
+[17:37:21] short-first epoch 1 (<= 1000 chars): 5,061 pairs, 0 unpaired vulnerable, 10,122 negatives
+[17:37:54] short-first: 97 steps in epoch 1, 373 in each later epoch
+[17:37:54] 97 optimizer steps/epoch x 2 epochs; ~3.47M tokens/epoch
+[17:39:56] ep 1 step 67/97 ce=0.9545 pair=0.6253 lr=1.95e-05 20,124 tok/s, peak 5.4 GiB, epoch ETA 0m54s
+[17:40:51] ep 1 step 97/97 ce=0.8628 pair=0.5495 lr=1.87e-05 20,110 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[17:41:30] epoch 1/2: {'epoch': 1, 'ce': 0.8628, 'pair': 0.5495, 'val_auc': 0.5921, 'val_pair_acc': 0.5948, 'val_pair_bal': 0.5707, 'minutes': 3.6}
+[17:43:30] ep 2 step 61/373 ce=0.6630 pair=0.2869 lr=1.58e-05 18,335 tok/s, peak 5.4 GiB, epoch ETA 10m15s
+[17:45:31] ep 2 step 121/373 ce=0.6041 pair=0.2595 lr=1.20e-05 18,219 tok/s, peak 5.4 GiB, epoch ETA 8m22s
+[17:47:32] ep 2 step 181/373 ce=0.5909 pair=0.2425 lr=7.80e-06 18,163 tok/s, peak 5.4 GiB, epoch ETA 6m24s
+[17:49:34] ep 2 step 241/373 ce=0.5675 pair=0.2261 lr=4.00e-06 18,158 tok/s, peak 5.4 GiB, epoch ETA 4m24s
+[17:51:35] ep 2 step 301/373 ce=0.5580 pair=0.2165 lr=1.25e-06 18,140 tok/s, peak 5.4 GiB, epoch ETA 2m24s
+[17:53:35] ep 2 step 361/373 ce=0.5583 pair=0.2130 lr=3.55e-08 18,129 tok/s, peak 5.4 GiB, epoch ETA 0m24s
+[17:53:59] ep 2 step 373/373 ce=0.5572 pair=0.2125 lr=0.00e+00 18,115 tok/s, peak 5.4 GiB, epoch ETA 0m00s
+[17:54:38] epoch 2/2: {'epoch': 2, 'ce': 0.5572, 'pair': 0.2125, 'val_auc': 0.6257, 'val_pair_acc': 0.5688, 'val_pair_bal': 0.5004, 'minutes': 13.1}
+[17:54:38] restored best epoch 1 (select=0.5713)
+[17:55:56]   scoring valid: 36% (69,382 tok/s, ETA 1m46s)
+[17:56:56]   scoring valid: 70% (66,921 tok/s, ETA 0m52s)
+[17:59:10]   scoring test: 33% (69,793 tok/s, ETA 2m01s)
+[18:00:10]   scoring test: 63% (67,098 tok/s, ETA 1m09s)
+[18:01:11]   scoring test: 95% (66,539 tok/s, ETA 0m10s)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.58it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.58it/s]
+[18:01:42] TEST enc-mut-s43: auc=0.6206 [0.5945, 0.6459] ap=0.0165 pair_bal=0.6031 [0.5046, 0.6988] pair_acc=0.6021 [0.5396, 0.6604] f1=0.0356 recall@5%=0.0548 type_macro_f1=0.204
+[18:01:42] bar (reports/baselines.md): length-balanced pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374
+[18:01:42] wrote /kaggle/working/outputs/enc-mut-s43
