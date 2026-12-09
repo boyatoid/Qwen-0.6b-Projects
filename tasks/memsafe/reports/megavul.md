@@ -115,6 +115,31 @@ That check runs on CPU:
 
 No GPU step is taken before the user agrees.
 
+## Label check (post hoc, CPU; the pre-registered follow-up)
+
+A function changed by a fix commit is not always the buggy one. PrimeVul labels a function only
+if it's the single function the commit changed, or the one the NVD entry names. MegaVul labels
+every function the commit changed.
+
+| training pairs | pairs | from commits that changed 1 function | ≥ 3 functions | ≥ 10 functions | median changed lines |
+|---|---|---|---|---|---|
+| PrimeVul train | 1,881 | 89% | 4% | 1% | 6 |
+| MegaVul (ours) | 3,375 | 40% | 41% | 10% | 4 |
+
+So about 60% of the MegaVul pairs (about 2,000) come from multi-function commits, where many
+of the changed functions are likely collateral edits rather than the bug. Only about 1,350
+MegaVul pairs are labelled the way PrimeVul's are. This fits the flat curve: the extra pairs
+are mostly noisy, so they add little.
+
+**The benchmark has the same mix:** 29% of its pairs come from 1-function commits and 57%
+from commits that changed 3 or more. Models score a little higher on the 1-function pairs:
+- enc-bal-ctrl-s42: 0.630 vs 0.567;
+- enc-mv-s42: 0.627 vs 0.556.
+
+The other runs show no gap or the reverse (qwen-pv 0.586 vs 0.607), so the evidence is mixed.
+If many multi-function pairs are mislabelled, the benchmark has a ceiling well below 1, and
+real gains are harder to see on it.
+
 ## Files
 
 - `reports/runs/enc-{mv,half}-s4{2,3}/` (metrics, logs)

@@ -403,6 +403,11 @@ The original Phase 1 spec:
     half < control" → check MegaVul's labels and its fit to PrimeVul on CPU (multi-function
     fix commits, PrimeVul-trained models' scores on MegaVul pairs, a hand sample) before
     using it further. No GPU step until the user agrees.
+  - **Label check done** (CPU): 60% of MegaVul pairs come from commits that changed several
+    functions (PrimeVul train: 11%), so most extra pairs are likely noisy. Only about 1,350
+    are labelled as PrimeVul's are. The benchmark is 71% multi-function too. Proposal: one
+    encoder job on PrimeVul + the 1-function-commit MegaVul pairs (2 seeds, about 2.5
+    GPU-hours), with the same pre-registered rule.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it
