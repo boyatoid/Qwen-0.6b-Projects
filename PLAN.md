@@ -368,8 +368,10 @@ The original Phase 1 spec:
       in PrimeVul train are dropped.
     - CVEs up to 2022 only, so the benchmark's 2023-2024 pairs (1,084) are later than all
       training data.
-    - GPL-3.0: local training is fine; shipping weights trained on it is a licence question to
-      settle before release.
+    - GPL-3.0. The user's decision (Dec 9): the models will always be open source and never
+      sold (made private if they prove dangerous), so training on GPL data is acceptable.
+      Releasing MegaVul-trained weights under GPL-3.0 (or a compatible licence) with MegaVul
+      credited keeps this clear of the open question of whether weights are derived works.
   - **Data notebook** `memsafe_data_combined.ipynb` (CPU): builds PrimeVul + Juliet + the
     benchmark + MegaVul once on Kaggle, each checked against its committed manifest. Training
     notebooks attach its output (`--kernel`) and re-check the sha256s.
