@@ -223,6 +223,11 @@ def main():
                     help="curriculum: in epoch 1 keep only training units whose (vulnerable) "
                          "function has at most N chars, negatives drawn from safe functions of at "
                          "most N chars at the same ratio; every later epoch uses everything")
+    ap.add_argument("--verified-pairs", nargs="+", default=None,
+                    help="jsonl files from verify_pairs.py: drop every training pair (both sides) "
+                         "whose verdict is not in --verified-keep; pairs not in the files stay")
+    ap.add_argument("--verified-keep", default="yes,too_long",
+                    help="comma-separated verdicts to keep with --verified-pairs")
     ap.add_argument("--train-frac", type=float, default=1.0,
                     help="keep this fraction of the vulnerable training units (pairs and unpaired "
                          "vulnerable functions), drawn once with seed 1000+--seed; every safe "
@@ -342,6 +347,20 @@ def main():
         pv_tr = mu + [x for x in pv_tr if x["target"] == 0 and not x["pair_id"]]
         log(f"mutations: {len(mu) // 2:,} synthetic pairs; negatives from {len(pv_tr) - len(mu):,} "
             f"PrimeVul train safe functions; no real vulnerable function")
+    if a.verified_pairs:  # cleaned labels: keep the pairs an LLM check confirmed (PLAN.md, next round)
+        keep_v = set(a.verified_keep.split(","))
+        verdict = {}
+        for vp in a.verified_pairs:
+            with open(vp, encoding="utf-8") as f:
+                for line in f:
+                    d = json.loads(line)
+                    verdict[d["pair_id"]] = d["verdict"]
+        drop = {x["pair_id"] for x in pv_tr if x["pair_id"] and x["pair_id"] in verdict
+                and verdict[x["pair_id"]] not in keep_v}
+        n_p = len({x["pair_id"] for x in pv_tr if x["pair_id"]})
+        pv_tr = [x for x in pv_tr if x["pair_id"] not in drop]
+        log(f"--verified-pairs: dropped {len(drop):,} of {n_p:,} training pairs (kept verdicts {sorted(keep_v)}; "
+            f"{sum(1 for x in pv_tr if x['pair_id'] and x['pair_id'] not in verdict) // 2:,} kept pairs were not checked)")
     va = load(a.data, "primevul/valid.jsonl")
     te = load(a.data, "primevul/test.jsonl")
     ju_tr, ju_va = [], []

@@ -1,0 +1,23 @@
+{
+ "name": "secvul-pilot40",
+ "data": "data/processed/secvul/pairs.jsonl",
+ "model": "z-ai/glm-5.3",
+ "prompt_version": "verify-v1",
+ "seed": 0,
+ "pairs": 40,
+ "verdicts": {
+  "yes": 14,
+  "unclear": 1,
+  "no": 24,
+  "too_long": 1
+ },
+ "detectable_yes": 12,
+ "new_calls": 39,
+ "tokens_in": 44265,
+ "tokens_out": 3225,
+ "cost_usd_upper_bound": 0.0301,
+ "stopped_by_budget": false,
+ "n_errors": 0,
+ "errors": [],
+ "minutes": 0.3
+}

@@ -1,0 +1,246 @@
+{
+ "judge": "hand (blind to GLM), Dec 10",
+ "order": "verify_pairs.py seed 0, first 40",
+ "pairs": [
+  {
+   "k": 0,
+   "pair_id": "sv-15278",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 1,
+   "pair_id": "sv-17523",
+   "verdict": "unclear",
+   "note": ""
+  },
+  {
+   "k": 2,
+   "pair_id": "sv-13896",
+   "verdict": "no",
+   "note": "rename"
+  },
+  {
+   "k": 3,
+   "pair_id": "sv-16984",
+   "verdict": "no",
+   "note": "int->size_t API sweep"
+  },
+  {
+   "k": 4,
+   "pair_id": "sv-2345",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 5,
+   "pair_id": "sv-13858",
+   "verdict": "no",
+   "note": "rename"
+  },
+  {
+   "k": 6,
+   "pair_id": "sv-2146",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 7,
+   "pair_id": "sv-14320",
+   "verdict": "no",
+   "note": "adapts to API change; free is elsewhere"
+  },
+  {
+   "k": 8,
+   "pair_id": "sv-21259",
+   "verdict": "no",
+   "note": "const ref"
+  },
+  {
+   "k": 9,
+   "pair_id": "sv-2964",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 10,
+   "pair_id": "sv-22991",
+   "verdict": "no",
+   "note": "not memory"
+  },
+  {
+   "k": 11,
+   "pair_id": "sv-21354",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 12,
+   "pair_id": "sv-16580",
+   "verdict": "no",
+   "note": "int->size_t sweep"
+  },
+  {
+   "k": 13,
+   "pair_id": "sv-17541",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 14,
+   "pair_id": "sv-21314",
+   "verdict": "unclear",
+   "note": ""
+  },
+  {
+   "k": 15,
+   "pair_id": "sv-5157",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 16,
+   "pair_id": "sv-20208",
+   "verdict": "no",
+   "note": "print string; check elsewhere"
+  },
+  {
+   "k": 17,
+   "pair_id": "sv-24030",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 18,
+   "pair_id": "sv-18765",
+   "verdict": "no",
+   "note": "API update"
+  },
+  {
+   "k": 19,
+   "pair_id": "sv-16603",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 20,
+   "pair_id": "sv-16819",
+   "verdict": "no",
+   "note": "return type"
+  },
+  {
+   "k": 21,
+   "pair_id": "sv-2879",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 22,
+   "pair_id": "sv-23037",
+   "verdict": "no",
+   "note": "thread checker"
+  },
+  {
+   "k": 23,
+   "pair_id": "sv-5418",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 24,
+   "pair_id": "sv-9852",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 25,
+   "pair_id": "sv-24932",
+   "verdict": "no",
+   "note": "signature"
+  },
+  {
+   "k": 26,
+   "pair_id": "sv-2168",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 27,
+   "pair_id": "sv-9801",
+   "verdict": "no",
+   "note": "refactor; fix elsewhere"
+  },
+  {
+   "k": 28,
+   "pair_id": "sv-1732",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 29,
+   "pair_id": "sv-16671",
+   "verdict": "no",
+   "note": "size_t sweep"
+  },
+  {
+   "k": 30,
+   "pair_id": "sv-14362",
+   "verdict": "no",
+   "note": "adapts to API change"
+  },
+  {
+   "k": 31,
+   "pair_id": "sv-17237",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 32,
+   "pair_id": "sv-1971",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 33,
+   "pair_id": "sv-18257",
+   "verdict": "no",
+   "note": "test code"
+  },
+  {
+   "k": 34,
+   "pair_id": "sv-16659",
+   "verdict": "no",
+   "note": "size_t sweep"
+  },
+  {
+   "k": 35,
+   "pair_id": "sv-18174",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 36,
+   "pair_id": "sv-16963",
+   "verdict": "no",
+   "note": "size_t sweep"
+  },
+  {
+   "k": 37,
+   "pair_id": "sv-3044",
+   "verdict": "yes",
+   "note": ""
+  },
+  {
+   "k": 38,
+   "pair_id": "sv-14799",
+   "verdict": "no",
+   "note": "signature"
+  },
+  {
+   "k": 39,
+   "pair_id": "sv-14863",
+   "verdict": "no",
+   "note": "signature"
+  }
+ ]
+}

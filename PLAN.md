@@ -605,6 +605,11 @@ The original Phase 1 spec:
     - Caveat to state: an LLM's "yes" may favour obvious bugs, which models also find easier,
       so a higher score on "yes" pairs is partly selection. The "no" subset's score near 0.5
       is the cleaner evidence of label noise.
+    - **Result** ([reports/label_ceiling.md](tasks/memsafe/reports/label_ceiling.md)): GLM agrees
+      with the blind hand check on 36/39 pairs (92%). Only 1,159 pairs (44%) are real in-function
+      memory fixes (77% of 1-function commits, 31% of multi-function ones), so the full
+      benchmark's ceiling is about 0.72. On confirmed pairs the best models reach 0.65–0.68, so
+      most of the gap is still the models. Doubtful pairs score 0.55–0.62, not 0.5. $2.36.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

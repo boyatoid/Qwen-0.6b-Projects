@@ -1,0 +1,23 @@
+{
+ "name": "secvul-v1",
+ "data": "data/processed/secvul/pairs.jsonl",
+ "model": "z-ai/glm-5.3",
+ "prompt_version": "verify-v1",
+ "seed": 0,
+ "pairs": 2640,
+ "verdicts": {
+  "yes": 1159,
+  "unclear": 4,
+  "no": 1446,
+  "too_long": 31
+ },
+ "detectable_yes": 1013,
+ "new_calls": 2570,
+ "tokens_in": 3431068,
+ "tokens_out": 276042,
+ "cost_usd_upper_bound": 2.3623,
+ "stopped_by_budget": false,
+ "n_errors": 0,
+ "errors": [],
+ "minutes": 17.6
+}

@@ -92,6 +92,18 @@ def commit_messages(parquet):
     return {f"sv-{int(r['idx'])}": (r["commit_message"] or "") for r in t}
 
 
+def commit_messages_jsonl(path):
+    """A raw jsonl with commit_id and commit_message (raw PrimeVul): commit_id -> message."""
+    out = {}
+    if path and os.path.exists(path):
+        for l in open(path, encoding="utf-8"):
+            r = json.loads(l)
+            m = (r.get("commit_message") or "").strip()
+            if r.get("commit_id") and m and m != "None":
+                out.setdefault(r["commit_id"], m)
+    return out
+
+
 def make_diff(before, after):
     d = difflib.unified_diff(before.splitlines(), after.splitlines(), "before", "after", lineterm="", n=3)
     return "\n".join(list(d)[2:])
@@ -129,6 +141,7 @@ def main():
     ap.add_argument("--pairs", type=int, default=None, help="first N pairs of the shuffled order")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--parquet", default=None, help="SecVulEval parquet, for commit messages")
+    ap.add_argument("--commit-jsonl", default=None, help="raw jsonl with commit_id + commit_message (PrimeVul)")
     ap.add_argument("--msg-chars", type=int, default=1500)
     ap.add_argument("--max-chars", type=int, default=24000)
     ap.add_argument("--max-diff-chars", type=int, default=12000)
@@ -151,12 +164,13 @@ def main():
     if a.pairs:
         pairs = pairs[:a.pairs]
     msgs = commit_messages(a.parquet)
+    by_commit = commit_messages_jsonl(a.commit_jsonl)
 
     jobs = []
     for pid, v, f in pairs:
         before, after = v["func"], f["func"]
         diff = make_diff(before, after)
-        msg = (msgs.get(pid) or "").strip()
+        msg = (msgs.get(pid) or by_commit.get(v.get("commit_id")) or "").strip()
         msg_s = f"\n\nCommit message (may be cut short):\n{msg[:a.msg_chars]}" if msg else ""
         if len(before) > a.max_chars or len(diff) > a.max_diff_chars:
             jobs.append((pid, v, None, None))

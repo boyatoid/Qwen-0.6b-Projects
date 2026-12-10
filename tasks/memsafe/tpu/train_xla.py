@@ -77,6 +77,8 @@ def parse(argv=None):
                              "primevul+megavul1", "mutations"])
     ap.add_argument("--short-first", type=int, default=0)
     ap.add_argument("--train-frac", type=float, default=1.0)
+    ap.add_argument("--verified-pairs", nargs="+", default=None)
+    ap.add_argument("--verified-keep", default="yes,too_long")
     ap.add_argument("--juliet-variant", default="clean", choices=["clean", "shortcut"])
     ap.add_argument("--juliet-cap", type=float, default=1.0)
     ap.add_argument("--neg-ratio", type=float, default=8.0)
@@ -169,6 +171,20 @@ def train(a, index=0):
         pv_tr = mu + [x for x in pv_tr if x["target"] == 0 and not x["pair_id"]]
         log(f"mutations: {len(mu) // 2:,} synthetic pairs; negatives from {len(pv_tr) - len(mu):,} "
             f"PrimeVul train safe functions; no real vulnerable function")
+    if a.verified_pairs:  # cleaned labels: keep the pairs an LLM check confirmed (PLAN.md, next round)
+        keep_v = set(a.verified_keep.split(","))
+        verdict = {}
+        for vp in a.verified_pairs:
+            with open(vp, encoding="utf-8") as f:
+                for line in f:
+                    d = json.loads(line)
+                    verdict[d["pair_id"]] = d["verdict"]
+        drop = {x["pair_id"] for x in pv_tr if x["pair_id"] and x["pair_id"] in verdict
+                and verdict[x["pair_id"]] not in keep_v}
+        n_p = len({x["pair_id"] for x in pv_tr if x["pair_id"]})
+        pv_tr = [x for x in pv_tr if x["pair_id"] not in drop]
+        log(f"--verified-pairs: dropped {len(drop):,} of {n_p:,} training pairs (kept verdicts {sorted(keep_v)}; "
+            f"{sum(1 for x in pv_tr if x['pair_id'] and x['pair_id'] not in verdict) // 2:,} kept pairs were not checked)")
     va = load(a.data, "primevul/valid.jsonl")
     te = load(a.data, "primevul/test.jsonl")
     ju_tr, ju_va = [], []
