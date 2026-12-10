@@ -567,6 +567,25 @@ The original Phase 1 spec:
     - Post hoc: Qwen (2 plain runs) beats the encoder (2 plain runs) by +0.031 [+0.009,
       +0.055] on the benchmark. The tfidf-mut blend gain does not replicate on the new Qwen run
       (−0.012). Rank agreement between the benchmarks is now +0.435 over 28 models.
+- **Next round (Dec 10, user: "do 1-5, pause on anything before uploading to Kaggle"):**
+  ensembles, a label-ceiling check, cleaned training labels, a Qwen3-1.7B size test and wider
+  input. Every Kaggle step waits for the user.
+  - **Ensembles of the trained models** (CPU, written before any ensemble score is computed).
+    Each ensemble is the plain mean of its members' percentile ranks within a split
+    (`combine_scores.py --members`). Members are fixed by rule, not by benchmark score:
+    - `ens-qwen`: every Qwen run trained on real PrimeVul data (`qwen-pv`, `qwen-pv-juliet`,
+      `qwen-pv-juliet-shortcut`, `qwen-ctrl-s42`, `qwen-mut-cur-s42`). Not `qwen-mut-s42`
+      (synthetic bugs only).
+    - `ens-enc`: every fine-tuned encoder trained on all of PrimeVul (`enc-pv`, `enc-pv-juliet`,
+      `enc-mbert-pv`, `enc-ettin-pv`, `enc-bal-ctrl-s42/s43`, `enc-mix-s42/s43`,
+      `enc-sig-ctrl/matched/rename/lines/all`, `enc-mut-cur-s42/s43`, `enc-mv-s42/s43`,
+      `enc-mv1-s42/s43`). Not `enc-half-*` or `enc-mut-s42/s43`.
+    - `ens-all`: 0.5 × pct(`ens-qwen`) + 0.5 × pct(`ens-enc`).
+    - **Primary:** benchmark Δ length-balanced pair accuracy, `ens-qwen` − `qwen-ctrl-s42`
+      (the best single model, picked on the benchmark, so the comparison is conservative).
+      "Helps" only if the paired-bootstrap CI excludes 0.
+    - Secondary, same test: `ens-enc` − `enc-mut-cur-s42` (best encoder) and `ens-all` −
+      `qwen-ctrl-s42`. Reported: PrimeVul test against TF-IDF (bar 2), the subsets, AUC.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it
