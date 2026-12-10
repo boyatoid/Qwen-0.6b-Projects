@@ -1,0 +1,24 @@
+{
+ "name": "megavul-train-v1",
+ "data": "data/processed/megavul/train.jsonl",
+ "model": "z-ai/glm-5.3",
+ "prompt_version": "verify-v1",
+ "seed": 0,
+ "pairs": 3375,
+ "verdicts": {
+  "no": 1277,
+  "yes": 2073,
+  "too_long": 18,
+  "unclear": 6,
+  "unparsed": 1
+ },
+ "detectable_yes": 1952,
+ "new_calls": 3357,
+ "tokens_in": 4623764,
+ "tokens_out": 530381,
+ "cost_usd_upper_bound": 3.3577,
+ "stopped_by_budget": false,
+ "n_errors": 0,
+ "errors": [],
+ "minutes": 25.1
+}

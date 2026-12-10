@@ -618,7 +618,9 @@ The original Phase 1 spec:
     - `qwen-clean-s42` (notebook `memsafe_qwen_next.ipynb`): drops the PrimeVul training pairs
       GLM did not confirm (`--verified-pairs reports/runs/verify/primevul-train-v1.jsonl`, keeps
       yes and too_long; unpaired rows untouched). GLM confirmed 1,383 of 1,881 pairs, said no to
-      427, and 63 were too long to check, so the run drops 435 pairs (23%; $2.08). Secondary: the same test on the confirmed
+      427, and 63 were too long to check, so the run drops 435 pairs (23%; $2.08). The same check
+      on MegaVul's 3,375 pairs ($3.36) confirmed 2,073 (61%), rejected 1,277, 18 too long; no
+      run uses them yet. Secondary: the same test on the confirmed
       benchmark pairs (`secvul-verified`).
     - `qwen-long4k-s42` (same notebook): 4,096-token windows, stride 3,584, so most functions are
       read whole. Secondary: the pairs whose longer side is over 6,500 characters (218 pairs,
