@@ -129,6 +129,31 @@ RUNS = {
         ("score-mv-qwen-mut-cur-s42", "--run {OUT}/qwen-mut-cur-s42 --data {PROC}/mutations/valid.jsonl "
                                       "--out {OUT}/scores/qwen-mut-cur-s42_mutvalid.npy"),
     ],
+    # next round (PLAN.md, "Next round"): the qwen-ctrl-s42 recipe with one change each; the
+    # control's committed benchmark scores are the comparator. Qwen settings of qwen-ctrl-s42.
+    "qwen-next": [
+        ("qwen-clean-s42", "--train primevul --epochs 2 --select balanced --seed 42 "
+                           "--tokens-per-batch 16384 --eval-tokens-per-batch 32768 "
+                           "--verified-pairs tasks/memsafe/reports/runs/verify/primevul-train-v1.jsonl"),
+        ("qwen-long4k-s42", "--train primevul --epochs 2 --select balanced --seed 42 "
+                            "--tokens-per-batch 16384 --eval-tokens-per-batch 32768 --max-len 4096 --stride 3584"),
+        ("score-qwen-clean-s42", "--run {OUT}/qwen-clean-s42 --data {PROC}/secvul/pairs.jsonl "
+                                 "--out {OUT}/scores/qwen-clean-s42_secvul.npy"),
+        ("score-qwen-long4k-s42", "--run {OUT}/qwen-long4k-s42 --data {PROC}/secvul/pairs.jsonl "
+                                  "--out {OUT}/scores/qwen-long4k-s42_secvul.npy"),
+    ],
+    # does size help? Qwen3-1.7B vs Qwen3-0.6B, both 1 epoch of the same recipe (2 epochs of 1.7B
+    # would not fit a 12 h session); final PrimeVul eval on a fixed subset (8,000 safe) to save time
+    "qwen-size": [
+        ("qwen17-s42", "--model Qwen/Qwen3-1.7B --train primevul --epochs 1 --select balanced --seed 42 "
+                       "--tokens-per-batch 8192 --tokens-per-step 32768 --eval-tokens-per-batch 8192 --eval-limit 8000"),
+        ("qwen06-1ep-s42", "--train primevul --epochs 1 --select balanced --seed 42 "
+                           "--tokens-per-batch 16384 --tokens-per-step 32768 --eval-tokens-per-batch 32768 --eval-limit 8000"),
+        ("score-qwen06-1ep-s42", "--run {OUT}/qwen06-1ep-s42 --data {PROC}/secvul/pairs.jsonl "
+                                 "--out {OUT}/scores/qwen06-1ep-s42_secvul.npy"),
+        ("score-qwen17-s42", "--run {OUT}/qwen17-s42 --data {PROC}/secvul/pairs.jsonl "
+                             "--out {OUT}/scores/qwen17-s42_secvul.npy"),
+    ],
 }
 # paired comparisons run after the full notebook: (A, B) -> "does B beat A?"
 COMPARISONS = {
@@ -154,10 +179,12 @@ COMPARISONS = {
     # PrimeVul test; the pre-registered endpoint (SecVulEval benchmark) runs in its own cell
     "qwen-mutation": [("qwen-ctrl-s42", "qwen-mut-cur-s42"), ("tfidf", "qwen-mut-cur-s42"),
                       ("tfidf", "qwen-ctrl-s42"), ("length", "qwen-mut-cur-s42")],
+    "qwen-next": [("tfidf", "qwen-clean-s42"), ("tfidf", "qwen-long4k-s42")],
+    "qwen-size": [("qwen06-1ep-s42", "qwen17-s42"), ("tfidf", "qwen17-s42")],
 }
 # extra data sets a mode needs (memsafe_data_combined / memsafe_data_mutations outputs)
 NEED_EXTRA = {"megavul": ["megavul", "secvul"], "mutation": ["megavul", "secvul", "mutations"],
-              "qwen-mutation": ["secvul", "mutations"]}
+              "qwen-mutation": ["secvul", "mutations"], "qwen-next": ["secvul"], "qwen-size": ["secvul"]}
 TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6B memory-bug classifier",
          "encoder": "UniXcoder-base (125M) encoder tier",
          "bases": "encoder bases: ModernBERT-base vs Ettin-150m",
@@ -165,12 +192,15 @@ TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6
          "mixed": "UniXcoder mixed negatives vs control, 2 seeds, length-balanced selection",
          "megavul": "UniXcoder with MegaVul pairs added, and a half-data point, 2 seeds",
          "mutation": "UniXcoder on synthetic bug pairs (short first), then PrimeVul; and clean MegaVul pairs, 2 seeds",
-         "qwen-mutation": "Qwen3-0.6B on synthetic bug pairs (short first), then PrimeVul, vs a fresh-LoRA control"}
+         "qwen-mutation": "Qwen3-0.6B on synthetic bug pairs (short first), then PrimeVul, vs a fresh-LoRA control",
+         "qwen-next": "Qwen3-0.6B with LLM-checked training pairs, and with 4k-token windows",
+         "qwen-size": "Qwen3-1.7B vs Qwen3-0.6B, 1 epoch each"}
 NB_NAME = {"probe": "memsafe_qwen_probe.ipynb", "full": "memsafe_qwen.ipynb",
            "encoder": "memsafe_encoder.ipynb", "bases": "memsafe_encoder_bases.ipynb",
            "signal": "memsafe_encoder_signal.ipynb", "mixed": "memsafe_encoder_mixed.ipynb",
            "megavul": "memsafe_encoder_megavul.ipynb", "mutation": "memsafe_encoder_mutation.ipynb",
-           "qwen-mutation": "memsafe_qwen_mutation.ipynb"}
+           "qwen-mutation": "memsafe_qwen_mutation.ipynb", "qwen-next": "memsafe_qwen_next.ipynb",
+           "qwen-size": "memsafe_qwen_size.ipynb"}
 
 
 def build(mode, commit, extra_args, juliet=True):
@@ -334,7 +364,7 @@ def launch(tag, args, gpu):
     args = args.replace('{OUT}', OUT).replace('{PROC}', PROC)
     if tag.startswith("score-"):  # score_model.py on a finished run (no training)
         os.makedirs(f"{OUT}/scores", exist_ok=True)
-        et = 16384 if "qwen" in tag else 32768  # Qwen at 32k ran out of memory on a T4
+        et = 8192 if "qwen17" in tag else 16384 if "qwen" in tag else 32768  # Qwen at 32k ran out of memory on a T4
         cmd = f"python3 {S}/score_model.py {args} --device cuda --eval-tokens {et}"
     else:
         script = "train_encoder.py" if tag.startswith("enc-") else "train_qwen.py"
@@ -484,6 +514,24 @@ if len(done) == 2:
     sh(f"python3 {S}/compare_models.py --a qwen-ctrl-s42 --b qwen-mut-cur-s42 --data {BENCH} --split secvul "
        f"{X} --out {OUT}/compare_mut-cur_vs_ctrl_secvul.json")
 """)]
+    if mode in ("qwen-next", "qwen-size"):
+        pairs = {"qwen-next": [("qwen-ctrl-s42", "qwen-clean-s42"), ("qwen-ctrl-s42", "qwen-long4k-s42")],
+                 "qwen-size": [("qwen06-1ep-s42", "qwen17-s42")]}[mode]
+        cells += [md("## The pre-registered tests on the SecVulEval benchmark (PLAN.md, next round)"),
+                  code("""
+BENCH = f"{PROC}/secvul/pairs.jsonl"
+sh(f"cp {OUT}/scores/*_secvul.npy tasks/memsafe/reports/scores/ 2>/dev/null || true")
+done = [t for t, _ in RUNS if not t.startswith("score-") and os.path.exists(f"{OUT}/scores/{t}_secvul.npy")]
+print("benchmark scores:", done, "| return codes:", rc)
+X = "--extra-results tasks/memsafe/reports/runs/qwen-ctrl-s42/metrics.json " + " ".join(f"{OUT}/{t}/metrics.json" for t in done)
+if done:
+    sh(f"python3 {S}/length_balanced_pairs.py --data {BENCH} --split secvul --models qwen-ctrl-s42 {' '.join(done)} "
+       f"--out {OUT}/length_balanced_secvul.json", check=False)
+for a_, b_ in PAIRS:
+    if all(os.path.exists(f"tasks/memsafe/reports/scores/{m}_secvul.npy") for m in (a_, b_)):
+        sh(f"python3 {S}/compare_models.py --a {a_} --b {b_} --data {BENCH} --split secvul {X} "
+           f"--out {OUT}/compare_{b_}_vs_{a_}_secvul.json", check=False)
+""".replace("PAIRS", repr(pairs)))]
     nb = {"cells": cells, "metadata": {
         "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
         "language_info": {"name": "python"},
@@ -815,7 +863,8 @@ def main():
     ap.add_argument("--no-juliet", action="store_true",
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
     ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed",
-                                                  "megavul", "mutation", "qwen-mutation", "secvul", "score-qwen-mutation", "data", "combined",
+                                                  "megavul", "mutation", "qwen-mutation", "qwen-next", "qwen-size",
+                                                  "secvul", "score-qwen-mutation", "data", "combined",
                                                   "mutations"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
@@ -823,16 +872,17 @@ def main():
     a = ap.parse_args()
     commit = a.commit if a.commit is not None else subprocess.run(
         ["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    for mode in ("probe", "full", "encoder", "bases", "signal", "mixed", "megavul", "mutation", "qwen-mutation"):
+    for mode in ("probe", "full", "encoder", "bases", "signal", "mixed", "megavul", "mutation", "qwen-mutation",
+                 "qwen-next", "qwen-size"):
         if mode not in a.only:
             continue
         name = NB_NAME[mode]
         with open(os.path.join(HERE, name), "w") as f:
             json.dump(build(mode, commit, a.extra_args,
-                            juliet=not a.no_juliet and mode not in ("megavul", "mutation", "qwen-mutation")), f, indent=1)
+                            juliet=not a.no_juliet and mode not in ("megavul", "mutation", "qwen-mutation", "qwen-next", "qwen-size")), f, indent=1)
             f.write("\n")
         print(f"wrote {name} (commit {commit[:12] or 'branch head'}, "
-              f"juliet={not a.no_juliet and mode not in ('megavul', 'mutation', 'qwen-mutation')})")
+              f"juliet={not a.no_juliet and mode not in ('megavul', 'mutation', 'qwen-mutation', 'qwen-next', 'qwen-size')})")
     if "secvul" in a.only:
         with open(os.path.join(HERE, "memsafe_score_secvul.ipynb"), "w") as f:
             json.dump(build_score(commit), f, indent=1)

@@ -610,6 +610,24 @@ The original Phase 1 spec:
       memory fixes (77% of 1-function commits, 31% of multi-function ones), so the full
       benchmark's ceiling is about 0.72. On confirmed pairs the best models reach 0.65–0.68, so
       most of the gap is still the models. Doubtful pairs score 0.55–0.62, not 0.5. $2.36.
+  - **Next Qwen runs** (written before any of them is trained; two Kaggle notebooks, each waits for
+    the user). All use `qwen-ctrl-s42`'s recipe (PrimeVul, 2 epochs, `--select balanced`, seed 42)
+    with exactly one change, and `qwen-ctrl-s42`'s committed benchmark scores are the comparator.
+    One seed each, a stated limitation. Primary for each: benchmark Δ length-balanced pair
+    accuracy against its comparator; "helps" only if the paired-bootstrap CI excludes 0.
+    - `qwen-clean-s42` (notebook `memsafe_qwen_next.ipynb`): drops the PrimeVul training pairs
+      GLM did not confirm (`--verified-pairs reports/runs/verify/primevul-train-v1.jsonl`, keeps
+      yes and too_long; unpaired rows untouched). GLM confirmed 1,383 of 1,881 pairs, said no to
+      427, and 63 were too long to check, so the run drops 435 pairs (23%; $2.08). Secondary: the same test on the confirmed
+      benchmark pairs (`secvul-verified`).
+    - `qwen-long4k-s42` (same notebook): 4,096-token windows, stride 3,584, so most functions are
+      read whole. Secondary: the pairs whose longer side is over 6,500 characters (218 pairs,
+      where `qwen-ctrl-s42` scores 0.454).
+    - `qwen17-s42` vs `qwen06-1ep-s42` (notebook `memsafe_qwen_size.ipynb`): Qwen3-1.7B vs
+      Qwen3-0.6B, both 1 epoch (2 epochs of 1.7B don't fit a 12 h session), final PrimeVul eval on
+      a fixed subset (`--eval-limit 8000`). Here the comparator is the 1-epoch 0.6B run, not
+      `qwen-ctrl-s42`. Secondary: confirmed benchmark pairs. If 1.7B helps, it is a teacher for
+      0.6B, not a model to ship (8 GB machine, CPU speed).
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

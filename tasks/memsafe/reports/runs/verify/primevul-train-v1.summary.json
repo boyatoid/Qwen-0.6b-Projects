@@ -1,0 +1,24 @@
+{
+ "name": "primevul-train-v1",
+ "data": "data/processed/primevul/train.jsonl",
+ "model": "z-ai/glm-5.3",
+ "prompt_version": "verify-v1",
+ "seed": 0,
+ "pairs": 1881,
+ "verdicts": {
+  "yes": 1383,
+  "no": 427,
+  "too_long": 63,
+  "unparsed": 1,
+  "unclear": 7
+ },
+ "detectable_yes": 1320,
+ "new_calls": 1818,
+ "tokens_in": 3039025,
+ "tokens_out": 232132,
+ "cost_usd_upper_bound": 2.0788,
+ "stopped_by_budget": false,
+ "n_errors": 0,
+ "errors": [],
+ "minutes": 13.4
+}
