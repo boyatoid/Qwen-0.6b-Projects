@@ -1,0 +1,47 @@
+[
+ {
+  "a": "qwen-pv",
+  "b": "bl-qwen-pv",
+  "mcnemar": {
+   "only_a_right": 270,
+   "only_b_right": 228,
+   "p": 0.06606455545148913
+  },
+  "auc": {
+   "diff": 0.0079,
+   "ci95": [
+    -0.0036,
+    0.0195
+   ],
+   "p_diff_le_0": 0.096,
+   "verdict": "not resolved"
+  },
+  "ap": {
+   "diff": -0.0024,
+   "ci95": [
+    -0.0136,
+    0.0092
+   ],
+   "p_diff_le_0": 0.6525,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.0201,
+   "ci95": [
+    0.0026,
+    0.0367
+   ],
+   "p_diff_le_0": 0.0135,
+   "verdict": "B better"
+  },
+  "pair_acc_len_balanced": {
+   "diff": 0.0233,
+   "ci95": [
+    0.0007,
+    0.045
+   ],
+   "p_diff_le_0": 0.0205,
+   "verdict": "B better"
+  }
+ }
+]

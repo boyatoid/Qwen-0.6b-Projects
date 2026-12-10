@@ -530,6 +530,16 @@ The original Phase 1 spec:
     length-balanced pair accuracy (ties to larger w), then applied once to the benchmark and
     test; PrimeVul test vs TF-IDF (bar 2); held-out mutants; the benchmark subsets.
   - **Exploratory:** blend(`enc-mut-cur-s42` + `glm53-low`) at w = 0.5, benchmark only.
+  - **Result** ([`reports/combine.md`](tasks/memsafe/reports/combine.md)):
+    - Primary blend: +0.012 [−0.006, +0.030], **no help**. The curriculum encoder already saw
+      the synthetic bugs.
+    - The ctrl blend **helps**, +0.025 [+0.007, +0.044] (both seeds gain). The Qwen blend
+      **helps**, +0.023 [+0.001, +0.045].
+    - `bl-qwen-pv` scores 0.624 [0.600, 0.646], the best so far on the benchmark.
+    - All of the gain is on projects never trained on (+0.17) and on 2023–24 CVEs (+0.09).
+    - It costs whole-repo ranking: PrimeVul test AUC 0.824 → 0.727. So it's a pair or
+      re-check tool, not a ranker.
+    - The w tuned on valid did worse than a fixed 0.5.
 - **Qwen curriculum + control** (Dec 10, user's choice; built and CPU-tested first, launched
   only on the user's go-ahead). This departs from the earlier rule that a Qwen run follows
   only if the encoder curriculum helped (it didn't, +0.012 [−0.007, +0.030]): the user asked

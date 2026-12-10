@@ -1,0 +1,16 @@
+{
+ "bl-enc-mut-cur-s42-glm": {
+  "threshold": 0.5,
+  "note": "fixed, not tuned: only compare_models.py McNemar uses it",
+  "run": {
+   "a": "enc-mut-cur-s42",
+   "b": "glm53-low",
+   "formula": "w*pct(a) + (1-w)*pct(b), pct within split",
+   "rule": "fixed w",
+   "w": 0.5,
+   "balanced_by_split": {
+    "secvul": 0.5877
+   }
+  }
+ }
+}

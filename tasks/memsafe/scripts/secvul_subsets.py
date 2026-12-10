@@ -90,7 +90,7 @@ def main():
 
     # Question 3: does the order of the fine-tuned models agree with PrimeVul test?
     pv = json.load(open(PV_BAL))["test"]["models"]
-    common = [n for n in names if n in pv and n not in BASELINES]
+    common = [n for n in names if n in pv and n not in BASELINES and not n.startswith(("bl-", "blt-"))]  # blends: combine_scores.py
     x = np.array([pv[n]["balanced"] for n in common])
     y = np.array([res["models"][n]["all"]["balanced"] for n in common])
     rho = float(spearmanr(x, y).correlation)
