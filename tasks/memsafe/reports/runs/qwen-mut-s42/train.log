@@ -1,0 +1,44 @@
+[03:32:17] device cuda: Tesla T4 cap=(7, 5) -> torch.float16
+[03:32:17] sdpa: no padding mask, math kernel disabled; GQA via repeat_kv (no flash kernel below cap 8)
+[03:32:21] mutations: 9,217 synthetic pairs; negatives from 168,460 PrimeVul train safe functions; no real vulnerable function
+[03:32:22] train pool: PrimeVul 9217 pairs + 0 unpaired vulnerable + 18434/168460 safe per epoch; Juliet[-] 0 vulnerable + 0 safe per epoch
+[03:32:22] eval: valid 787 rows (112 vulnerable), test 787 (112), per-epoch selection subset 787
+[03:32:22] class weights safe=1.00 oob=0.67 uaf=1.24 double_free=4.65 null_deref=1.29 int_overflow=1.81
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:01<05:18,  1.03s/it]Loading weights:  92%|█████████▏| 286/310 [00:01<00:00, 347.05it/s]Loading weights: 100%|██████████| 310/310 [00:01<00:00, 268.11it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[03:32:37] trainable 20,191,232 / 616,247,296 (3.28%)
+[03:32:39] mask-free check: lengths [96, 6], max |logit diff| 1.17e-02 (tol 5e-02)
+[03:32:43] short-first epoch 1 (<= 1000 chars): 5,061 pairs, 0 unpaired vulnerable, 10,122 negatives
+[03:32:46] 72 optimizer steps/epoch x 1 epochs; ~2.77M tokens/epoch
+/tmp/repo/tasks/memsafe/scripts/train_qwen.py:803: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step(); step += 1
+[03:35:05] ep 1 step 6/72 ce=2.0031 pair=0.6855 lr=1.99e-04 1,683 tok/s, peak 6.3 GiB, epoch ETA 25m28s
+[03:37:16] ep 1 step 11/72 ce=1.4983 pair=0.6764 lr=1.93e-04 1,603 tok/s, peak 6.3 GiB, epoch ETA 25m00s
+[03:39:33] ep 1 step 17/72 ce=1.2919 pair=0.5952 lr=1.80e-04 1,624 tok/s, peak 6.3 GiB, epoch ETA 21m56s
+[03:41:35] ep 1 step 22/72 ce=1.1773 pair=0.5267 lr=1.65e-04 1,619 tok/s, peak 6.3 GiB, epoch ETA 20m02s
+[03:43:36] ep 1 step 27/72 ce=1.0813 pair=0.4765 lr=1.46e-04 1,622 tok/s, peak 6.3 GiB, epoch ETA 18m04s
+[03:45:39] ep 1 step 32/72 ce=0.9987 pair=0.4327 lr=1.25e-04 1,614 tok/s, peak 6.3 GiB, epoch ETA 16m06s
+[03:48:04] ep 1 step 38/72 ce=0.9264 pair=0.3903 lr=9.77e-05 1,617 tok/s, peak 6.3 GiB, epoch ETA 13m41s
+[03:50:06] ep 1 step 43/72 ce=0.8721 pair=0.3607 lr=7.52e-05 1,607 tok/s, peak 6.3 GiB, epoch ETA 11m41s
+[03:52:19] ep 1 step 49/72 ce=0.8443 pair=0.3312 lr=5.00e-05 1,615 tok/s, peak 6.3 GiB, epoch ETA 9m10s
+[03:54:21] ep 1 step 54/72 ce=0.8098 pair=0.3098 lr=3.17e-05 1,612 tok/s, peak 6.3 GiB, epoch ETA 7m11s
+[03:56:34] ep 1 step 59/72 ce=0.7760 pair=0.2922 lr=1.70e-05 1,607 tok/s, peak 6.3 GiB, epoch ETA 5m14s
+[03:58:36] ep 1 step 64/72 ce=0.7459 pair=0.2776 lr=6.56e-06 1,605 tok/s, peak 6.3 GiB, epoch ETA 3m13s
+[04:00:56] ep 1 step 70/72 ce=0.7198 pair=0.2639 lr=4.14e-07 1,607 tok/s, peak 6.3 GiB, epoch ETA 0m48s
+[04:01:26] ep 1 step 72/72 ce=0.7124 pair=0.2604 lr=0.00e+00 1,611 tok/s, peak 6.3 GiB, epoch ETA 0m00s
+[04:02:32]   scoring valid subset: 92% (6,714 tok/s, ETA 0m05s)
+[04:02:37] epoch 1/1: {'epoch': 1, 'ce': 0.7124, 'pair': 0.2604, 'val_auc': 0.5963, 'val_pair_acc': 0.6267, 'val_pair_bal': 0.4968, 'minutes': 29.9}
+[04:03:42]   scoring valid: 92% (6,712 tok/s, ETA 0m05s)
+[04:04:49]   scoring test: 65% (6,670 tok/s, ETA 0m31s)
+[04:05:19] TEST qwen-mut-s42: auc=0.5516  ap=0.1697 pair_bal=0.3826  pair_acc=0.4934  f1=0.2228 recall@5%=0.0625 type_macro_f1=0.202
+[04:05:19] bar (reports/baselines.md): length-balanced pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374
+[04:05:19] wrote /kaggle/working/outputs/qwen-mut-s42

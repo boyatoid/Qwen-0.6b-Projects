@@ -1,0 +1,147 @@
+{
+ "qwen-mut-s42": {
+  "model": "qwen-mut-s42",
+  "threshold": 0.09890073537826538,
+  "auc": 0.5515939153439153,
+  "ap": 0.1697292012918661,
+  "pair_acc": 0.4934210526315789,
+  "pairs": 76,
+  "P-C": 0.039473684210526314,
+  "P-V": 0.32894736842105265,
+  "P-B": 0.5789473684210527,
+  "P-R": 0.05263157894736842,
+  "at_threshold": {
+   "precision": 0.15849056603773584,
+   "recall": 0.375,
+   "f1": 0.22281167108753316,
+   "fpr": 0.33037037037037037,
+   "flagged": 265,
+   "tp": 42,
+   "fp": 223,
+   "fn": 70,
+   "tn": 452
+  },
+  "recall_at_budget": {
+   "1%": 0.017857142857142856,
+   "5%": 0.0625,
+   "10%": 0.11607142857142858
+  },
+  "pair_acc_len_balanced": 0.38257575757575757,
+  "pair_acc_by_length": {
+   "buggy_shorter": 0.5151515151515151,
+   "n_shorter": 66,
+   "buggy_longer": 0.25,
+   "n_longer": 6
+  },
+  "by_length": {
+   "Q1": {
+    "auc": 0.5583333333333333,
+    "vulnerable": 5,
+    "n": 197
+   },
+   "Q2": {
+    "auc": 0.6028257456828885,
+    "vulnerable": 14,
+    "n": 196
+   },
+   "Q3": {
+    "auc": 0.44810606060606056,
+    "vulnerable": 32,
+    "n": 197
+   },
+   "Q4": {
+    "auc": 0.49294840887174535,
+    "vulnerable": 61,
+    "n": 197
+   }
+  },
+  "unseen_project": {
+   "auc": 0.5675925925925925,
+   "ap": 0.1275629536568112,
+   "pair_acc": 0.25,
+   "pairs": 8
+  },
+  "type_macro_f1": 0.20183006535947712,
+  "type_accuracy": 0.3125,
+  "type_f1": {
+   "double_free": 0.0,
+   "int_overflow": 0.1667,
+   "null_deref": 0.4444,
+   "oob": 0.2647,
+   "uaf": 0.1333
+  },
+  "type_support": {
+   "null_deref": 27,
+   "int_overflow": 10,
+   "double_free": 5,
+   "oob": 57,
+   "uaf": 13
+  },
+  "run": {
+   "config": {
+    "arch": "decoder",
+    "model": "Qwen/Qwen3-0.6B",
+    "data": "/tmp/repo/tasks/memsafe/data/processed",
+    "train": "mutations",
+    "short_first": 1000,
+    "train_frac": 1.0,
+    "juliet_variant": "clean",
+    "juliet_cap": 1.0,
+    "neg_ratio": 2.0,
+    "pair_loss": 1.0,
+    "type_weight": "sqrt",
+    "epochs": 1,
+    "lr": 0.0002,
+    "warmup": 0.05,
+    "wd": 0.01,
+    "max_len": 2048,
+    "stride": 1792,
+    "tokens_per_batch": 16384,
+    "tokens_per_step": 32768,
+    "eval_tokens_per_batch": 32768,
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "no_grad_ckpt": false,
+    "grad_ckpt": false,
+    "pad_mask": false,
+    "val_neg": 3000,
+    "select": "balanced",
+    "neg_sampling": "random",
+    "rename_ids": 0.0,
+    "line_loss": 0.0,
+    "max_steps": null,
+    "eval_limit": 600,
+    "no_boot": true,
+    "no_save_adapter": false,
+    "init_adapter": null,
+    "smoke_save": false,
+    "device": null,
+    "seed": 42,
+    "tag": "qwen-mut-s42",
+    "out": "/kaggle/working/outputs",
+    "smoke": false
+   },
+   "device": "cuda",
+   "trainable_params": 20191232,
+   "total_params": 616247296,
+   "window_code_tokens": 2048,
+   "history": [
+    {
+     "epoch": 1,
+     "ce": 0.7124,
+     "pair": 0.2604,
+     "val_auc": 0.5963,
+     "val_pair_acc": 0.6267,
+     "val_pair_bal": 0.4968,
+     "minutes": 29.9
+    }
+   ],
+   "best_epoch": 1,
+   "train_minutes": 29.9,
+   "eval_minutes": 2.7,
+   "optimizer_steps": 72,
+   "comparable_to_baselines": false
+  }
+ }
+}

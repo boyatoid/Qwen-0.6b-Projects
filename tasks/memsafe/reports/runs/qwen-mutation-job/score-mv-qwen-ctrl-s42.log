@@ -1,0 +1,15 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<02:11,  2.34it/s]Loading weights:  69%|██████▉   | 214/310 [00:00<00:00, 531.38it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 444.23it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  chunk 1/4 saved (0.7 min)
+  chunk 2/4 saved (1.2 min)
+  chunk 3/4 saved (1.9 min)
+  chunk 4/4 saved (2.2 min)
+scored 1414 rows in 2.2 min -> /kaggle/working/outputs/scores/qwen-ctrl-s42_mutvalid.npy

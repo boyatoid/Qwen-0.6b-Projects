@@ -334,7 +334,8 @@ def launch(tag, args, gpu):
     args = args.replace('{OUT}', OUT).replace('{PROC}', PROC)
     if tag.startswith("score-"):  # score_model.py on a finished run (no training)
         os.makedirs(f"{OUT}/scores", exist_ok=True)
-        cmd = f"python3 {S}/score_model.py {args} --device cuda --eval-tokens 32768"
+        et = 16384 if "qwen" in tag else 32768  # Qwen at 32k ran out of memory on a T4
+        cmd = f"python3 {S}/score_model.py {args} --device cuda --eval-tokens {et}"
     else:
         script = "train_encoder.py" if tag.startswith("enc-") else "train_qwen.py"
         cmd = f"python3 {S}/{script} --tag {tag} --out {OUT} {args}"
@@ -452,7 +453,7 @@ os.makedirs(f"{OUT}/scores", exist_ok=True)
 for t, _ in RUNS:
     if rc.get(t) == 0:
         sh(f"CUDA_VISIBLE_DEVICES=0 python3 {S}/score_model.py --run {OUT}/{t} --data {BENCH} "
-           f"--out {OUT}/scores/{t}_secvul.npy --device cuda --eval-tokens 32768")
+           f"--out {OUT}/scores/{t}_secvul.npy --device cuda --eval-tokens {16384 if 'qwen' in t else 32768}")
 sh(f"cp {OUT}/scores/*_secvul.npy tasks/memsafe/reports/scores/")
 runs = " ".join(t for t, _ in RUNS if rc.get(t) == 0)
 sh(f"python3 {S}/length_balanced_pairs.py --data {BENCH} --split secvul "
@@ -462,7 +463,7 @@ X = ("--extra-results tasks/memsafe/reports/runs/enc-bal-ctrl-s42/metrics.json "
 if os.path.exists(f"{PROC}/mutations/valid.jsonl"):  # held-out synthetic pairs (unseen projects)
     for t in runs.split():
         sh(f"CUDA_VISIBLE_DEVICES=0 python3 {S}/score_model.py --run {OUT}/{t} --data {PROC}/mutations/valid.jsonl "
-           f"--out {OUT}/scores/{t}_mutvalid.npy --device cuda --eval-tokens 32768")
+           f"--out {OUT}/scores/{t}_mutvalid.npy --device cuda --eval-tokens {16384 if 'qwen' in t else 32768}")
 for b in POOLED:
     if all(rc.get(f"enc-{b}-s{s}") == 0 for s in (42, 43)):
         sh(f"python3 {S}/compare_models.py --pool --a enc-bal-ctrl-s42 enc-bal-ctrl-s43 --b enc-{b}-s42 enc-{b}-s43 "
@@ -501,12 +502,15 @@ SCORE_KERNELS = ["memsafe-qwen", "memsafe-encoder", "memsafe-encoder-bases", "me
                  "memsafe-encoder-mixed", "memsafe-data-raw"]
 
 
-def build_score(commit):
+def build_score(commit, runs=None, kernels=None, checks=("qwen-pv", "enc-pv"), line_hits=True,
+                title="score every trained model on the SecVulEval pair benchmark, and the line-hit check"):
     """GPU notebook: rebuild the SecVulEval benchmark (must match the committed manifest), check
     the GPU scorer against stored valid scores, score the benchmark with every run, line hits."""
+    SCORE_RUNS = runs or globals()["SCORE_RUNS"]
+    SCORE_KERNELS = kernels or globals()["SCORE_KERNELS"]
     base = build("mixed", commit, "", juliet=False)["cells"]  # reuse: imports/GPU check, pip, clone, data
     cells = [md(f"""
-# memsafe: score every trained model on the SecVulEval pair benchmark, and the line-hit check
+# memsafe: {title}
 
 No training. Models are read from earlier notebooks' outputs, attached as inputs
 ({", ".join(f"`{k}`" for k in SCORE_KERNELS)}). Pinned to commit `{commit or 'branch head'}`.
@@ -515,10 +519,9 @@ Settings: **GPU T4 x2, Internet on**. Outputs under `/kaggle/working/outputs`.
 1. Data: PrimeVul splits (checked against `MANIFEST.json`), then the benchmark rebuilt with
    `build_pair_bench.py`; its manifest must be identical to the committed
    `reports/secvul_bench.json` (same pairs, byte for byte).
-2. Check: `score_model.py` on 600 valid rows (all pairs first) with `enc-pv` and `qwen-pv`,
+2. Check: `score_model.py` on 600 valid rows (all pairs first) with {", ".join(f"`{c}`" for c in checks)},
    against the scores those runs stored.
-3. Score the benchmark with {len(SCORE_RUNS)} runs. 4. `line_hits.py` on PrimeVul valid/test (the
-   pre-registered check) and on the benchmark.
+3. Score the benchmark with {len(SCORE_RUNS)} runs.{" 4. `line_hits.py` on PrimeVul valid/test (the pre-registered check) and on the benchmark." if line_hits else ""}
 """),
              code(f"""
 REPO = "https://github.com/boyatoid/Qwen-0.6b-Projects"
@@ -529,6 +532,8 @@ SRC = "/tmp/repo"
 RAW = "/tmp/memsafe-raw"
 OUT = "/kaggle/working/outputs"
 SCORE_RUNS = {SCORE_RUNS!r}
+CHECKS = {list(checks)!r}
+LINE_HITS = {line_hits!r}
 SECVUL_URL = "https://huggingface.co/datasets/arag0rn/SecVulEval/resolve/bde3e7c3225cc61c9ad727133737255428a2ea3d/data/train-00000-of-00001.parquet"
 """)] + base[2:7] + [
              md("## The benchmark, rebuilt and proven identical to the committed one"),
@@ -559,12 +564,11 @@ def score(r, data, out, extra=""):
     return f"python3 {S}/score_model.py --run {RUN_DIR[r]} --data {data} --out {out} --device cuda --eval-tokens {et} {extra}"
 
 sig = lambda r: RUN_DIR[r]
-JOBS = [("check-qwen-pv", score("qwen-pv", V, f"{OUT}/check_qwen-pv_valid600.npy", "--limit 600 --pairs-first")),
-        ("check-enc-pv", score("enc-pv", V, f"{OUT}/check_enc-pv_valid600.npy", "--limit 600 --pairs-first"))]
+JOBS = [(f"check-{r}", score(r, V, f"{OUT}/check_{r}_valid600.npy", "--limit 600 --pairs-first")) for r in CHECKS]
 JOBS += [(f"secvul-{r}", score(r, BENCH, f"{OUT}/scores/{r}_secvul.npy")) for r in SCORE_RUNS]
 LH = (f"--runs {sig('enc-sig-lines')} {sig('enc-sig-all')} --gxi {sig('enc-sig-lines')} {sig('enc-pv')} "
-      f"--device cuda")
-JOBS += [("lines-primevul", f"python3 {S}/line_hits.py {LH} --split valid test --out {OUT}/line_hits.json"),
+      f"--device cuda") if LINE_HITS else ""
+JOBS += [] if not LINE_HITS else [("lines-primevul", f"python3 {S}/line_hits.py {LH} --split valid test --out {OUT}/line_hits.json"),
          ("lines-secvul", f"python3 {S}/line_hits.py {LH} --split secvul --data {BENCH} --out {OUT}/line_hits_secvul.json")]
 
 def launch(tag, cmd, gpu):
@@ -593,7 +597,7 @@ print("return codes:", rc)
              md("## Checks and a first look (the analysis runs locally on the downloaded scores)"),
              code("""
 import numpy as np
-for r in ("enc-pv", "qwen-pv"):
+for r in CHECKS:
     p = f"{OUT}/check_{r}_valid600.npy"
     if os.path.exists(p):
         s, idx = np.load(p), np.load(p.replace(".npy", "_idx.npy"))
@@ -811,7 +815,7 @@ def main():
     ap.add_argument("--no-juliet", action="store_true",
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
     ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed",
-                                                  "megavul", "mutation", "qwen-mutation", "secvul", "data", "combined",
+                                                  "megavul", "mutation", "qwen-mutation", "secvul", "score-qwen-mutation", "data", "combined",
                                                   "mutations"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
@@ -834,6 +838,15 @@ def main():
             json.dump(build_score(commit), f, indent=1)
             f.write("\n")
         print(f"wrote memsafe_score_secvul.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
+    if "score-qwen-mutation" in a.only:
+        with open(os.path.join(HERE, "memsafe_score_qwen_mutation.ipynb"), "w") as f:
+            json.dump(build_score(commit, runs=["qwen-ctrl-s42", "qwen-mut-cur-s42"],
+                                  kernels=["memsafe-qwen-mutation", "memsafe-data-raw"],
+                                  checks=("qwen-ctrl-s42",), line_hits=False,
+                                  title="score the Qwen curriculum and control runs on the SecVulEval pair benchmark"),
+                      f, indent=1)
+            f.write("\n")
+        print(f"wrote memsafe_score_qwen_mutation.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
     for kind in (("raw", "processed") if "data" in a.only else ()) + tuple(
             k for k in ("combined", "mutations") if k in a.only):
         name = f"memsafe_data_{kind}.ipynb"
