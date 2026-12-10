@@ -1,0 +1,111 @@
+{
+ "ens-qwen": {
+  "model": "ens-qwen",
+  "threshold": 0.9264578558696206,
+  "auc": 0.8172661050307221,
+  "ap": 0.05875576686678564,
+  "pair_acc": 0.6833333333333333,
+  "pairs": 240,
+  "P-C": 0.06666666666666667,
+  "P-V": 0.2625,
+  "P-B": 0.6666666666666666,
+  "P-R": 0.004166666666666667,
+  "at_threshold": {
+   "precision": 0.07586206896551724,
+   "recall": 0.3193548387096774,
+   "f1": 0.12260061919504645,
+   "fpr": 0.04985119047619048,
+   "flagged": 1305,
+   "tp": 99,
+   "fp": 1206,
+   "fn": 211,
+   "tn": 22986
+  },
+  "recall_at_budget": {
+   "1%": 0.06451612903225806,
+   "5%": 0.3,
+   "10%": 0.49032258064516127
+  },
+  "pair_acc_len_balanced": 0.6779935275080906,
+  "pair_acc_by_length": {
+   "buggy_shorter": 0.6893203883495146,
+   "n_shorter": 206,
+   "buggy_longer": 0.6666666666666666,
+   "n_longer": 24
+  },
+  "pair_acc_len_balanced_ci95": [
+   0.569,
+   0.7711
+  ],
+  "by_length": {
+   "Q1": {
+    "auc": 0.8250972853860941,
+    "vulnerable": 7,
+    "n": 6101
+   },
+   "Q2": {
+    "auc": 0.7031413085851537,
+    "vulnerable": 26,
+    "n": 6143
+   },
+   "Q3": {
+    "auc": 0.7252167593134109,
+    "vulnerable": 58,
+    "n": 6131
+   },
+   "Q4": {
+    "auc": 0.6990301054525556,
+    "vulnerable": 219,
+    "n": 6127
+   }
+  },
+  "unseen_project": {
+   "auc": 0.8278362188618599,
+   "ap": 0.055565986499707856,
+   "pair_acc": 0.6764705882352942,
+   "pairs": 34
+  },
+  "ci95": {
+   "auc": [
+    0.7937,
+    0.8388
+   ],
+   "ap": [
+    0.0502,
+    0.0721
+   ],
+   "f1": [
+    0.1029,
+    0.1427
+   ],
+   "recall": [
+    0.2677,
+    0.3742
+   ],
+   "precision": [
+    0.0636,
+    0.0881
+   ],
+   "pair_acc": [
+    0.6229,
+    0.7417
+   ]
+  },
+  "run": {
+   "members": [
+    "qwen-pv",
+    "qwen-pv-juliet",
+    "qwen-pv-juliet-shortcut",
+    "qwen-ctrl-s42",
+    "qwen-mut-cur-s42"
+   ],
+   "formula": "mean of pct(member), pct within split",
+   "rule": "equal weights",
+   "balanced_by_split": {
+    "valid": 0.6735,
+    "test": 0.678,
+    "secvul": 0.6277
+   }
+  }
+ }
+}

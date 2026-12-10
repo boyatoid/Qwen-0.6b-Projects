@@ -20,6 +20,10 @@ Outputs:
 
   python3 tasks/memsafe/scripts/combine_scores.py --a enc-mut-cur-s42 --b tfidf-mut --w 0.5 --name bl-enc-mut-cur-s42
   python3 tasks/memsafe/scripts/combine_scores.py --a qwen-pv --b tfidf-mut --tune-w --name blt-qwen-pv
+
+--members m1 m2 ... instead of --a/--b: the plain mean of the members' percentile ranks (equal
+weights, nothing tuned). Pre-registered ensembles: PLAN.md, "Next round".
+  python3 tasks/memsafe/scripts/combine_scores.py --members qwen-pv qwen-ctrl-s42 --name ens-x
 """
 import argparse
 import json
@@ -72,9 +76,10 @@ def balanced(s, r, P=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--a", required=True, help="the model (weight w)")
-    ap.add_argument("--b", required=True, help="the partner (weight 1 - w)")
-    g = ap.add_mutually_exclusive_group(required=True)
+    ap.add_argument("--a", help="the model (weight w)")
+    ap.add_argument("--b", help="the partner (weight 1 - w)")
+    ap.add_argument("--members", nargs="+", help="equal-weight mean of percentile ranks (no --a/--b/--w)")
+    g = ap.add_mutually_exclusive_group()
     g.add_argument("--w", type=float)
     g.add_argument("--tune-w", action="store_true", help="pick w on PrimeVul valid balanced pair accuracy")
     ap.add_argument("--step", type=float, default=0.05)
@@ -84,6 +89,12 @@ def main():
     ap.add_argument("--out-runs", default=os.path.join(REPORTS, "runs", "combine"))
     ap.add_argument("--splits", nargs="+", default=list(SPLITS), choices=list(SPLITS))
     a = ap.parse_args()
+    if a.members:
+        if a.a or a.b or a.w is not None or a.tune_w:
+            ap.error("--members replaces --a, --b, --w and --tune-w")
+        return ensemble(a)
+    if not (a.a and a.b) or (a.w is None and not a.tune_w):
+        ap.error("give --a, --b and one of --w / --tune-w (or --members)")
 
     run = {"a": a.a, "b": a.b, "formula": "w*pct(a) + (1-w)*pct(b), pct within split"}
     if a.tune_w:  # 1) fix w on valid; no other split is opened before this
@@ -121,6 +132,35 @@ def main():
     run["balanced_by_split"] = out
     print(f"{a.name}: w={w:.2f}  length-balanced pair accuracy {out}")
 
+    if "valid" in S and "test" in S:
+        res = M.evaluate(a.name, rows("valid"), S["valid"], rows("test"), S["test"])
+    else:
+        res = {"threshold": 0.5, "note": "fixed, not tuned: only compare_models.py McNemar uses it"}
+    res["run"] = run
+    os.makedirs(a.out_runs, exist_ok=True)
+    with open(os.path.join(a.out_runs, f"{a.name}.json"), "w") as f:
+        json.dump({a.name: res}, f, indent=1, default=float)
+        f.write("\n")
+
+
+def ensemble(a):
+    run = {"members": a.members, "formula": "mean of pct(member), pct within split", "rule": "equal weights"}
+    out, S = {}, {}
+    for split in a.splits:
+        ss = [load(m, split, a.scores_dir) for m in a.members]
+        if any(x is None for x in ss):
+            continue
+        if len({len(x) for x in ss}) != 1:
+            sys.exit(f"{split}: members have different row counts")
+        r = rows(split)
+        if len(r) != len(ss[0]):
+            sys.exit(f"{split}: {len(r)} rows in the data, {len(ss[0])} scores")
+        S[split] = np.mean([pct(x) for x in ss], axis=0)
+        os.makedirs(a.out_scores, exist_ok=True)
+        np.save(os.path.join(a.out_scores, f"{a.name}_{split}.npy"), S[split].astype(np.float32))
+        out[split] = round(balanced(S[split], r), 4)
+    run["balanced_by_split"] = out
+    print(f"{a.name}: {len(a.members)} members  length-balanced pair accuracy {out}")
     if "valid" in S and "test" in S:
         res = M.evaluate(a.name, rows("valid"), S["valid"], rows("test"), S["test"])
     else:

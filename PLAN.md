@@ -586,6 +586,9 @@ The original Phase 1 spec:
       "Helps" only if the paired-bootstrap CI excludes 0.
     - Secondary, same test: `ens-enc` − `enc-mut-cur-s42` (best encoder) and `ens-all` −
       `qwen-ctrl-s42`. Reported: PrimeVul test against TF-IDF (bar 2), the subsets, AUC.
+    - **Result** ([reports/ensemble_n.md](tasks/memsafe/reports/ensemble_n.md)): none helps.
+      `ens-qwen` +0.006 [−0.014, +0.029], `ens-enc` +0.008 [−0.012, +0.028], `ens-all` 0.639,
+      +0.018 [−0.006, +0.041]. Bar 2 still fails. The models share their mistakes.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

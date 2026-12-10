@@ -1,0 +1,47 @@
+[
+ {
+  "a": "tfidf",
+  "b": "ens-qwen",
+  "mcnemar": {
+   "only_a_right": 1114,
+   "only_b_right": 212,
+   "p": 6.0466149119046106e-148
+  },
+  "auc": {
+   "diff": -0.0208,
+   "ci95": [
+    -0.0461,
+    0.0045
+   ],
+   "p_diff_le_0": 0.943,
+   "verdict": "not resolved"
+  },
+  "ap": {
+   "diff": -0.0724,
+   "ci95": [
+    -0.1086,
+    -0.0407
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.1979,
+   "ci95": [
+    0.1229,
+    0.2833
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "pair_acc_len_balanced": {
+   "diff": 0.2122,
+   "ci95": [
+    0.0404,
+    0.3694
+   ],
+   "p_diff_le_0": 0.0085,
+   "verdict": "B better"
+  }
+ }
+]

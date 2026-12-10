@@ -1,0 +1,125 @@
+{
+ "ens-enc": {
+  "model": "ens-enc",
+  "threshold": 0.8940309776223089,
+  "auc": 0.7912131709762759,
+  "ap": 0.05890661742938126,
+  "pair_acc": 0.6229166666666667,
+  "pairs": 240,
+  "P-C": 0.025,
+  "P-V": 0.2375,
+  "P-B": 0.7333333333333333,
+  "P-R": 0.004166666666666667,
+  "at_threshold": {
+   "precision": 0.08375893769152196,
+   "recall": 0.2645161290322581,
+   "f1": 0.1272304111714507,
+   "fpr": 0.037078373015873016,
+   "flagged": 979,
+   "tp": 82,
+   "fp": 897,
+   "fn": 228,
+   "tn": 23295
+  },
+  "recall_at_budget": {
+   "1%": 0.06774193548387097,
+   "5%": 0.3032258064516129,
+   "10%": 0.4483870967741935
+  },
+  "pair_acc_len_balanced": 0.5827265372168284,
+  "pair_acc_by_length": {
+   "buggy_shorter": 0.6237864077669902,
+   "n_shorter": 206,
+   "buggy_longer": 0.5416666666666666,
+   "n_longer": 24
+  },
+  "pair_acc_len_balanced_ci95": [
+   0.4822,
+   0.6857
+  ],
+  "by_length": {
+   "Q1": {
+    "auc": 0.6702611467954428,
+    "vulnerable": 7,
+    "n": 6101
+   },
+   "Q2": {
+    "auc": 0.6985764766539656,
+    "vulnerable": 26,
+    "n": 6143
+   },
+   "Q3": {
+    "auc": 0.6741228842190135,
+    "vulnerable": 58,
+    "n": 6131
+   },
+   "Q4": {
+    "auc": 0.6877571777915865,
+    "vulnerable": 219,
+    "n": 6127
+   }
+  },
+  "unseen_project": {
+   "auc": 0.7885863345265055,
+   "ap": 0.09108502082697613,
+   "pair_acc": 0.6911764705882353,
+   "pairs": 34
+  },
+  "ci95": {
+   "auc": [
+    0.7658,
+    0.8163
+   ],
+   "ap": [
+    0.0488,
+    0.0761
+   ],
+   "f1": [
+    0.1052,
+    0.149
+   ],
+   "recall": [
+    0.2161,
+    0.3129
+   ],
+   "precision": [
+    0.0692,
+    0.0982
+   ],
+   "pair_acc": [
+    0.5624,
+    0.6813
+   ]
+  },
+  "run": {
+   "members": [
+    "enc-pv",
+    "enc-pv-juliet",
+    "enc-mbert-pv",
+    "enc-ettin-pv",
+    "enc-bal-ctrl-s42",
+    "enc-bal-ctrl-s43",
+    "enc-mix-s42",
+    "enc-mix-s43",
+    "enc-sig-ctrl",
+    "enc-sig-matched",
+    "enc-sig-rename",
+    "enc-sig-lines",
+    "enc-sig-all",
+    "enc-mut-cur-s42",
+    "enc-mut-cur-s43",
+    "enc-mv-s42",
+    "enc-mv-s43",
+    "enc-mv1-s42",
+    "enc-mv1-s43"
+   ],
+   "formula": "mean of pct(member), pct within split",
+   "rule": "equal weights",
+   "balanced_by_split": {
+    "valid": 0.6598,
+    "test": 0.5827,
+    "secvul": 0.6039
+   }
+  }
+ }
+}
