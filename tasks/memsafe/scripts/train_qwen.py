@@ -18,7 +18,8 @@ Sampling (fresh every epoch, shuffled: PrimeVul files list vulnerable rows first
     pairs whose fix commit changed one function (reports/megavul.md)
   * --train mutations: synthetic bug pairs injected into real safe functions
     (mutate_c.py), PrimeVul train's safe functions as negatives, no real vulnerable
-    function; --model <saved run>/model continues from such a run (curriculum stage 2)
+    function; --model <saved run>/model continues from such a run (curriculum stage 2);
+    for the decoder, --init-adapter <saved run>/adapter continues from its LoRA adapter + head
   * --short-first N: epoch 1 uses only units of at most N chars (negatives too)
 Loss
   * cross-entropy over the 6 classes (bug classes sqrt-inverse-frequency weighted)
@@ -266,6 +267,11 @@ def main():
                     help="score only a subset of valid/test (probe runs; NOT comparable)")
     ap.add_argument("--no-boot", action="store_true")
     ap.add_argument("--no-save-adapter", action="store_true")
+    ap.add_argument("--init-adapter", default=None, metavar="DIR",
+                    help="decoder only: start from a saved LoRA adapter + score head "
+                         "(<run>/adapter) instead of a fresh LoRA, e.g. curriculum stage 2")
+    ap.add_argument("--smoke-save", action="store_true",
+                    help="with --smoke, still save the adapter/model (to test --init-adapter)")
     ap.add_argument("--device", default=None)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--tag", default=None)
@@ -282,8 +288,10 @@ def main():
     if a.smoke:
         a.epochs, a.max_len, a.stride, a.lora_r, a.lora_alpha = 1, 128, 96, 4, 8
         a.tokens_per_batch, a.tokens_per_step, a.eval_tokens_per_batch = 1024, 2048, 2048
-        a.no_save_adapter = True
+        a.no_save_adapter = not a.smoke_save
         log("SMOKE MODE: tiny subsets, 1 epoch, max_len=128, r=4")
+    if a.init_adapter and a.arch == "encoder":
+        sys.exit("--init-adapter is for the decoder; an encoder continues with --model <run>/model")
     if a.neg_sampling != "random" and a.train == "juliet":
         sys.exit(f"--neg-sampling {a.neg_sampling} needs PrimeVul training data")
     enc = a.arch == "encoder"
@@ -563,7 +571,16 @@ def main():
     model.config.use_cache = False
     model.config.id2label = dict(enumerate(CLASSES))
     model.config.label2id = CI
-    if not enc:
+    if a.init_adapter:  # continue from a saved adapter: its LoRA weights and score head
+        from peft import PeftModel
+        with open(os.path.join(a.init_adapter, "adapter_config.json")) as f:
+            acfg = json.load(f)
+        if acfg.get("base_model_name_or_path") != a.model:
+            sys.exit(f"--init-adapter was trained on {acfg.get('base_model_name_or_path')}, not {a.model}")
+        a.init_adapter_config = {k: acfg.get(k) for k in ("r", "lora_alpha", "lora_dropout", "modules_to_save")}
+        model = PeftModel.from_pretrained(model, a.init_adapter, is_trainable=True)
+        log(f"init adapter {a.init_adapter}: {a.init_adapter_config} (the --lora-* flags are ignored)")
+    elif not enc:
         model = get_peft_model(model, LoraConfig(
             task_type=TaskType.SEQ_CLS, r=a.lora_r, lora_alpha=a.lora_alpha, lora_dropout=a.lora_dropout,
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
