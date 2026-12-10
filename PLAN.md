@@ -551,6 +551,12 @@ The original Phase 1 spec:
     `qwen-ctrl-s42`. It **helps** only if the CI excludes 0. One seed only, a stated limitation.
   - **Reported only:** held-out mutant accuracy, subsets, PrimeVul test vs TF-IDF, and the
     comparison with `qwen-pv`.
+  - **Built** (`670b7e8`, `87e146f`; notebook `memsafe_qwen_mutation.ipynb`):
+    - `--init-adapter`, with default smoke metrics identical before and after, and an exact
+      adapter reload (logit diff 0);
+    - score jobs that start as soon as their run finishes;
+    - a quota guard that skips scoring that would end past about 6 h 05 min.
+    - Estimate about 5.6 h wall time. Waiting for the user's go-ahead.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it
