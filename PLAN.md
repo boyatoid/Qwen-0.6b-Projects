@@ -589,6 +589,22 @@ The original Phase 1 spec:
     - **Result** ([reports/ensemble_n.md](tasks/memsafe/reports/ensemble_n.md)): none helps.
       `ens-qwen` +0.006 [−0.014, +0.029], `ens-enc` +0.008 [−0.012, +0.028], `ens-all` 0.639,
       +0.018 [−0.006, +0.041]. Bar 2 still fails. The models share their mistakes.
+  - **Label ceiling of the benchmark** (`scripts/verify_pairs.py`, NanoGPT GLM 5.3 low
+    reasoning, prompt `verify-v1`, budget ≤ $4; written before any verdict is read).
+    - GLM sees the before-function, the diff, CVE/CWE ids and the commit message, and answers:
+      is there a memory-safety bug in this function that the change removes (yes / no /
+      unclear), and could an expert find it without the diff (detectable yes / no)?
+    - **Check on GLM:** the first 40 pairs of the run's shuffled order are judged by hand,
+      blind to GLM's answers. Agreement on yes vs not-yes is reported; below 75% the verdicts
+      are reported as rough only and nothing is built on them.
+    - Reported: the verdict shares; the implied ceiling for pair accuracy, 1 − share(no)/2
+      (a "no" pair is a coin flip for any model); and the benchmark length-balanced pair
+      accuracy of every model on the yes, no/unclear and yes-and-detectable subsets.
+    - Use: if models score clearly higher on "yes" pairs, the yes subset becomes a secondary
+      benchmark (`secvul-verified`), reported next to the full one, never instead of it.
+    - Caveat to state: an LLM's "yes" may favour obvious bugs, which models also find easier,
+      so a higher score on "yes" pairs is partly selection. The "no" subset's score near 0.5
+      is the cleaner evidence of label noise.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it
