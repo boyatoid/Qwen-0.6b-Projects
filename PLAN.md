@@ -515,6 +515,32 @@ The original Phase 1 spec:
     - Its one edge is ranking across functions: AUC 0.547 vs 0.513–0.518, +0.03 against every
       model. When it flags a bug, it names the right class 59% of the time.
     - Spent about $4.12 of $25.32. High reasoning is untested (over budget).
+- **Score blend with the synthetic-bug TF-IDF** (Dec 10; CPU only). Written before any
+  blended score was computed. `tfidf-mut` (TF-IDF trained only on synthetic bugs) catches
+  injected bugs far better than any encoder (held-out 0.949) and ties them on real pairs, so
+  their errors may differ. `scripts/combine_scores.py`.
+  - **Blend:** `s = w·pct(model) + (1−w)·pct(tfidf-mut)`, pct = percentile rank within the split.
+  - **Primary, fixed w = 0.5** (nothing fitted): pooled benchmark Δ length-balanced pair
+    accuracy, blend(`enc-mut-cur-s42/s43` + tfidf-mut) minus `enc-mut-cur-s42/s43`
+    (`compare_models.py --pool`). It **helps** only if the pooled CI excludes 0 and both seeds
+    gain.
+  - **Same rule, separate questions:** blend(`enc-bal-ctrl-s42/s43`) vs `enc-bal-ctrl-s42/s43`;
+    blend(`qwen-pv`) vs `qwen-pv` (one model: its CI must exclude 0).
+  - **Secondary, reported only:** w tuned on the 0.05 grid to maximise PrimeVul **valid**
+    length-balanced pair accuracy (ties to larger w), then applied once to the benchmark and
+    test; PrimeVul test vs TF-IDF (bar 2); held-out mutants; the benchmark subsets.
+  - **Exploratory:** blend(`enc-mut-cur-s42` + `glm53-low`) at w = 0.5, benchmark only.
+- **Qwen curriculum + control** (Dec 10, user's choice; built and CPU-tested first, launched
+  only on the user's go-ahead). This departs from the earlier rule that a Qwen run follows
+  only if the encoder curriculum helped (it didn't, +0.012 [−0.007, +0.030]): the user asked
+  whether the larger model uses the synthetic stage better. No MegaVul.
+  - Runs, seed 42, `qwen-pv` settings with `--select balanced`: `qwen-mut-s42` (synthetic bugs,
+    short first, 1 epoch) → `qwen-mut-cur-s42` (PrimeVul, 2 epochs, from that adapter via
+    `--init-adapter`), against `qwen-ctrl-s42` (PrimeVul, 2 epochs, fresh LoRA).
+  - **Primary:** benchmark Δ length-balanced pair accuracy, `qwen-mut-cur-s42` minus
+    `qwen-ctrl-s42`. It **helps** only if the CI excludes 0. One seed only, a stated limitation.
+  - **Reported only:** held-out mutant accuracy, subsets, PrimeVul test vs TF-IDF, and the
+    comparison with `qwen-pv`.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

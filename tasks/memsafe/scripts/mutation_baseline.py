@@ -12,7 +12,7 @@ Two variants: mutation pairs only, and mutation pairs plus twice as many random 
 train safe functions (the negatives train_qwen.py --train mutations samples).
 
   python3 tasks/memsafe/scripts/mutation_baseline.py
-  --save-scores DIR also writes the mutations-only model's scores as DIR/tfidf-mut_{mutvalid,secvul,test}.npy
+  --save-scores DIR also writes the mutations-only model's scores as DIR/tfidf-mut_{mutvalid,valid,secvul,test}.npy
   (P(vulnerable), row order of each file), so paired tests can compare it with the encoders.
 """
 import argparse
@@ -69,6 +69,9 @@ def main():
         s, _ = B.score_tfidf(vec, clf, va)
         if a.save_scores and name == "mutations_only":
             np.save(os.path.join(a.save_scores, "tfidf-mut_mutvalid.npy"), s.astype(np.float32))
+            pv_valid = load(os.path.join(a.data, "primevul/valid.jsonl"))  # for combine_scores.py; not in the JSON
+            np.save(os.path.join(a.save_scores, "tfidf-mut_valid.npy"),
+                    B.score_tfidf(vec, clf, pv_valid)[0].astype(np.float32))
         P = M.pairs_of(va)
         acc = M.pair_len_balanced(s, P, M.len_groups(va, P))[1]
         by = collections.defaultdict(list)
