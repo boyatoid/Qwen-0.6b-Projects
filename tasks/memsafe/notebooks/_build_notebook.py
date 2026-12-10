@@ -174,7 +174,7 @@ NB_NAME = {"probe": "memsafe_qwen_probe.ipynb", "full": "memsafe_qwen.ipynb",
 
 
 def build(mode, commit, extra_args, juliet=True):
-    runs = [(t, a + (" " + extra_args if extra_args else "")) for t, a in RUNS[mode]]
+    runs = [(t, a + (" " + extra_args if extra_args and not t.startswith("score-") else "")) for t, a in RUNS[mode]]
     if not juliet:  # PrimeVul-only build: no NIST download
         runs = [(t, a.replace("--train primevul+juliet", "--train primevul")) for t, a in runs
                 if mode == "probe" or "juliet" not in t]
