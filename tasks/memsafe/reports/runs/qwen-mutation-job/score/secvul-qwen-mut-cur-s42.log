@@ -1,0 +1,38 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<01:22,  3.74it/s]Loading weights:  54%|█████▍    | 168/310 [00:00<00:00, 576.92it/s]Loading weights:  85%|████████▍ | 263/310 [00:00<00:00, 531.57it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 482.15it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  scoring qwen-mut-cur-s42 chunk 1/14: 70% (4,357 tok/s, ETA 0.4 min)
+  chunk 1/14 saved (2.0 min)
+  chunk 2/14 saved (2.9 min)
+  chunk 3/14 saved (3.9 min)
+  scoring qwen-mut-cur-s42 chunk 4/14: 100% (4,687 tok/s, ETA 0.0 min)
+  chunk 4/14 saved (4.9 min)
+  scoring qwen-mut-cur-s42 chunk 5/14: 80% (3,874 tok/s, ETA 0.3 min)
+  chunk 5/14 saved (6.4 min)
+  scoring qwen-mut-cur-s42 chunk 6/14: 44% (4,221 tok/s, ETA 1.3 min)
+  scoring qwen-mut-cur-s42 chunk 6/14: 71% (3,351 tok/s, ETA 0.9 min)
+  scoring qwen-mut-cur-s42 chunk 6/14: 98% (3,065 tok/s, ETA 0.1 min)
+  chunk 6/14 saved (9.7 min)
+  scoring qwen-mut-cur-s42 chunk 7/14: 55% (4,581 tok/s, ETA 0.8 min)
+  scoring qwen-mut-cur-s42 chunk 7/14: 87% (3,511 tok/s, ETA 0.3 min)
+  chunk 7/14 saved (12.3 min)
+  chunk 8/14 saved (13.0 min)
+  scoring qwen-mut-cur-s42 chunk 9/14: 60% (4,309 tok/s, ETA 0.7 min)
+  scoring qwen-mut-cur-s42 chunk 9/14: 95% (3,405 tok/s, ETA 0.1 min)
+  chunk 9/14 saved (15.3 min)
+  scoring qwen-mut-cur-s42 chunk 10/14: 88% (4,252 tok/s, ETA 0.1 min)
+  chunk 10/14 saved (16.6 min)
+  scoring qwen-mut-cur-s42 chunk 11/14: 52% (4,243 tok/s, ETA 1.0 min)
+  scoring qwen-mut-cur-s42 chunk 11/14: 83% (3,358 tok/s, ETA 0.4 min)
+  chunk 11/14 saved (19.3 min)
+  chunk 12/14 saved (19.8 min)
+  chunk 13/14 saved (20.8 min)
+  chunk 14/14 saved (21.6 min)
+scored 5280 rows in 21.6 min -> /kaggle/working/outputs/scores/qwen-mut-cur-s42_secvul.npy

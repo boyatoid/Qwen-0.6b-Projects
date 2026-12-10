@@ -97,6 +97,11 @@ deserialisation, secrets.
       - The gain is all on projects never trained on.
       - It hurts whole-repo ranking (PrimeVul AUC 0.82 → 0.73), so it's for re-checking
         candidates, not for ranking.
+    - [Qwen synthetic-bug curriculum vs a plain control](tasks/memsafe/reports/qwen_mutation.md)
+      (one seed each): **the curriculum does not help Qwen either** (−0.013 [−0.038, +0.013]).
+      - The plain Qwen control scores **0.621 [0.598, 0.643]**, the best single model so far.
+      - Over two plain runs each, Qwen beats the encoder by +0.031 [+0.009, +0.055] (post hoc).
+      - The blend gain above doesn't replicate on the new Qwen run.
     - [Two-stage scoring](tasks/memsafe/reports/two_stage.md) (TF-IDF ranks, a model re-orders
       the top slice): no help.
     - [Encoder tier](tasks/memsafe/reports/encoder.md) (UniXcoder 125M) done.

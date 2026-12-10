@@ -424,6 +424,26 @@
     ],
     "acc_buggy_shorter": 0.6208,
     "acc_buggy_longer": 0.5551
+   },
+   "qwen-ctrl-s42": {
+    "pair_acc": 0.6479,
+    "balanced": 0.6213,
+    "balanced_ci95": [
+     0.5978,
+     0.6434
+    ],
+    "acc_buggy_shorter": 0.6825,
+    "acc_buggy_longer": 0.5601
+   },
+   "qwen-mut-cur-s42": {
+    "pair_acc": 0.6064,
+    "balanced": 0.6084,
+    "balanced_ci95": [
+     0.5862,
+     0.6302
+    ],
+    "acc_buggy_shorter": 0.6057,
+    "acc_buggy_longer": 0.611
    }
   }
  }

@@ -1,0 +1,17 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<02:35,  1.99it/s]Loading weights:  62%|██████▏   | 192/310 [00:00<00:00, 419.18it/s]Loading weights:  97%|█████████▋| 300/310 [00:00<00:00, 372.97it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 326.06it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  scoring qwen-ctrl-s42 chunk 1/2: 64% (4,327 tok/s, ETA 0.6 min)
+  scoring qwen-ctrl-s42 chunk 1/2: 100% (3,425 tok/s, ETA 0.0 min)
+  chunk 1/2 saved (2.5 min)
+  scoring qwen-ctrl-s42 chunk 2/2: 85% (3,635 tok/s, ETA 0.2 min)
+  chunk 2/2 saved (3.8 min)
+scored 600 rows in 3.8 min -> /kaggle/working/outputs/check_qwen-ctrl-s42_valid600.npy

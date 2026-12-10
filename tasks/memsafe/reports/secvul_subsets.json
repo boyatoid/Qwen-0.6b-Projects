@@ -3684,6 +3684,210 @@
     ]
    }
   },
+  "qwen-ctrl-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.6213,
+    "ci95": [
+     0.5978,
+     0.6434
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.6128,
+    "ci95": [
+     0.5898,
+     0.6373
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.6411,
+    "ci95": [
+     0.5823,
+     0.7015
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6515,
+    "ci95": [
+     0.6147,
+     0.6863
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.6691,
+    "ci95": [
+     0.5441,
+     0.7868
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.7239,
+    "ci95": [
+     0.6591,
+     0.7941
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.6429,
+    "ci95": [
+     0.5869,
+     0.6965
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.604,
+    "ci95": [
+     0.5746,
+     0.6344
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5602,
+    "ci95": [
+     0.5014,
+     0.6157
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.5833,
+    "ci95": [
+     0.5332,
+     0.6322
+    ]
+   }
+  },
+  "qwen-mut-cur-s42": {
+   "all": {
+    "n": 2640,
+    "shorter": 1953,
+    "longer": 599,
+    "balanced": 0.6084,
+    "ci95": [
+     0.5862,
+     0.6302
+    ]
+   },
+   "seen_project": {
+    "n": 2101,
+    "shorter": 1516,
+    "longer": 520,
+    "balanced": 0.6037,
+    "ci95": [
+     0.5791,
+     0.6266
+    ]
+   },
+   "unseen_project": {
+    "n": 539,
+    "shorter": 437,
+    "longer": 79,
+    "balanced": 0.6358,
+    "ci95": [
+     0.5737,
+     0.6937
+    ]
+   },
+   "cve_2023_2024": {
+    "n": 1084,
+    "shorter": 823,
+    "longer": 236,
+    "balanced": 0.6304,
+    "ci95": [
+     0.5975,
+     0.6615
+    ]
+   },
+   "class:double_free": {
+    "n": 84,
+    "shorter": 68,
+    "longer": 16,
+    "balanced": 0.5754,
+    "ci95": [
+     0.4448,
+     0.6967
+    ]
+   },
+   "class:int_overflow": {
+    "n": 370,
+    "shorter": 306,
+    "longer": 59,
+    "balanced": 0.6022,
+    "ci95": [
+     0.533,
+     0.671
+    ]
+   },
+   "class:null_deref": {
+    "n": 466,
+    "shorter": 369,
+    "longer": 91,
+    "balanced": 0.7098,
+    "ci95": [
+     0.6575,
+     0.7603
+    ]
+   },
+   "class:oob": {
+    "n": 1327,
+    "shorter": 924,
+    "longer": 347,
+    "balanced": 0.6013,
+    "ci95": [
+     0.5702,
+     0.6327
+    ]
+   },
+   "class:uaf": {
+    "n": 393,
+    "shorter": 286,
+    "longer": 86,
+    "balanced": 0.5583,
+    "ci95": [
+     0.5025,
+     0.6107
+    ]
+   },
+   "one_fn_commit": {
+    "n": 763,
+    "shorter": 614,
+    "longer": 115,
+    "balanced": 0.624,
+    "ci95": [
+     0.5743,
+     0.6697
+    ]
+   }
+  },
   "qwen-pv": {
    "all": {
     "n": 2640,
@@ -4220,14 +4424,16 @@
    "enc-sig-lines",
    "enc-sig-matched",
    "enc-sig-rename",
+   "qwen-ctrl-s42",
+   "qwen-mut-cur-s42",
    "qwen-pv",
    "qwen-pv-juliet",
    "qwen-pv-juliet-shortcut"
   ],
-  "rho": 0.294,
+  "rho": 0.435,
   "ci95_over_models": [
-   -0.163,
-   0.675
+   0.027,
+   0.754
   ],
   "primevul_test": {
    "enc-bal-ctrl-s42": 0.5074,
@@ -4253,6 +4459,8 @@
    "enc-sig-lines": 0.5088,
    "enc-sig-matched": 0.6567,
    "enc-sig-rename": 0.5314,
+   "qwen-ctrl-s42": 0.7124,
+   "qwen-mut-cur-s42": 0.6896,
    "qwen-pv": 0.6421,
    "qwen-pv-juliet": 0.5716,
    "qwen-pv-juliet-shortcut": 0.6622
@@ -4281,6 +4489,8 @@
    "enc-sig-lines": 0.5625,
    "enc-sig-matched": 0.5547,
    "enc-sig-rename": 0.5686,
+   "qwen-ctrl-s42": 0.6213,
+   "qwen-mut-cur-s42": 0.6084,
    "qwen-pv": 0.6007,
    "qwen-pv-juliet": 0.5779,
    "qwen-pv-juliet-shortcut": 0.609

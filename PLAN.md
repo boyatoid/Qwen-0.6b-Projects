@@ -557,6 +557,16 @@ The original Phase 1 spec:
     - score jobs that start as soon as their run finishes;
     - a quota guard that skips scoring that would end past about 6 h 05 min.
     - Estimate about 5.6 h wall time. Waiting for the user's go-ahead.
+  - **Result** ([reports/qwen_mutation.md](tasks/memsafe/reports/qwen_mutation.md)): training
+    took 4 h 51 min. Benchmark scoring ran out of GPU memory (32k-token batches; Qwen needs
+    16k on a T4), fixed in `d823e94` and redone by a scoring-only job.
+    - **Primary: −0.013 [−0.038, +0.013], the curriculum does not help Qwen.**
+    - `qwen-ctrl-s42` scores 0.621 [0.598, 0.643], the best single model so far. The curriculum
+      removes the length lean (0.606 / 0.611 by direction) but doesn't raise the level.
+    - On PrimeVul test the curriculum costs AUC (−0.101): the balanced rule kept its epoch 1.
+    - Post hoc: Qwen (2 plain runs) beats the encoder (2 plain runs) by +0.031 [+0.009,
+      +0.055] on the benchmark. The tfidf-mut blend gain does not replicate on the new Qwen run
+      (−0.012). Rank agreement between the benchmarks is now +0.435 over 28 models.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it

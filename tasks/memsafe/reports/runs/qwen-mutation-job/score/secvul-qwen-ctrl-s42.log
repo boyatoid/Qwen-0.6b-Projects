@@ -1,0 +1,39 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<02:08,  2.40it/s]Loading weights:  47%|████▋     | 145/310 [00:00<00:00, 358.74it/s]Loading weights:  75%|███████▍  | 231/310 [00:00<00:00, 482.58it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 420.54it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 359.44it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  scoring qwen-ctrl-s42 chunk 1/14: 70% (4,344 tok/s, ETA 0.4 min)
+  chunk 1/14 saved (2.2 min)
+  chunk 2/14 saved (3.2 min)
+  chunk 3/14 saved (4.1 min)
+  scoring qwen-ctrl-s42 chunk 4/14: 100% (4,644 tok/s, ETA 0.0 min)
+  chunk 4/14 saved (5.2 min)
+  scoring qwen-ctrl-s42 chunk 5/14: 80% (3,847 tok/s, ETA 0.3 min)
+  chunk 5/14 saved (6.7 min)
+  scoring qwen-ctrl-s42 chunk 6/14: 44% (4,175 tok/s, ETA 1.3 min)
+  scoring qwen-ctrl-s42 chunk 6/14: 71% (3,313 tok/s, ETA 0.9 min)
+  scoring qwen-ctrl-s42 chunk 6/14: 98% (3,034 tok/s, ETA 0.1 min)
+  chunk 6/14 saved (10.0 min)
+  scoring qwen-ctrl-s42 chunk 7/14: 55% (4,555 tok/s, ETA 0.8 min)
+  scoring qwen-ctrl-s42 chunk 7/14: 87% (3,489 tok/s, ETA 0.3 min)
+  chunk 7/14 saved (12.6 min)
+  chunk 8/14 saved (13.3 min)
+  scoring qwen-ctrl-s42 chunk 9/14: 60% (4,294 tok/s, ETA 0.7 min)
+  scoring qwen-ctrl-s42 chunk 9/14: 95% (3,392 tok/s, ETA 0.1 min)
+  chunk 9/14 saved (15.7 min)
+  scoring qwen-ctrl-s42 chunk 10/14: 88% (4,231 tok/s, ETA 0.1 min)
+  chunk 10/14 saved (17.0 min)
+  scoring qwen-ctrl-s42 chunk 11/14: 52% (4,224 tok/s, ETA 1.0 min)
+  scoring qwen-ctrl-s42 chunk 11/14: 83% (3,339 tok/s, ETA 0.4 min)
+  chunk 11/14 saved (19.7 min)
+  chunk 12/14 saved (20.2 min)
+  chunk 13/14 saved (21.1 min)
+  chunk 14/14 saved (22.0 min)
+scored 5280 rows in 22.0 min -> /kaggle/working/outputs/scores/qwen-ctrl-s42_secvul.npy
