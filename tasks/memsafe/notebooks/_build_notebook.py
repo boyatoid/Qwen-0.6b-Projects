@@ -727,8 +727,11 @@ t0 = time.time()
 if sh(f"{sys.executable} -m pip install -q --extra-index-url https://download.pytorch.org/whl/cpu " + " ".join(PINS),
       check=False).returncode:
     sh(f"{sys.executable} -m pip install -q 'transformers>=4.56' 'peft>=0.17' tokenizers onnx onnxscript onnxruntime==1.29.0")
-sh(f"{sys.executable} -m pip uninstall -y -q torchao || true")
-sh(f"{sys.executable} -m pip list 2>/dev/null | grep -iE '^(torch|transformers|peft|tokenizers|onnx|onnxscript|onnxruntime|numpy) '")
+# the image's torchvision/torchaudio are built for its own torch and break `import transformers` once
+# torch is replaced; nothing here uses them
+sh(f"{sys.executable} -m pip uninstall -y -q torchao torchvision torchaudio || true")
+sh(f"{sys.executable} -m pip list 2>/dev/null | grep -iE '^(torch|torchvision|transformers|peft|tokenizers|onnx|onnxscript|onnxruntime|numpy) '")
+sh(f"{sys.executable} -c 'import transformers, peft; from transformers import BloomPreTrainedModel; print(\"imports ok\")'")
 print(f"pip in {(time.time() - t0) / 60:.1f} min")
 """),
              code("""
