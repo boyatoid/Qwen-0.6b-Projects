@@ -117,8 +117,10 @@ class Scorer:
     def encode(self, texts):
         return self.tok(texts, add_special_tokens=False)["input_ids"]
 
-    def score(self, rows, log_every=60, what=""):
-        """P(vulnerable) per row, max over windows (train_qwen.score)."""
+    def score(self, rows, log_every=60, what="", probs=False):
+        """P(vulnerable) per row, max over windows (train_qwen.score). With probs=True also
+        returns each row's class distribution at its max window (where train_qwen.score reads
+        the bug type)."""
         torch = self.torch
         wins = []
         for i0 in range(0, len(rows), 2000):
@@ -127,6 +129,7 @@ class Scorer:
                 wins += [(i0 + j, w) for _, w in self.windows(ids)]
         wins.sort(key=lambda t: len(t[1]))
         pv = np.full(len(rows), -1.0)
+        P = np.zeros((len(rows), len(CLASSES))) if probs else None
         extra = len(self.pre) + len(self.post)
         tot = sum(len(w) for _, w in wins)
         done, t0, last, i = 0, time.time(), time.time(), 0
@@ -143,6 +146,8 @@ class Scorer:
                     lg = self.model(input_ids=x, attention_mask=m).logits.float()
                 pr = torch.softmax(lg, -1).cpu().numpy()
                 for (ri, _), p in zip(wins[i:j], pr):
+                    if P is not None and 1.0 - p[SAFE] > pv[ri]:
+                        P[ri] = p
                     pv[ri] = max(pv[ri], 1.0 - p[SAFE])
                 done += sum(len(w) for _, w in wins[i:j])
                 i = j
@@ -151,7 +156,7 @@ class Scorer:
                     print(f"  scoring {what}: {done / tot:.0%} ({done / el:,.0f} tok/s, "
                           f"ETA {el * (tot - done) / max(1, done) / 60:.1f} min)", flush=True)
                     last = time.time()
-        return pv
+        return (pv, P) if probs else pv
 
     def token_logits(self, text):
         """Per-token head logits for one function (max over overlapping windows), with the

@@ -1,0 +1,40 @@
+{
+  "name": "memsafe",
+  "task": "Rank C/C++ functions by how likely they are to contain a memory-safety bug.",
+  "languages": ["c", "cpp"],
+  "labels": ["safe", "oob", "uaf", "double_free", "null_deref", "int_overflow"],
+  "label_meaning": {
+    "oob": "out-of-bounds read or write (CWE-119/120/125/787 ...)",
+    "uaf": "use after free (CWE-416)",
+    "double_free": "double free (CWE-415)",
+    "null_deref": "NULL pointer dereference (CWE-476)",
+    "int_overflow": "integer overflow/wraparound feeding a memory error (CWE-190/191)"
+  },
+  "default": "qwen-ctrl-s42",
+  "variants": {
+    "qwen-ctrl-s42": {
+      "description": "Qwen3-0.6B + LoRA, PrimeVul, 2 epochs. Best single model so far.",
+      "hf_repo": "boyatoid/memsafe-runs",
+      "hf_path": "jobs/qwen-mutation/outputs/qwen-ctrl-s42",
+      "files": ["metrics.json", "adapter/*"],
+      "reference": "qwen-ctrl-s42.reference.json",
+      "results": {
+        "secvul_pair_acc_len_balanced": [0.621, 0.598, 0.643],
+        "primevul_test_auc": 0.824,
+        "primevul_test_recall_at_budget": {"1%": 0.084, "5%": 0.306, "10%": 0.5}
+      }
+    },
+    "enc-bal-ctrl-s42": {
+      "description": "UniXcoder (125M), PrimeVul, 3 epochs. About 6x faster on CPU and a third of the memory; slightly weaker.",
+      "hf_repo": "boyatoid/memsafe-runs",
+      "hf_path": "jobs/encoder-mixed/outputs/enc-bal-ctrl-s42",
+      "files": ["metrics.json", "model/*"],
+      "reference": "enc-bal-ctrl-s42.reference.json",
+      "results": {
+        "secvul_pair_acc_len_balanced": [0.581, 0.558, 0.602],
+        "primevul_test_auc": 0.784,
+        "primevul_test_recall_at_budget": {"1%": 0.068, "5%": 0.290, "10%": 0.458}
+      }
+    }
+  }
+}

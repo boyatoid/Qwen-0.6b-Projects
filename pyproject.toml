@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hunt"
+version = "0.1.0"
+description = "Small specialist bug-hunting models that bigger models call locally (CLI + MCP server)"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "torch",
+  "transformers",
+  "peft",
+  "huggingface_hub",
+  "tree-sitter>=0.23",
+  "tree-sitter-c",
+  "tree-sitter-cpp",
+  "mcp>=2.3",
+  "anyio",
+]
+
+[project.scripts]
+hunt = "hunt.cli:main"
+hunt-mcp = "hunt.mcp_server:main"
+
+[tool.setuptools]
+packages = ["hunt"]

@@ -772,6 +772,21 @@ types are under-represented (likely for `double_free` and `uaf` in real code).
 - Build the `core/` library, the `hunt` CLI and the `hunt-mcp` server.
 - Write the registry manifest.
 - Measure that peak RAM, threads and idle unload meet the budget.
+- **Started Dec 11 (harness v0, see `hunt/README.md`).** A `hunt` package at the repo root,
+  rather than the `core/`, `cli/`, `mcp/` folders above (a top-level `mcp/` folder would shadow
+  the MCP SDK):
+  - `hunt/extract.py` (tree-sitter C/C++ functions), `hunt/models.py` (registry in
+    `models/<name>/manifest.json`; weights from `HUNT_WEIGHTS_<VARIANT>` or the private HF repo;
+    a percentile table per variant from its PrimeVul valid scores), `hunt/runtime.py` (lazy load,
+    LoRA merged, idle unload, sqlite score cache), `hunt/scan.py`, `hunt/cli.py` (`hunt`),
+    `hunt/mcp_server.py` (`hunt-mcp`: `memsafe_scan`, `memsafe_scan_code`, `hunt_models`).
+  - Scores go through `score_model.py`'s `Scorer` (new `probs=True` option; default output
+    unchanged), so they match the benchmark: max |Δ| vs stored valid scores 1.5e-5 (Qwen),
+    4.4e-4 (encoder) on 60 functions.
+  - Default variant `qwen-ctrl-s42`. Measured on 4 CPU cores: ~180 tok/s and ~4.4 GB peak RSS
+    (encoder: ~1,100 tok/s, ~1.7 GB). The 1 GB budget is NOT met yet; int8 export is next.
+  - Checked: MCP round trip over stdio (tools listed 0.7 s after launch, within OpenCode's 5 s
+    default), `pip install -e .` entry points, HF download path, extractor tests.
 
 **5b: Lift evaluation (the headline result).**
 - On a held-out set of real buggy files (PrimeVul test functions in their original files), give

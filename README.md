@@ -7,6 +7,9 @@ at a time, and each is light enough not to slow anything else on the machine.
 
 **See [PLAN.md](PLAN.md) for the full plan.**
 
+**Use it from an agent:** [hunt/README.md](hunt/README.md) sets up the `hunt-mcp` server for
+Claude Code or OpenCode (and the `hunt` command line).
+
 ## Models
 
 | Model | Task | Languages | Status |
