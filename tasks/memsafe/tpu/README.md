@@ -1,5 +1,10 @@
 # TPU backup path (memsafe)
 
+> **Status: shelved (Dec 11).** The hardware probe (`memsafe-tpu-probe`) sat in Kaggle's TPU
+> queue for about 7.5 hours without starting, which is too slow for this project. Nothing here was
+> ever run on a real TPU, and no result in the repo depends on it. The code is kept, as tested on
+> CPU-emulated XLA below, in case TPU queues improve.
+
 **This folder is a backup, not the main path.** Every result so far comes from Kaggle's T4 GPUs
 (`../scripts/`, `../notebooks/`). Kaggle also gives 20 TPU-hours a week, so this folder lets
 scoring and training continue on a TPU when GPU quota runs out. Nothing here changes the GPU

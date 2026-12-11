@@ -630,6 +630,11 @@ The original Phase 1 spec:
       a fixed subset (`--eval-limit 8000`). Here the comparator is the 1-epoch 0.6B run, not
       `qwen-ctrl-s42`. Secondary: confirmed benchmark pairs. If 1.7B helps, it is a teacher for
       0.6B, not a model to ship (8 GB machine, CPU speed).
+- **TPU backup shelved** (Dec 11, user: the queue times are too long). The probe
+  `memsafe-tpu-probe` sat queued about 7.5 h and never started, so no TPU time was used and the
+  TPU code (`tasks/memsafe/tpu/`) was never tested on real hardware. The code stays in the repo,
+  verified only on CPU-emulated XLA; no result uses it. Kaggle's T4 GPUs remain the only
+  training compute.
 - **Record of every job** (Dec 9, user): a PRIVATE Hugging Face model repo,
   `boyatoid/memsafe-runs`. `scripts/hf_publish.py` uploads each downloaded Kaggle job folder
   unchanged to `jobs/<name>/` (weights, metrics, scores, logs, kernel.log). Before uploading it
