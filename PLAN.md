@@ -798,6 +798,26 @@ types are under-represented (likely for `double_free` and `uaf` in real code).
   - If it fails: one retry quantizing MatMul only (embedding and score head kept fp32). If that
     fails too, fp32 stays the default; no further tuning against the benchmark.
   - Only a passing model becomes the harness default.
+  - **Result: FAILED.** Δ length-balanced pair accuracy −0.055 [−0.081, −0.027] (ΔAUC −0.000
+    [−0.005, +0.004] passes). 912 of 2,640 pairs flip order. The fp32 ONNX export matches the
+    reference (max |Δ| 0.002 on 40 benchmark rows), so int8 is the cause: it pulls high scores
+    down (0.83 → 0.14). The earlier 60-row check missed it because those rows scored low.
+  - The MatMul-only retry fails the same check on PrimeVul **valid** (100 rows, 60 of them the
+    highest-scored: median |Δ| 0.25 on those, against 0.23 for the first int8). So the cause is
+    activation quantization (one int8 scale per tensor), not the embedding or head. Deviation:
+    its benchmark run was skipped, since a pass was not plausible and fp32 stays default either
+    way.
+- **Shrinking Qwen, second method: weight-only int8 (pre-registered Dec 11, before any benchmark
+  score of it exists).** A different method, not tuning of the first: linear-layer weights int8
+  (ONNX Runtime MatMulNBits, symmetric, blocks of 128, fp32 compute), embedding fp16, score head
+  fp32 (`export_onnx.py --scheme w8`, `model.w8.onnx`, 770 MB; variant `qwen-ctrl-s42-w8`).
+  Chosen on PrimeVul valid only (the same 100 rows): max |Δ| 0.013 on the 60 highest-scored rows,
+  against 0.036 for block-int8 compute (accuracy_level 4, faster) and 0.04 for a 4-bit embedding.
+  - Same rule as above: benchmark Δ length-balanced pair accuracy CI lower bound ≥ −0.01, ΔAUC CI
+    lower bound ≥ −0.01, peak RSS ≤ ~1.2 GB for a typical scan.
+  - Reported only: as above, plus speed against fp32 ONNX (on the valid sample it is ~1.3× slower
+    than fp32 ONNX: 129 s vs 97 s; the dynamic int8 took 44 s).
+  - No retry. If it fails, fp32 stays the default.
 
 **5b: Lift evaluation (the headline result).**
 - On a held-out set of real buggy files (PrimeVul test functions in their original files), give

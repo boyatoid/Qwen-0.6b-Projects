@@ -1,0 +1,1 @@
+{"qwen-ctrl-s42-int8": {"threshold": 0.2678612470626831, "note": "copied from qwen-ctrl-s42 (same model, int8); only compare_models.py McNemar uses it"}}

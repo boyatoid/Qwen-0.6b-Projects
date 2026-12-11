@@ -85,9 +85,17 @@ class Handle:
         with self.lock:
             if self.scorer is None:
                 _scripts_on_path()
-                from score_model import Scorer
-                self.device = pick_device(self.device_req)
                 with contextlib.redirect_stdout(sys.stderr):  # stdout may be an MCP channel
+                    if self.spec.get("runtime") == "onnx":
+                        # int8 ONNX on CPU, no PyTorch loaded at all
+                        from score_model import OnnxScorer
+                        self.device = "cpu (onnx)"
+                        self.scorer = OnnxScorer(models.weights_dir(self.name, self.var),
+                                                 self.spec["model_file"], threads=self.threads)
+                        self.last = time.time()
+                        return self.scorer
+                    from score_model import Scorer
+                    self.device = pick_device(self.device_req)
                     sc = Scorer(models.weights_dir(self.name, self.var), threads=self.threads,
                                 device=self.device)
                     if hasattr(sc.model, "merge_and_unload"):
@@ -102,12 +110,9 @@ class Handle:
         with self.lock:
             self.scorer = None
             gc.collect()
-            try:
-                import torch
-                if torch.cuda.is_available():
-                    torch.cuda.empty_cache()
-            except ImportError:
-                pass
+            torch = sys.modules.get("torch")  # never import it just to unload
+            if torch is not None and torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
     def score(self, texts):
         """{text: (p_vuln, class probs)} for each distinct text, from the cache where possible."""

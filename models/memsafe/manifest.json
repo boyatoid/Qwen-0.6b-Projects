@@ -24,6 +24,16 @@
         "primevul_test_recall_at_budget": {"1%": 0.084, "5%": 0.306, "10%": 0.5}
       }
     },
+    "qwen-ctrl-s42-w8": {
+      "description": "qwen-ctrl-s42 exported to ONNX: linear-layer weights int8, embedding fp16 (770 MB file). CPU only, no PyTorch needed.",
+      "runtime": "onnx",
+      "model_file": "model.w8.onnx",
+      "hf_repo": "boyatoid/memsafe-runs",
+      "hf_path": "jobs/export-qwen-ctrl-s42-w8",
+      "files": ["export.json", "model.w8.onnx", "tokenizer.json", "tokenizer_config.json"],
+      "reference": "qwen-ctrl-s42.reference.json",
+      "results": {"status": "benchmark check running; see tasks/memsafe/reports/quantization.md"}
+    },
     "enc-bal-ctrl-s42": {
       "description": "UniXcoder (125M), PrimeVul, 3 epochs. About 6x faster on CPU and a third of the memory; slightly weaker.",
       "hf_repo": "boyatoid/memsafe-runs",

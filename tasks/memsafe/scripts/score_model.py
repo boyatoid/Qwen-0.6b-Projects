@@ -114,6 +114,20 @@ class Scorer:
             m[i, :len(s)] = 1
         return x.to(self.dev), m.to(self.dev)
 
+    def no_grad(self):
+        return self.torch.inference_mode()
+
+    def class_probs(self, x, m):
+        """Softmax over the classes, as a numpy array [batch, n_classes]."""
+        return self.torch.softmax(self.logits(x, m), -1).cpu().numpy()
+
+    def logits(self, x, m):
+        """Class logits (float32 torch tensor) for one padded batch."""
+        if self.amp:
+            with self.torch.autocast("cuda", dtype=self.amp):
+                return self.model(input_ids=x, attention_mask=m).logits.float()
+        return self.model(input_ids=x, attention_mask=m).logits.float()
+
     def encode(self, texts):
         return self.tok(texts, add_special_tokens=False)["input_ids"]
 
@@ -121,7 +135,6 @@ class Scorer:
         """P(vulnerable) per row, max over windows (train_qwen.score). With probs=True also
         returns each row's class distribution at its max window (where train_qwen.score reads
         the bug type)."""
-        torch = self.torch
         wins = []
         for i0 in range(0, len(rows), 2000):
             ch = rows[i0:i0 + 2000]
@@ -133,18 +146,13 @@ class Scorer:
         extra = len(self.pre) + len(self.post)
         tot = sum(len(w) for _, w in wins)
         done, t0, last, i = 0, time.time(), time.time(), 0
-        with torch.inference_mode():
+        with self.no_grad():
             while i < len(wins):
                 j = i + 1
                 while j < len(wins) and (len(wins[j][1]) + extra) * (j + 1 - i) <= self.eval_tokens:
                     j += 1
                 x, m = self.batch([w for _, w in wins[i:j]])
-                if self.amp:
-                    with torch.autocast("cuda", dtype=self.amp):
-                        lg = self.model(input_ids=x, attention_mask=m).logits.float()
-                else:
-                    lg = self.model(input_ids=x, attention_mask=m).logits.float()
-                pr = torch.softmax(lg, -1).cpu().numpy()
+                pr = self.class_probs(x, m)
                 for (ri, _), p in zip(wins[i:j], pr):
                     if P is not None and 1.0 - p[SAFE] > pv[ri]:
                         P[ri] = p
@@ -191,9 +199,67 @@ class Scorer:
         return out, offs
 
 
+class OnnxScorer(Scorer):
+    """A run exported by export_onnx.py, scored with ONNX Runtime on CPU, without PyTorch.
+
+    Windows and max-pooling are Scorer's own code; the forward pass, batching and softmax are
+    numpy. eval_tokens=1 (the default) scores one window per call: dynamic int8 quantizes each
+    call's activations with one scale, so batching windows together (padding included) would make
+    a function's score depend on its neighbours. One at a time, a score depends only on the text.
+    """
+
+    def __init__(self, export_dir, model_file="model.int8.onnx", threads=4, eval_tokens=1):
+        from tokenizers import Tokenizer
+        with open(os.path.join(export_dir, "export.json")) as f:
+            e = json.load(f)
+        self.enc = e["arch"] == "encoder"
+        self.max_len, self.stride, self.eval_tokens = e["max_len"], e["stride"], eval_tokens
+        self.tk = Tokenizer.from_file(os.path.join(export_dir, "tokenizer.json"))
+        self.pad_id = e["pad_token_id"]
+        self.pre, self.post = e["pre"], e["post"]
+        self.LW = self.max_len - len(self.pre) - len(self.post)
+        self.head, self.dev = None, "cpu"
+        self.session = self.open_session(os.path.join(export_dir, model_file), threads)
+
+    @staticmethod
+    def open_session(path, threads):
+        import onnxruntime as ort
+        o = ort.SessionOptions()
+        o.intra_op_num_threads = threads
+        o.inter_op_num_threads = 1
+        o.enable_cpu_mem_arena = False  # give activation memory back after each window
+        o.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_EXTENDED
+        return ort.InferenceSession(path, o, providers=["CPUExecutionProvider"])
+
+    def encode(self, texts):
+        return [e.ids for e in self.tk.encode_batch(texts, add_special_tokens=False)]
+
+    def no_grad(self):
+        import contextlib
+        return contextlib.nullcontext()
+
+    def batch(self, seqs):
+        seqs = [self.pre + s + self.post for s in seqs]
+        ml = max(len(s) for s in seqs)
+        x = np.full((len(seqs), ml), self.pad_id, dtype=np.int64)
+        m = np.zeros((len(seqs), ml), dtype=np.int64)
+        for i, s in enumerate(seqs):
+            x[i, :len(s)] = s
+            m[i, :len(s)] = 1
+        return x, m
+
+    def class_probs(self, x, m):
+        lg = self.session.run(["logits"], {"input_ids": x, "attention_mask": m})[0].astype(np.float32)
+        e = np.exp(lg - lg.max(-1, keepdims=True))
+        return e / e.sum(-1, keepdims=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run", required=True, help="a downloaded run folder (metrics.json + model/ or adapter/)")
+    ap.add_argument("--run", required=True, help="a downloaded run folder (metrics.json + model/ or adapter/), "
+                    "or with --onnx an export_onnx.py folder")
+    ap.add_argument("--onnx", default=None, metavar="FILE",
+                    help="score with ONNX Runtime: the model file inside --run (e.g. model.int8.onnx)")
     ap.add_argument("--data", required=True, help="jsonl with a 'func' field per row")
     ap.add_argument("--limit", type=int, default=None, help="first N rows only")
     ap.add_argument("--pairs-first", action="store_true",
@@ -224,7 +290,9 @@ def main():
     for k, s0 in enumerate(starts):
         if os.path.exists(part(k)):
             continue
-        sc = sc or Scorer(a.run, a.threads, a.eval_tokens, a.device)
+        if sc is None:
+            sc = (OnnxScorer(a.run, a.onnx, a.threads) if a.onnx
+                  else Scorer(a.run, a.threads, a.eval_tokens, a.device))
         ch = sub[s0:s0 + a.chunk]
         np.save(part(k), sc.score(ch, what=f"{os.path.basename(a.run.rstrip('/'))} chunk {k + 1}/{len(starts)}")
                 .astype(np.float32))

@@ -27,7 +27,19 @@ Headline metrics (reports/code_data_audit.md and reports/signal.md say why):
 import collections
 
 import numpy as np
-from sklearn.metrics import average_precision_score, roc_auc_score
+
+
+# sklearn (and the scipy it loads, ~140 MB) is imported on first use, so modules that only need
+# the windowing helpers (score_model.py in the hunt harness) stay small.
+def roc_auc_score(*a, **k):
+    from sklearn.metrics import roc_auc_score as f
+    return f(*a, **k)
+
+
+def average_precision_score(*a, **k):
+    from sklearn.metrics import average_precision_score as f
+    return f(*a, **k)
+
 
 SEED = 42
 N_BOOT = 2000
