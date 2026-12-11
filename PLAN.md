@@ -787,6 +787,17 @@ types are under-represented (likely for `double_free` and `uaf` in real code).
     (encoder: ~1,100 tok/s, ~1.7 GB). The 1 GB budget is NOT met yet; int8 export is next.
   - Checked: MCP round trip over stdio (tools listed 0.7 s after launch, within OpenCode's 5 s
     default), `pip install -e .` entry points, HF download path, extractor tests.
+- **Shrinking Qwen: int8 ONNX (pre-registered Dec 11, before any int8 score exists).**
+  `qwen-ctrl-s42`, LoRA merged, exported to ONNX and quantized with ONNX Runtime dynamic int8
+  (`qwen-ctrl-s42-int8`). Reference: the stored benchmark scores `qwen-ctrl-s42_secvul.npy`.
+  - Primary: all 2,640 benchmark pairs, Δ length-balanced pair accuracy (int8 − reference),
+    paired bootstrap. **Not degraded iff the 95% CI lower bound of Δ ≥ −0.01.**
+  - Also required: benchmark ΔAUC CI lower bound ≥ −0.01, and peak RSS ≤ ~1.2 GB loaded.
+  - Reported only: order flips, Spearman, |Δ score|, |Δ percentile|, 600 PrimeVul valid rows,
+    load time, tok/s, file size.
+  - If it fails: one retry quantizing MatMul only (embedding and score head kept fp32). If that
+    fails too, fp32 stays the default; no further tuning against the benchmark.
+  - Only a passing model becomes the harness default.
 
 **5b: Lift evaluation (the headline result).**
 - On a held-out set of real buggy files (PrimeVul test functions in their original files), give
