@@ -671,6 +671,124 @@ sh(f"du -sh {OUT}/* | sort -h | tail -8")
     return nb
 
 
+W8_PINS = ("torch==2.15.0", "transformers==5.26.0", "peft==0.22.0", "tokenizers==0.23.3", "onnx==1.23.2",
+           "onnxscript==0.7.2", "onnxruntime==1.29.0")
+
+
+def build_w8_bench(commit, shard, n_shards):
+    """CPU notebook: export qwen-ctrl-s42 to ONNX and shrink it (export_onnx.py --scheme w8) from the
+    trained adapter, then score one contiguous shard of the SecVulEval pair benchmark with it."""
+    cells = [md(f"""
+# memsafe: weight-only int8 Qwen on the SecVulEval benchmark, shard {shard + 1} of {n_shards}
+
+No training and no GPU. The adapter comes from the `memsafe-qwen-mutation` notebook's output; the
+benchmark and PrimeVul valid from the `memsafe-combined-jmps` dataset (both checked against the
+committed sha256s). Pinned to commit `{commit or 'branch head'}`, with the same library versions as the
+local export. Settings: **Accelerator None (CPU), Internet on**. Outputs under `/kaggle/working/outputs`.
+
+1. `export_onnx.py --attn eager --scheme w8`: merges the LoRA, exports fp32 ONNX, checks it against
+   PyTorch on 50 valid functions (stops if max |dP| > 1e-4), then writes `model.w8.onnx`.
+2. Scores rows [{shard}/{n_shards}, {shard + 1}/{n_shards}) of the benchmark with ONNX Runtime on CPU.
+"""),
+             code(f"""
+REPO = "https://github.com/boyatoid/Qwen-0.6b-Projects"
+BRANCH = "Sec-Suite"
+COMMIT = {commit!r}
+SHARD, N_SHARDS = {shard}, {n_shards}
+PINS = {list(W8_PINS)!r}
+SRC = "/tmp/repo"
+OUT = "/kaggle/working/outputs"
+EXPORT = "/tmp/w8"
+"""),
+             code("""
+import os, subprocess, sys, time, json, glob, hashlib
+
+def sh(cmd, check=True):
+    print("$", cmd, flush=True)
+    p = subprocess.run(cmd, shell=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(p.stdout[-20000:], flush=True)
+    if check and p.returncode:
+        raise SystemExit(f"command failed ({p.returncode}): {cmd}")
+    return p
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+print(sys.version)
+sh("nproc; free -g | head -2; df -h /tmp /kaggle/working | tail -2; lscpu | grep -iE 'model name|flags' | cut -c1-200")
+t0 = time.time()
+# the same versions as the local export; if this Python has no wheel for one of them, fall back to the
+# image's torch/transformers with ONNX Runtime still pinned (the downloaded scores are compared with
+# rows scored locally either way)
+if sh(f"{sys.executable} -m pip install -q --extra-index-url https://download.pytorch.org/whl/cpu " + " ".join(PINS),
+      check=False).returncode:
+    sh(f"{sys.executable} -m pip install -q 'transformers>=4.56' 'peft>=0.17' tokenizers onnx onnxscript onnxruntime==1.29.0")
+sh(f"{sys.executable} -m pip uninstall -y -q torchao || true")
+sh(f"{sys.executable} -m pip list 2>/dev/null | grep -iE '^(torch|transformers|peft|tokenizers|onnx|onnxscript|onnxruntime|numpy) '")
+print(f"pip in {(time.time() - t0) / 60:.1f} min")
+"""),
+             code("""
+if not os.path.isdir(SRC):
+    sh(f"git clone -q --branch {BRANCH} {REPO} {SRC}")
+if COMMIT:
+    sh(f"git -C {SRC} checkout -q {COMMIT}")
+sh(f"git -C {SRC} log --oneline -1")
+os.chdir(SRC)
+S = "tasks/memsafe/scripts"
+
+def find(marker):
+    hits = sorted(glob.glob(f"/kaggle/input/**/{marker}", recursive=True))
+    assert hits, f"{marker} not found under /kaggle/input"
+    return hits[0]
+
+BENCH = find("secvul/pairs.jsonl")
+VALID = find("primevul/valid.jsonl")
+RUN = os.path.dirname(find("outputs/qwen-ctrl-s42/metrics.json"))
+want_b = json.load(open("tasks/memsafe/reports/secvul_bench.json"))["pairs_jsonl_sha256"]
+want_v = json.load(open("tasks/memsafe/data/processed/MANIFEST.json"))["files"]["primevul/valid.jsonl"]
+want_v = want_v["sha256"] if isinstance(want_v, dict) else want_v
+assert sha256(BENCH) == want_b, "benchmark differs from the committed one"
+assert sha256(VALID) == want_v, "PrimeVul valid differs from the committed one"
+print("inputs ok:", BENCH, VALID, RUN, sorted(os.listdir(RUN)))
+"""),
+             md("## Export and shrink"),
+             code("""
+t0 = time.time()
+sh(f"python3 {S}/export_onnx.py --run {RUN} --out {EXPORT} --attn eager --scheme w8 --check-data {VALID}")
+meta = json.load(open(f"{EXPORT}/export.json"))
+print(json.dumps(meta, indent=1))
+print(f"export in {(time.time() - t0) / 60:.1f} min; model.w8.onnx {os.path.getsize(f'{EXPORT}/model.w8.onnx') / 1e6:.0f} MB")
+os.makedirs(OUT, exist_ok=True)
+for f in ("export.json",):
+    sh(f"cp {EXPORT}/{f} {OUT}/")
+"""),
+             md("## Score this shard"),
+             code("""
+rows = open(BENCH).readlines()
+lo, hi = SHARD * len(rows) // N_SHARDS, (SHARD + 1) * len(rows) // N_SHARDS
+part = f"/tmp/shard{SHARD}.jsonl"
+open(part, "w").writelines(rows[lo:hi])
+name = f"qwen-ctrl-s42-w8_secvul.shard{SHARD}"
+t0 = time.time()
+p = sh(f"python3 {S}/score_model.py --run {EXPORT} --onnx model.w8.onnx --data {part} "
+       f"--threads {os.cpu_count()} --chunk 100 --out {OUT}/{name}.npy", check=False)
+open(f"{OUT}/{name}.log", "w").write(p.stdout)
+assert p.returncode == 0, "scoring failed"
+json.dump({"shard": SHARD, "n_shards": N_SHARDS, "rows": [lo, hi], "minutes": (time.time() - t0) / 60,
+           "model.w8.onnx_sha256": meta.get("model.w8.onnx_sha256"), "commit": COMMIT},
+          open(f"{OUT}/{name}.json", "w"), indent=1)
+print(f"rows {lo}:{hi} scored in {(time.time() - t0) / 60:.1f} min")
+"""),
+             ]
+    return {"cells": cells, "metadata": {
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
+
+
 DATA_README = {
     "raw": """# memsafe-raw
 
@@ -865,7 +983,7 @@ def main():
     ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed",
                                                   "megavul", "mutation", "qwen-mutation", "qwen-next", "qwen-size",
                                                   "secvul", "score-qwen-mutation", "data", "combined",
-                                                  "mutations"],
+                                                  "mutations", "w8-bench"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
                          "so rebuild only what you are about to push")
@@ -888,6 +1006,13 @@ def main():
             json.dump(build_score(commit), f, indent=1)
             f.write("\n")
         print(f"wrote memsafe_score_secvul.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
+    if "w8-bench" in a.only:
+        for i in range(3):
+            name = f"memsafe_w8_bench_{i}.ipynb"
+            with open(os.path.join(HERE, name), "w") as f:
+                json.dump(build_w8_bench(commit, i, 3), f, indent=1)
+                f.write("\n")
+            print(f"wrote {name} (commit {commit[:12] or 'branch head'}; CPU)")
     if "score-qwen-mutation" in a.only:
         with open(os.path.join(HERE, "memsafe_score_qwen_mutation.ipynb"), "w") as f:
             json.dump(build_score(commit, runs=["qwen-ctrl-s42", "qwen-mut-cur-s42"],
