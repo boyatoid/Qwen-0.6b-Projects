@@ -731,7 +731,7 @@ if sh(f"{sys.executable} -m pip install -q --extra-index-url https://download.py
 # torch is replaced; nothing here uses them
 sh(f"{sys.executable} -m pip uninstall -y -q torchao torchvision torchaudio || true")
 sh(f"{sys.executable} -m pip list 2>/dev/null | grep -iE '^(torch|torchvision|transformers|peft|tokenizers|onnx|onnxscript|onnxruntime|numpy) '")
-sh(f"{sys.executable} -c 'import transformers, peft; from transformers import BloomPreTrainedModel; print(\"imports ok\")'")
+sh(f"{sys.executable} -c 'import peft, transformers; print(transformers.__version__, peft.__version__)'")
 print(f"pip in {(time.time() - t0) / 60:.1f} min")
 """),
              code("""
