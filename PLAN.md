@@ -824,6 +824,10 @@ types are under-represented (likely for `double_free` and `uaf` in real code).
     (0.560 → 0.549). fp32 stays the harness default; `qwen-ctrl-s42-w8` stays an opt-in variant.
     Scored on Kaggle CPU (3 shards), each checked against local scoring (max |Δ| < 1e-6).
     See `tasks/memsafe/reports/quantization.md`.
+  - **Default runtime (Dec 12, user's choice):** `qwen-ctrl-s42-onnx`, the fp32 ONNX export of
+    the same model (equivalence: max |Δ| 0.0010 on 200 benchmark rows, 1 near-tie flip), ~1.9 GB
+    peak for a typical scan. ONNX variants download to plain files under `$HF_HOME/hunt/`
+    (ONNX Runtime rejects the HF cache's symlinked weight file). The 1 GB budget is still not met.
 
 **5b: Lift evaluation (the headline result).**
 - On a held-out set of real buggy files (PrimeVul test functions in their original files), give

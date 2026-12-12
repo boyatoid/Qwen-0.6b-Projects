@@ -54,8 +54,15 @@ def weights_dir(name, var=None):
     if os.environ.get(env):
         return os.environ[env]
     from huggingface_hub import snapshot_download
+    kw = {}
+    if v.get("runtime") == "onnx":
+        # The HF cache stores files as symlinks into blobs/, and ONNX Runtime refuses external
+        # weight files (model.onnx.data) that resolve outside the model's folder. ONNX variants
+        # therefore get real files in a folder of their own.
+        from huggingface_hub import constants
+        kw["local_dir"] = os.path.join(constants.HF_HOME, "hunt", name, var)
     snap = snapshot_download(v["hf_repo"], revision=v.get("hf_revision"),
-                             allow_patterns=[f"{v['hf_path']}/{p}" for p in v["files"]])
+                             allow_patterns=[f"{v['hf_path']}/{p}" for p in v["files"]], **kw)
     return os.path.join(snap, v["hf_path"])
 
 

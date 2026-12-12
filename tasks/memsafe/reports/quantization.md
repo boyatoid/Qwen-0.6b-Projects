@@ -17,6 +17,14 @@ On the 2,640-pair SecVulEval benchmark, against the stored scores of `qwen-ctrl-
 
 All three must hold. One retry was allowed for the first method; no retry for the second.
 
+## Outcome for the harness (Dec 12, user's choice)
+
+The harness default is now `qwen-ctrl-s42-onnx`: the same model exported to ONNX in full
+precision, not quantised. On the first 200 benchmark rows it matches the stored scores (max |Δ|
+0.0010; one of 100 pairs flips, a near-tie whose stored scores differ by under 0.002). Peak memory
+for the 10-function fixture scan is 1.9 GB (2.8 GB for one 10.8k-char function), against ~4.4 GB
+for PyTorch, at ~330 tokens/s. The PyTorch variant stays for GPUs; w8 stays opt-in.
+
 ## Results
 
 | model | file | Δ length-balanced pair acc [95% CI] | ΔAUC [95% CI] | order flips | verdict |

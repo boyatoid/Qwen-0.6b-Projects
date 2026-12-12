@@ -87,7 +87,11 @@ class Handle:
                 _scripts_on_path()
                 with contextlib.redirect_stdout(sys.stderr):  # stdout may be an MCP channel
                     if self.spec.get("runtime") == "onnx":
-                        # int8 ONNX on CPU, no PyTorch loaded at all
+                        # ONNX variants run on CPU through ONNX Runtime, no PyTorch loaded at all
+                        if self.device_req not in ("auto", "cpu"):
+                            raise ValueError(
+                                f"variant {self.var} runs on CPU only (ONNX); for --device "
+                                f"{self.device_req} use the PyTorch variant: --variant qwen-ctrl-s42")
                         from score_model import OnnxScorer
                         self.device = "cpu (onnx)"
                         self.scorer = OnnxScorer(models.weights_dir(self.name, self.var),

@@ -9,19 +9,22 @@ memory-safety bug (out-of-bounds access, use after free, double free, NULL deref
 overflow into a memory error). It is a ranking aid with modest accuracy, meant to tell an agent
 which functions to read first, not to prove a bug exists:
 
-| variant | held-out benchmark: buggy ranked above its fix (length-balanced) | top 5% of functions holds | CPU speed (4 cores) | memory |
+| variant | held-out benchmark: buggy ranked above its fix (length-balanced) | top 5% of functions holds | CPU speed (4 cores) | peak memory |
 |---|---|---|---|---|
-| `qwen-ctrl-s42` (default; Qwen3-0.6B + LoRA) | 62% [60, 64] | 31% of known bugs | ~180 tokens/s | ~4.4 GB |
+| `qwen-ctrl-s42-onnx` (default; Qwen3-0.6B + LoRA, ONNX, CPU) | 62% [60, 64] | 31% of known bugs | ~330 tokens/s | ~1.9 GB (2.8 GB on a 10k-char function) |
+| `qwen-ctrl-s42` (the same model in PyTorch; CPU, CUDA or MPS) | 62% [60, 64] | 31% of known bugs | ~180 tokens/s | ~4.4 GB |
+| `qwen-ctrl-s42-w8` (int8 weights, ONNX, CPU) | 62% [59, 64] | not measured | ~250 tokens/s | ~1.15 GB (1.7 GB on a 10k-char function) |
 | `enc-bal-ctrl-s42` (UniXcoder, 125M) | 58% [56, 60] | 29% of known bugs | ~1,100 tokens/s | ~1.7 GB |
 
-A median C function is about 350 tokens, so the default model scores about one function every 2 s
-on 4 CPU cores; a CUDA GPU is used automatically when present.
+The default is the best model exported to ONNX in full precision: its scores match the PyTorch
+model (largest difference 0.001 on 200 benchmark functions) at about half the memory, with no
+PyTorch needed. A median C function is about 350 tokens, so it scores about one function a second
+on 4 CPU cores. ONNX variants always run on the CPU; for a GPU use `--variant qwen-ctrl-s42`.
 
-A smaller CPU-only build, `qwen-ctrl-s42-w8` (int8 weights in ONNX, 770 MB file, ~1.15 GB peak
-for a typical scan, no PyTorch needed), is available with `--variant qwen-ctrl-s42-w8`. It ranks
-functions as well as the default (benchmark ΔAUC +0.0002) but scores bug/fix pairs about half a
-point lower (Δ −0.56 points [−1.19, +0.01]), which just misses the pre-registered "no loss" rule,
-so it is not the default. Details: `tasks/memsafe/reports/quantization.md`.
+`qwen-ctrl-s42-w8` is smaller still. It ranks functions as well as the default (benchmark ΔAUC
++0.0002) but scores bug/fix pairs about half a point lower (Δ −0.56 points [−1.19, +0.01]), which
+just misses the pre-registered "no loss" rule, so it is opt-in. Neither ONNX build reaches the
+1 GB target yet. Details: `tasks/memsafe/reports/quantization.md`.
 
 ## Install
 
@@ -36,8 +39,9 @@ python3 -m venv .venv
 ```
 
 The weights are in the private Hugging Face repo `boyatoid/memsafe-runs`, so log in once with an
-account that can read it, then download them (the default variant also fetches the public
-`Qwen/Qwen3-0.6B` base, about 1.2 GB):
+account that can read it, then download them (the default variant is about 2.4 GB; ONNX variants
+are stored as plain files under `$HF_HOME/hunt/`, because ONNX Runtime will not read its weight
+file through the Hugging Face cache's symlinks):
 
 ```bash
 .venv/bin/hf auth login
@@ -127,7 +131,8 @@ hunt scan src/ --top-k 20 --format text
 hunt scan src/parser.c --function parse_hdr
 ```
 
-`--variant enc-bal-ctrl-s42` picks the faster model; `--device cpu|cuda|mps`, `--threads N` and
+`--variant enc-bal-ctrl-s42` picks the faster model; `--device cpu|cuda|mps` (GPU only with a
+PyTorch variant), `--threads N` and
 `--nice N` (default 10) keep it from slowing the machine down.
 
 ## How it behaves

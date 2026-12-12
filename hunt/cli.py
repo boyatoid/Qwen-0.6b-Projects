@@ -63,7 +63,7 @@ def main(argv=None):
     s.add_argument("--function", action="append", help="only this function (repeatable)")
     s.add_argument("--format", choices=["json", "text"], default="json")
     s.add_argument("--threads", type=int, default=4)
-    s.add_argument("--device", default="auto", help="auto (CUDA if present, else CPU), cpu, cuda, mps")
+    s.add_argument("--device", default="auto", help="auto (CUDA if present, else CPU; ONNX variants always CPU), cpu, cuda, mps")
     s.add_argument("--nice", type=int, default=10, help="lower this process's CPU priority (0 = off)")
     s.set_defaults(fn=_scan)
     m = sub.add_parser("models", help="list installed models")
@@ -75,7 +75,10 @@ def main(argv=None):
     p = sub.add_parser("mcp", help="run the MCP server on stdio")
     p.set_defaults(fn=lambda a: __import__("hunt.mcp_server", fromlist=["main"]).main([]))
     a = ap.parse_args(argv)
-    a.fn(a)
+    try:
+        a.fn(a)
+    except ValueError as e:  # e.g. a GPU asked of a CPU-only (ONNX) variant
+        sys.exit(f"hunt: {e}")
 
 
 if __name__ == "__main__":

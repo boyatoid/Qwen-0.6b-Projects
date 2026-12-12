@@ -10,7 +10,7 @@
     "null_deref": "NULL pointer dereference (CWE-476)",
     "int_overflow": "integer overflow/wraparound feeding a memory error (CWE-190/191)"
   },
-  "default": "qwen-ctrl-s42",
+  "default": "qwen-ctrl-s42-onnx",
   "variants": {
     "qwen-ctrl-s42": {
       "description": "Qwen3-0.6B + LoRA, PrimeVul, 2 epochs. Best single model so far.",
@@ -22,6 +22,22 @@
         "secvul_pair_acc_len_balanced": [0.621, 0.598, 0.643],
         "primevul_test_auc": 0.824,
         "primevul_test_recall_at_budget": {"1%": 0.084, "5%": 0.306, "10%": 0.5}
+      }
+    },
+    "qwen-ctrl-s42-onnx": {
+      "description": "qwen-ctrl-s42 exported to ONNX in full precision: the same scores as the PyTorch model, about half its memory (~2.2 GB peak), no PyTorch needed. CPU only.",
+      "runtime": "onnx",
+      "model_file": "model.onnx",
+      "hf_repo": "boyatoid/memsafe-runs",
+      "hf_path": "jobs/export-qwen-ctrl-s42-fp32",
+      "files": ["export.json", "model.onnx", "model.onnx.data", "tokenizer.json", "tokenizer_config.json"],
+      "reference": "qwen-ctrl-s42.reference.json",
+      "results": {
+        "same_model_as": "qwen-ctrl-s42",
+        "secvul_pair_acc_len_balanced": [0.621, 0.598, 0.643],
+        "primevul_test_auc": 0.824,
+        "primevul_test_recall_at_budget": {"1%": 0.084, "5%": 0.306, "10%": 0.5},
+        "equivalence_200_benchmark_rows": {"max_abs_diff": 0.0010, "pair_flips": "1 of 100, a near-tie (stored scores within 0.002)"}
       }
     },
     "qwen-ctrl-s42-w8": {
