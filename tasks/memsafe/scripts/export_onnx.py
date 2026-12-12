@@ -49,6 +49,9 @@ def write_meta(out, upd):
         f.write("\n")
 
 
+EXTERNAL_ABOVE = 1.8e9  # bytes of weights above which model.w8.onnx keeps them in model.w8.onnx.data
+
+
 def head_nodes(out):
     """Names of the MatMul nodes that map hidden -> n_classes (the score head)."""
     import onnx
@@ -89,11 +92,18 @@ def quantize_w8(out):
     emb.output[0] = o + "_fp16"
     g.node.insert(list(g.node).index(emb) + 1,
                   helper.make_node("Cast", [o + "_fp16"], [o], to=TensorProto.FLOAT, name="embedding_to_fp32"))
-    onnx.save(m, q)
-    print(f"quantized in {time.time() - t:.0f}s: {os.path.getsize(q) / 1e6:.0f} MB", flush=True)
+    # a protobuf file can't pass 2 GB: larger models (1.7B) keep their weights in model.w8.onnx.data
+    big = sum(len(i.raw_data) for i in g.initializer) > EXTERNAL_ABOVE
+    if big:
+        onnx.save(m, q, save_as_external_data=True, all_tensors_to_one_file=True,
+                  location="model.w8.onnx.data", size_threshold=1024)
+    else:
+        onnx.save(m, q)
+    files = [q] + ([q + ".data"] if big else [])
+    print(f"quantized in {time.time() - t:.0f}s: {sum(os.path.getsize(f) for f in files) / 1e6:.0f} MB", flush=True)
     write_meta(out, {"quantization_w8": "weight-only int8 MatMulNBits (symmetric, block 128, fp32 compute); "
                                         "embedding fp16; score head fp32",
-                     "model.w8.onnx_sha256": sha256(q)})
+                     **{f"{os.path.basename(f)}_sha256": sha256(f) for f in files}})
 
 
 def quantize(out, matmul_only):
