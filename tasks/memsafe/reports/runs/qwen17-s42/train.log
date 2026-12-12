@@ -1,0 +1,129 @@
+[02:02:08] device cuda: Tesla T4 cap=(7, 5) -> torch.float16
+[02:02:08] sdpa: no padding mask, math kernel disabled; GQA via repeat_kv (no flash kernel below cap 8)
+[02:02:11] train pool: PrimeVul 1881 pairs + 612 unpaired vulnerable + 19944/168460 safe per epoch; Juliet[-] 0 vulnerable + 0 safe per epoch
+[02:02:11] eval: valid 8604 rows (335 vulnerable), test 8550 (310), per-epoch selection subset 3604
+[02:02:11] class weights safe=1.00 oob=0.64 uaf=1.68 double_free=2.92 null_deref=1.54 int_overflow=1.34
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:28<00:28, 28.47s/it]Fetching 2 files: 100%|██████████| 2/2 [00:28<00:00, 14.24s/it]
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:01<08:48,  1.71s/it]Loading weights:  58%|█████▊    | 179/310 [00:01<00:00, 131.59it/s]Loading weights:  79%|███████▊  | 244/310 [00:02<00:00, 146.55it/s]Loading weights:  93%|█████████▎| 288/310 [00:02<00:00, 144.37it/s]Loading weights: 100%|██████████| 310/310 [00:02<00:00, 115.11it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-1.7B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[02:02:48] trainable 34,877,440 / 1,755,464,704 (1.99%)
+[02:02:49] mask-free check: lengths [96, 40], max |logit diff| 3.91e-03 (tol 5e-02)
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (218030 > 131072). Running this sequence through the model will result in indexing errors
+[02:03:19] 260 optimizer steps/epoch x 1 epochs; ~9.39M tokens/epoch
+/tmp/repo/tasks/memsafe/scripts/train_qwen.py:822: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step(); step += 1
+[02:05:47] ep 1 step 4/260 ce=3.5466 pair=0.6981 lr=7.69e-05 1,009 tok/s, peak 10.3 GiB, epoch ETA 2h37m
+[02:08:16] ep 1 step 8/260 ce=2.9399 pair=1.0036 lr=1.38e-04 1,003 tok/s, peak 10.6 GiB, epoch ETA 2h35m
+[02:10:44] ep 1 step 12/260 ce=2.3811 pair=1.0108 lr=2.00e-04 1,008 tok/s, peak 10.6 GiB, epoch ETA 2h33m
+[02:13:14] ep 1 step 16/260 ce=1.9563 pair=0.9363 lr=2.00e-04 1,003 tok/s, peak 10.6 GiB, epoch ETA 2h31m
+[02:15:33] ep 1 step 20/260 ce=1.6594 pair=0.8895 lr=2.00e-04 999 tok/s, peak 10.6 GiB, epoch ETA 2h26m
+[02:18:01] ep 1 step 24/260 ce=1.4676 pair=0.8855 lr=1.99e-04 992 tok/s, peak 10.6 GiB, epoch ETA 2h24m
+[02:20:29] ep 1 step 28/260 ce=1.3793 pair=0.8592 lr=1.98e-04 994 tok/s, peak 10.6 GiB, epoch ETA 2h22m
+[02:22:55] ep 1 step 32/260 ce=1.2835 pair=0.8453 lr=1.97e-04 995 tok/s, peak 10.6 GiB, epoch ETA 2h19m
+[02:25:25] ep 1 step 36/260 ce=1.2055 pair=0.8294 lr=1.96e-04 992 tok/s, peak 10.6 GiB, epoch ETA 2h17m
+[02:27:46] ep 1 step 40/260 ce=1.1702 pair=0.8209 lr=1.94e-04 991 tok/s, peak 10.6 GiB, epoch ETA 2h14m
+[02:30:09] ep 1 step 44/260 ce=1.1154 pair=0.8193 lr=1.92e-04 990 tok/s, peak 10.6 GiB, epoch ETA 2h11m
+[02:32:50] ep 1 step 48/260 ce=1.0477 pair=0.8113 lr=1.90e-04 984 tok/s, peak 10.6 GiB, epoch ETA 2h10m
+[02:35:20] ep 1 step 52/260 ce=1.0164 pair=0.8006 lr=1.88e-04 983 tok/s, peak 10.6 GiB, epoch ETA 2h08m
+[02:37:52] ep 1 step 56/260 ce=0.9801 pair=0.7925 lr=1.85e-04 983 tok/s, peak 10.6 GiB, epoch ETA 2h05m
+[02:40:22] ep 1 step 60/260 ce=0.9417 pair=0.7826 lr=1.83e-04 982 tok/s, peak 10.6 GiB, epoch ETA 2h03m
+[02:42:46] ep 1 step 64/260 ce=0.9293 pair=0.7740 lr=1.80e-04 983 tok/s, peak 10.6 GiB, epoch ETA 2h00m
+[02:44:47] ep 1 step 67/260 ce=0.9043 pair=0.7698 lr=1.77e-04 981 tok/s, peak 10.6 GiB, epoch ETA 1h59m
+[02:47:15] ep 1 step 71/260 ce=0.8713 pair=0.7738 lr=1.74e-04 981 tok/s, peak 10.6 GiB, epoch ETA 1h56m
+[02:49:39] ep 1 step 75/260 ce=0.8707 pair=0.7655 lr=1.70e-04 983 tok/s, peak 10.6 GiB, epoch ETA 1h54m
+[02:52:02] ep 1 step 79/260 ce=0.8660 pair=0.7559 lr=1.67e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h51m
+[02:54:39] ep 1 step 83/260 ce=0.8553 pair=0.7592 lr=1.63e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h49m
+[02:57:06] ep 1 step 87/260 ce=0.8444 pair=0.7553 lr=1.59e-04 985 tok/s, peak 10.6 GiB, epoch ETA 1h46m
+[02:59:30] ep 1 step 91/260 ce=0.8335 pair=0.7486 lr=1.55e-04 985 tok/s, peak 10.6 GiB, epoch ETA 1h44m
+[03:02:03] ep 1 step 95/260 ce=0.8155 pair=0.7487 lr=1.50e-04 985 tok/s, peak 10.6 GiB, epoch ETA 1h41m
+[03:04:06] ep 1 step 98/260 ce=0.8029 pair=0.7462 lr=1.47e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h40m
+[03:06:30] ep 1 step 102/260 ce=0.7966 pair=0.7490 lr=1.42e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h37m
+[03:08:54] ep 1 step 106/260 ce=0.7906 pair=0.7477 lr=1.38e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h35m
+[03:11:13] ep 1 step 110/260 ce=0.7774 pair=0.7472 lr=1.33e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h32m
+[03:13:38] ep 1 step 114/260 ce=0.7642 pair=0.7462 lr=1.28e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h30m
+[03:16:08] ep 1 step 118/260 ce=0.7534 pair=0.7451 lr=1.23e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h27m
+[03:18:32] ep 1 step 122/260 ce=0.7437 pair=0.7411 lr=1.18e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h25m
+[03:20:54] ep 1 step 126/260 ce=0.7395 pair=0.7410 lr=1.13e-04 984 tok/s, peak 10.6 GiB, epoch ETA 1h22m
+[03:23:28] ep 1 step 130/260 ce=0.7305 pair=0.7395 lr=1.08e-04 983 tok/s, peak 10.6 GiB, epoch ETA 1h20m
+[03:25:50] ep 1 step 134/260 ce=0.7239 pair=0.7396 lr=1.03e-04 983 tok/s, peak 10.6 GiB, epoch ETA 1h17m
+[03:28:05] ep 1 step 138/260 ce=0.7175 pair=0.7372 lr=9.81e-05 983 tok/s, peak 10.6 GiB, epoch ETA 1h14m
+[03:30:35] ep 1 step 142/260 ce=0.7039 pair=0.7354 lr=9.30e-05 983 tok/s, peak 10.6 GiB, epoch ETA 1h12m
+[03:33:00] ep 1 step 146/260 ce=0.6940 pair=0.7348 lr=8.79e-05 983 tok/s, peak 10.6 GiB, epoch ETA 1h10m
+[03:35:18] ep 1 step 150/260 ce=0.6942 pair=0.7358 lr=8.29e-05 984 tok/s, peak 10.6 GiB, epoch ETA 1h07m
+[03:37:45] ep 1 step 154/260 ce=0.6902 pair=0.7361 lr=7.79e-05 984 tok/s, peak 10.6 GiB, epoch ETA 1h04m
+[03:40:04] ep 1 step 158/260 ce=0.6904 pair=0.7351 lr=7.30e-05 985 tok/s, peak 10.6 GiB, epoch ETA 1h02m
+[03:42:24] ep 1 step 162/260 ce=0.6879 pair=0.7338 lr=6.81e-05 985 tok/s, peak 10.6 GiB, epoch ETA 59m56s
+[03:44:52] ep 1 step 166/260 ce=0.6804 pair=0.7333 lr=6.34e-05 985 tok/s, peak 10.6 GiB, epoch ETA 57m30s
+[03:47:12] ep 1 step 170/260 ce=0.6800 pair=0.7320 lr=5.87e-05 985 tok/s, peak 10.6 GiB, epoch ETA 54m59s
+[03:49:32] ep 1 step 174/260 ce=0.6741 pair=0.7310 lr=5.41e-05 986 tok/s, peak 10.6 GiB, epoch ETA 52m29s
+[03:51:55] ep 1 step 178/260 ce=0.6693 pair=0.7297 lr=4.96e-05 986 tok/s, peak 10.6 GiB, epoch ETA 50m01s
+[03:54:11] ep 1 step 182/260 ce=0.6729 pair=0.7283 lr=4.53e-05 986 tok/s, peak 10.6 GiB, epoch ETA 47m30s
+[03:56:39] ep 1 step 186/260 ce=0.6665 pair=0.7297 lr=4.11e-05 986 tok/s, peak 10.6 GiB, epoch ETA 45m05s
+[03:59:09] ep 1 step 190/260 ce=0.6650 pair=0.7290 lr=3.71e-05 986 tok/s, peak 10.6 GiB, epoch ETA 42m40s
+[04:01:38] ep 1 step 194/260 ce=0.6633 pair=0.7266 lr=3.32e-05 986 tok/s, peak 10.6 GiB, epoch ETA 40m14s
+[04:04:02] ep 1 step 198/260 ce=0.6555 pair=0.7244 lr=2.95e-05 986 tok/s, peak 10.6 GiB, epoch ETA 37m47s
+[04:06:33] ep 1 step 202/260 ce=0.6525 pair=0.7226 lr=2.60e-05 986 tok/s, peak 10.6 GiB, epoch ETA 35m22s
+[04:08:51] ep 1 step 206/260 ce=0.6522 pair=0.7200 lr=2.27e-05 986 tok/s, peak 10.6 GiB, epoch ETA 32m54s
+[04:11:23] ep 1 step 210/260 ce=0.6466 pair=0.7170 lr=1.95e-05 986 tok/s, peak 10.6 GiB, epoch ETA 30m29s
+[04:13:50] ep 1 step 214/260 ce=0.6430 pair=0.7159 lr=1.66e-05 986 tok/s, peak 10.6 GiB, epoch ETA 28m03s
+[04:16:21] ep 1 step 218/260 ce=0.6445 pair=0.7129 lr=1.39e-05 986 tok/s, peak 10.6 GiB, epoch ETA 25m37s
+[04:18:44] ep 1 step 222/260 ce=0.6432 pair=0.7101 lr=1.15e-05 987 tok/s, peak 10.6 GiB, epoch ETA 23m10s
+[04:21:12] ep 1 step 226/260 ce=0.6398 pair=0.7084 lr=9.21e-06 987 tok/s, peak 10.6 GiB, epoch ETA 20m44s
+[04:23:40] ep 1 step 230/260 ce=0.6387 pair=0.7065 lr=7.19e-06 987 tok/s, peak 10.6 GiB, epoch ETA 18m18s
+[04:26:08] ep 1 step 234/260 ce=0.6377 pair=0.7066 lr=5.42e-06 987 tok/s, peak 10.6 GiB, epoch ETA 15m52s
+[04:28:35] ep 1 step 238/260 ce=0.6358 pair=0.7051 lr=3.89e-06 987 tok/s, peak 10.6 GiB, epoch ETA 13m25s
+[04:30:58] ep 1 step 242/260 ce=0.6359 pair=0.7043 lr=2.61e-06 987 tok/s, peak 10.6 GiB, epoch ETA 10m58s
+[04:33:26] ep 1 step 246/260 ce=0.6324 pair=0.7065 lr=1.58e-06 987 tok/s, peak 10.6 GiB, epoch ETA 8m32s
+[04:35:56] ep 1 step 250/260 ce=0.6268 pair=0.7049 lr=8.08e-07 987 tok/s, peak 10.6 GiB, epoch ETA 6m06s
+[04:38:20] ep 1 step 254/260 ce=0.6246 pair=0.7044 lr=2.91e-07 987 tok/s, peak 10.6 GiB, epoch ETA 3m39s
+[04:40:50] ep 1 step 258/260 ce=0.6271 pair=0.7054 lr=3.24e-08 987 tok/s, peak 10.6 GiB, epoch ETA 1m13s
+[04:41:56] ep 1 step 260/260 ce=0.6244 pair=0.7050 lr=0.00e+00 987 tok/s, peak 10.6 GiB, epoch ETA 0m00s
+[04:43:01]   scoring valid subset: 14% (3,986 tok/s, ETA 6m20s)
+[04:44:01]   scoring valid subset: 28% (4,032 tok/s, ETA 5m15s)
+[04:45:01]   scoring valid subset: 42% (4,045 tok/s, ETA 4m13s)
+[04:46:03]   scoring valid subset: 56% (4,033 tok/s, ETA 3m13s)
+[04:47:05]   scoring valid subset: 69% (4,008 tok/s, ETA 2m13s)
+[04:48:05]   scoring valid subset: 83% (3,994 tok/s, ETA 1m14s)
+[04:49:06]   scoring valid subset: 97% (3,985 tok/s, ETA 0m15s)
+[04:49:22] epoch 1/1: {'epoch': 1, 'ce': 0.6244, 'pair': 0.705, 'val_auc': 0.7592, 'val_pair_acc': 0.7007, 'val_pair_bal': 0.64, 'minutes': 166.0}
+[04:50:30]   scoring valid: 7% (3,994 tok/s, ETA 13m47s)
+[04:51:30]   scoring valid: 14% (4,061 tok/s, ETA 12m32s)
+[04:52:32]   scoring valid: 21% (4,090 tok/s, ETA 11m24s)
+[04:53:32]   scoring valid: 28% (4,093 tok/s, ETA 10m23s)
+[04:54:32]   scoring valid: 35% (4,092 tok/s, ETA 9m24s)
+[04:55:33]   scoring valid: 42% (4,091 tok/s, ETA 8m23s)
+[04:56:34]   scoring valid: 49% (4,088 tok/s, ETA 7m23s)
+[04:57:34]   scoring valid: 56% (4,080 tok/s, ETA 6m24s)
+[04:58:35]   scoring valid: 63% (4,067 tok/s, ETA 5m27s)
+[04:59:35]   scoring valid: 69% (4,052 tok/s, ETA 4m29s)
+[05:00:36]   scoring valid: 76% (4,040 tok/s, ETA 3m31s)
+[05:01:36]   scoring valid: 83% (4,030 tok/s, ETA 2m33s)
+[05:02:37]   scoring valid: 89% (4,021 tok/s, ETA 1m34s)
+[05:03:38]   scoring valid: 96% (4,014 tok/s, ETA 0m35s)
+[05:05:23]   scoring test: 6% (4,000 tok/s, ETA 15m00s)
+[05:06:23]   scoring test: 13% (4,066 tok/s, ETA 13m44s)
+[05:07:25]   scoring test: 19% (4,090 tok/s, ETA 12m37s)
+[05:08:26]   scoring test: 26% (4,092 tok/s, ETA 11m36s)
+[05:09:26]   scoring test: 32% (4,088 tok/s, ETA 10m37s)
+[05:10:27]   scoring test: 39% (4,088 tok/s, ETA 9m36s)
+[05:11:27]   scoring test: 45% (4,083 tok/s, ETA 8m37s)
+[05:12:29]   scoring test: 52% (4,075 tok/s, ETA 7m37s)
+[05:13:29]   scoring test: 58% (4,062 tok/s, ETA 6m40s)
+[05:14:31]   scoring test: 64% (4,048 tok/s, ETA 5m41s)
+[05:15:32]   scoring test: 70% (4,037 tok/s, ETA 4m43s)
+[05:16:32]   scoring test: 76% (4,026 tok/s, ETA 3m45s)
+[05:17:33]   scoring test: 83% (4,017 tok/s, ETA 2m46s)
+[05:18:34]   scoring test: 89% (4,011 tok/s, ETA 1m47s)
+[05:19:34]   scoring test: 95% (4,006 tok/s, ETA 0m48s)
+[05:20:34] TEST qwen17-s42: auc=0.7948 [0.7701, 0.8196] ap=0.1488 pair_bal=0.5931 [0.4845, 0.6903] pair_acc=0.6125 [0.55, 0.673] f1=0.2351 recall@5%=0.2774 type_macro_f1=0.206
+[05:20:34] bar (reports/baselines.md): length-balanced pair_acc CI > 0.5; beat TF-IDF auc 0.838 / ap 0.131 / recall@5% 0.374
+[05:20:34] wrote /kaggle/working/outputs/qwen17-s42

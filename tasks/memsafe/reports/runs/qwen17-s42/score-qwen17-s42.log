@@ -1,0 +1,49 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<03:47,  1.36it/s]Loading weights:  40%|████      | 124/310 [00:00<00:00, 198.25it/s]Loading weights:  62%|██████▏   | 191/310 [00:01<00:00, 195.86it/s]Loading weights:  76%|███████▋  | 237/310 [00:01<00:00, 193.39it/s]Loading weights:  88%|████████▊ | 272/310 [00:01<00:00, 192.28it/s]Loading weights:  97%|█████████▋| 301/310 [00:01<00:00, 192.76it/s]Loading weights: 100%|██████████| 310/310 [00:01<00:00, 174.73it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-1.7B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  scoring qwen17-s42 chunk 1/14: 52% (3,172 tok/s, ETA 0.9 min)
+  scoring qwen17-s42 chunk 1/14: 85% (2,546 tok/s, ETA 0.4 min)
+  chunk 1/14 saved (2.8 min)
+  scoring qwen17-s42 chunk 2/14: 81% (3,231 tok/s, ETA 0.3 min)
+  chunk 2/14 saved (4.3 min)
+  scoring qwen17-s42 chunk 3/14: 78% (3,380 tok/s, ETA 0.3 min)
+  chunk 3/14 saved (5.9 min)
+  scoring qwen17-s42 chunk 4/14: 78% (3,521 tok/s, ETA 0.3 min)
+  chunk 4/14 saved (7.4 min)
+  scoring qwen17-s42 chunk 5/14: 61% (2,988 tok/s, ETA 0.7 min)
+  scoring qwen17-s42 chunk 5/14: 100% (2,460 tok/s, ETA 0.0 min)
+  chunk 5/14 saved (9.6 min)
+  scoring qwen17-s42 chunk 6/14: 34% (3,208 tok/s, ETA 2.1 min)
+  scoring qwen17-s42 chunk 6/14: 54% (2,568 tok/s, ETA 1.8 min)
+  scoring qwen17-s42 chunk 6/14: 75% (2,353 tok/s, ETA 1.1 min)
+  scoring qwen17-s42 chunk 6/14: 95% (2,246 tok/s, ETA 0.2 min)
+  chunk 6/14 saved (14.1 min)
+  scoring qwen17-s42 chunk 7/14: 43% (3,438 tok/s, ETA 1.4 min)
+  scoring qwen17-s42 chunk 7/14: 67% (2,684 tok/s, ETA 1.0 min)
+  scoring qwen17-s42 chunk 7/14: 91% (2,431 tok/s, ETA 0.3 min)
+  chunk 7/14 saved (17.7 min)
+  scoring qwen17-s42 chunk 8/14: 99% (2,777 tok/s, ETA 0.0 min)
+  chunk 8/14 saved (18.7 min)
+  scoring qwen17-s42 chunk 9/14: 44% (3,328 tok/s, ETA 1.3 min)
+  scoring qwen17-s42 chunk 9/14: 70% (2,617 tok/s, ETA 0.9 min)
+  scoring qwen17-s42 chunk 9/14: 96% (2,384 tok/s, ETA 0.1 min)
+  chunk 9/14 saved (22.0 min)
+  scoring qwen17-s42 chunk 10/14: 66% (3,237 tok/s, ETA 0.5 min)
+  chunk 10/14 saved (23.9 min)
+  scoring qwen17-s42 chunk 11/14: 38% (3,198 tok/s, ETA 1.7 min)
+  scoring qwen17-s42 chunk 11/14: 62% (2,554 tok/s, ETA 1.3 min)
+  scoring qwen17-s42 chunk 11/14: 86% (2,343 tok/s, ETA 0.5 min)
+  chunk 11/14 saved (27.7 min)
+  chunk 12/14 saved (28.5 min)
+  scoring qwen17-s42 chunk 13/14: 80% (2,824 tok/s, ETA 0.3 min)
+  chunk 13/14 saved (29.9 min)
+  scoring qwen17-s42 chunk 14/14: 90% (2,182 tok/s, ETA 0.1 min)
+  chunk 14/14 saved (31.1 min)
+scored 5280 rows in 31.1 min -> /kaggle/working/outputs/scores/qwen17-s42_secvul.npy

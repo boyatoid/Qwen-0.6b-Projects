@@ -1,0 +1,38 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<01:11,  4.35it/s]Loading weights:  47%|████▋     | 145/310 [00:00<00:00, 540.84it/s]Loading weights:  73%|███████▎  | 225/310 [00:00<00:00, 523.85it/s]Loading weights:  94%|█████████▍| 292/310 [00:00<00:00, 521.27it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 477.95it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  scoring qwen06-1ep-s42 chunk 1/14: 70% (4,279 tok/s, ETA 0.4 min)
+  chunk 1/14 saved (2.0 min)
+  chunk 2/14 saved (3.0 min)
+  chunk 3/14 saved (4.0 min)
+  scoring qwen06-1ep-s42 chunk 4/14: 100% (4,572 tok/s, ETA 0.0 min)
+  chunk 4/14 saved (5.0 min)
+  scoring qwen06-1ep-s42 chunk 5/14: 80% (3,789 tok/s, ETA 0.3 min)
+  chunk 5/14 saved (6.5 min)
+  scoring qwen06-1ep-s42 chunk 6/14: 44% (4,108 tok/s, ETA 1.4 min)
+  scoring qwen06-1ep-s42 chunk 6/14: 68% (3,311 tok/s, ETA 1.0 min)
+  scoring qwen06-1ep-s42 chunk 6/14: 93% (3,032 tok/s, ETA 0.2 min)
+  chunk 6/14 saved (9.9 min)
+  scoring qwen06-1ep-s42 chunk 7/14: 55% (4,458 tok/s, ETA 0.9 min)
+  scoring qwen06-1ep-s42 chunk 7/14: 84% (3,475 tok/s, ETA 0.4 min)
+  chunk 7/14 saved (12.5 min)
+  chunk 8/14 saved (13.3 min)
+  scoring qwen06-1ep-s42 chunk 9/14: 60% (4,197 tok/s, ETA 0.7 min)
+  scoring qwen06-1ep-s42 chunk 9/14: 91% (3,368 tok/s, ETA 0.2 min)
+  chunk 9/14 saved (15.7 min)
+  scoring qwen06-1ep-s42 chunk 10/14: 88% (4,143 tok/s, ETA 0.1 min)
+  chunk 10/14 saved (17.0 min)
+  scoring qwen06-1ep-s42 chunk 11/14: 52% (4,142 tok/s, ETA 1.0 min)
+  scoring qwen06-1ep-s42 chunk 11/14: 80% (3,324 tok/s, ETA 0.5 min)
+  chunk 11/14 saved (19.8 min)
+  chunk 12/14 saved (20.3 min)
+  chunk 13/14 saved (21.2 min)
+  chunk 14/14 saved (22.1 min)
+scored 5280 rows in 22.1 min -> /kaggle/working/outputs/scores/qwen06-1ep-s42_secvul.npy

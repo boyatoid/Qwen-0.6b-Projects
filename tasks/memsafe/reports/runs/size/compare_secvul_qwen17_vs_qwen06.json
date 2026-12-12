@@ -1,0 +1,47 @@
+[
+ {
+  "a": "qwen06-1ep-s42",
+  "b": "qwen17-s42",
+  "mcnemar": {
+   "only_a_right": 404,
+   "only_b_right": 410,
+   "p": 0.860896957872853
+  },
+  "auc": {
+   "diff": 0.0112,
+   "ci95": [
+    0.0026,
+    0.0197
+   ],
+   "p_diff_le_0": 0.0045,
+   "verdict": "B better"
+  },
+  "ap": {
+   "diff": 0.0093,
+   "ci95": [
+    -0.0012,
+    0.0205
+   ],
+   "p_diff_le_0": 0.0455,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.0714,
+   "ci95": [
+    0.0472,
+    0.0945
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "pair_acc_len_balanced": {
+   "diff": 0.0372,
+   "ci95": [
+    0.0089,
+    0.0669
+   ],
+   "p_diff_le_0": 0.0035,
+   "verdict": "B better"
+  }
+ }
+]

@@ -630,6 +630,15 @@ The original Phase 1 spec:
       a fixed subset (`--eval-limit 8000`). Here the comparator is the 1-epoch 0.6B run, not
       `qwen-ctrl-s42`. Secondary: confirmed benchmark pairs. If 1.7B helps, it is a teacher for
       0.6B, not a model to ship (8 GB machine, CPU speed).
+      **Result** ([reports/qwen_size.md](tasks/memsafe/reports/qwen_size.md)): **1.7B helps**,
+      +0.037 [+0.009, +0.067] (0.601 vs 0.564); on confirmed pairs +0.070 [+0.023, +0.119].
+      Post hoc: 1 epoch of 1.7B ties our best model (2-epoch `qwen-ctrl-s42`, −0.020
+      [−0.051, +0.010]), so it is not yet a better teacher. 166 vs 102 min per epoch.
+  - **After the recipe is settled** (user, Dec 12: "we might be able to look at smaller models
+    again"): re-test the 125M encoder with the winning recipe (cleaned labels, window length,
+    any distilled labels), exported to ONNX to check the 1 GB budget. If a 2-epoch 1.7B clearly
+    beats `qwen-ctrl-s42`, distil it into 0.6B and the encoder (score unlabelled functions with
+    1.7B, train the small model to match).
 - **TPU backup shelved** (Dec 11, user: the queue times are too long). The probe
   `memsafe-tpu-probe` sat queued about 7.5 h and never started, so no TPU time was used and the
   TPU code (`tasks/memsafe/tpu/`) was never tested on real hardware. The code stays in the repo,
