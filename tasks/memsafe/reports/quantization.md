@@ -88,10 +88,55 @@ shards 0–1, `bdd43346…` for shard 2, `71430a2a…` locally), so the scores w
 
 The byte differences are in serialisation only.
 
+## 1.7B compressed (Dec 12; screening, not a pre-registered test)
+
+The user asked whether a bigger model can be squeezed into the memory budget (ceiling: about 2 GB
+for one loaded model). This applies the same w8 scheme to the 1-epoch Qwen3-1.7B run
+(`qwen17-s42`, `reports/qwen_size.md`). That model only ties our best 0.6B model, so nothing here
+changes the harness default; it measures what a stronger 1.7B would cost to ship.
+
+**How it ran:** three Kaggle CPU notebooks `memsafe-w8-17b-{0,1,2}` (pinned `bcc45ca`, no GPU),
+reading the adapter from the private Kaggle dataset `boyatoid/memsafe-qwen17`. Each rebuilt the
+export (fp32 ONNX vs PyTorch: max |Δ| 1.2e-7 on 50 valid rows), quantised it and scored 200 of the
+first 600 benchmark rows (300 pairs) at ~30 tokens/s (49–121 min). All three built byte-identical
+files (`model.w8.onnx` `8e687af8…`, `model.w8.onnx.data` `3c92d285…`). The 1.7B graph is over
+protobuf's 2 GB limit, so its weights are saved as external data (`export_onnx.py`, `bcc45ca`).
+
+**Score drift, first 600 benchmark rows** (against each model's own full-precision GPU scores):
+
+| | max abs. change | median | 95th pct | pairs that swap order | Spearman | pair acc. fp → w8 |
+|---|---|---|---|---|---|---|
+| 1.7B w8 | 0.0152 | 0.00016 | 0.0029 | 8 / 300 | 0.9995 | 0.560 → 0.567 |
+| 0.6B w8 (for comparison) | 0.0103 | 0.00002 | 0.0015 | 9 / 300 | 0.9994 | 0.523 → 0.520 |
+
+Every swapped 1.7B pair was a near-tie (stored scores ≤ 0.00016 apart). So on this sample w8
+costs the 1.7B about what it costs the 0.6B; the 0.6B's half-point loss only showed on the full
+benchmark, and a 1.7B worth shipping would need the same full test.
+
+**Memory and speed** (this container, 4 cores, the same child-process `getrusage` method, fresh
+score cache each run):
+
+| model | file size | peak memory, 10-function fixture scan | peak, one 10.8k-char function | time, that function |
+|---|---|---|---|---|
+| 0.6B fp32 ONNX (current default) | 2.4 GB | 1.85 GB | 2.68 GB | 35 s |
+| 0.6B w8 | 0.77 GB | 1.15 GB | 1.70 GB | 31 s |
+| **1.7B w8** | **2.08 GB** | **1.65 GB** | **2.66 GB** | **64 s** |
+
+- The 1.7B at w8 uses less memory than today's default on a typical scan, and about the same on
+  a function that fills a 2,048-token window. It fits the ~2 GB ceiling for typical scans; long
+  functions exceed it briefly, as the current default already does.
+- It is about 2× slower than either 0.6B variant on CPU.
+- `tests/mcp_roundtrip.py` passes with it (buggy above fixed in 5 of 5 fixture pairs).
+
+**What follows:** a compressed 1.7B is a viable ship option on memory, at roughly half the CPU
+speed. It only matters if a stronger 1.7B (the planned second epoch) beats `qwen-ctrl-s42` on the
+benchmark; then both routes, this one and distillation into 0.6B, get the same test.
+
 ## Files
 
 - `reports/scores/qwen-ctrl-s42-w8_secvul.npy`, `reports/scores/qwen-ctrl-s42-int8_secvul.npy`
 - `reports/runs/quant/compare_secvul_w8.json`, `compare_secvul.json` (int8), `extra_secvul_w8.json`
 - `scripts/export_onnx.py` (`--scheme w8|dynamic`), `score_model.py --onnx`
 - The w8 export and the three Kaggle jobs: private HF repo `boyatoid/memsafe-runs`
-  (`jobs/export-qwen-ctrl-s42-w8`, `jobs/w8-bench-{0,1,2}`).
+  (`jobs/export-qwen-ctrl-s42-w8`, `jobs/w8-bench-{0,1,2}`, `jobs/w8-17b-{0,1,2}`).
+- `reports/scores/qwen17-s42-w8_secvul600.npy` (first 600 benchmark rows only)

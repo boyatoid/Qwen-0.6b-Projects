@@ -640,6 +640,11 @@ The original Phase 1 spec:
       +0.037 [+0.009, +0.067] (0.601 vs 0.564); on confirmed pairs +0.070 [+0.023, +0.119].
       Post hoc: 1 epoch of 1.7B ties our best model (2-epoch `qwen-ctrl-s42`, −0.020
       [−0.051, +0.010]), so it is not yet a better teacher. 166 vs 102 min per epoch.
+      **Compressed** (Dec 12, screening): 1.7B at w8 is a 2.08 GB file, peaks at 1.65 GB on the
+      fixture scan (2.66 GB on a 10.8k-char function) and is about 2× slower than 0.6B on CPU;
+      on the first 600 benchmark rows its score drift matches the 0.6B w8's
+      ([reports/quantization.md](tasks/memsafe/reports/quantization.md)). So a stronger 1.7B
+      could ship at w8 within the user's ~2 GB ceiling for typical scans.
   - **After the recipe is settled** (user, Dec 12: "we might be able to look at smaller models
     again"): re-test the 125M encoder with the winning recipe (cleaned labels, window length,
     any distilled labels), exported to ONNX to check the 1 GB budget. If a 2-epoch 1.7B clearly
