@@ -818,6 +818,12 @@ types are under-represented (likely for `double_free` and `uaf` in real code).
   - Reported only: as above, plus speed against fp32 ONNX (on the valid sample it is ~1.3× slower
     than fp32 ONNX: 129 s vs 97 s; the dynamic int8 took 44 s).
   - No retry. If it fails, fp32 stays the default.
+  - **Result (Dec 12): FAILED, narrowly.** Δ length-balanced pair accuracy −0.0056
+    [−0.0119, +0.0001] (lower bound below −0.01); ΔAUC +0.0002 [−0.0001, +0.0005] (passes);
+    typical-scan RSS 1,145 MB (passes). 48 of 2,640 pairs flip; the loss is on buggy-longer pairs
+    (0.560 → 0.549). fp32 stays the harness default; `qwen-ctrl-s42-w8` stays an opt-in variant.
+    Scored on Kaggle CPU (3 shards), each checked against local scoring (max |Δ| < 1e-6).
+    See `tasks/memsafe/reports/quantization.md`.
 
 **5b: Lift evaluation (the headline result).**
 - On a held-out set of real buggy files (PrimeVul test functions in their original files), give

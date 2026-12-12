@@ -15,8 +15,13 @@ which functions to read first, not to prove a bug exists:
 | `enc-bal-ctrl-s42` (UniXcoder, 125M) | 58% [56, 60] | 29% of known bugs | ~1,100 tokens/s | ~1.7 GB |
 
 A median C function is about 350 tokens, so the default model scores about one function every 2 s
-on 4 CPU cores; a CUDA GPU is used automatically when present. Shrinking the default model below
-1 GB (int8 export) is the next packaging step.
+on 4 CPU cores; a CUDA GPU is used automatically when present.
+
+A smaller CPU-only build, `qwen-ctrl-s42-w8` (int8 weights in ONNX, 770 MB file, ~1.15 GB peak
+for a typical scan, no PyTorch needed), is available with `--variant qwen-ctrl-s42-w8`. It ranks
+functions as well as the default (benchmark ΔAUC +0.0002) but scores bug/fix pairs about half a
+point lower (Δ −0.56 points [−1.19, +0.01]), which just misses the pre-registered "no loss" rule,
+so it is not the default. Details: `tasks/memsafe/reports/quantization.md`.
 
 ## Install
 

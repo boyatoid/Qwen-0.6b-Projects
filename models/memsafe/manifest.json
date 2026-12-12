@@ -32,7 +32,12 @@
       "hf_path": "jobs/export-qwen-ctrl-s42-w8",
       "files": ["export.json", "model.w8.onnx", "tokenizer.json", "tokenizer_config.json"],
       "reference": "qwen-ctrl-s42.reference.json",
-      "results": {"status": "benchmark check running; see tasks/memsafe/reports/quantization.md"}
+      "results": {
+        "status": "opt-in: narrowly failed the pre-registered no-degradation rule; see tasks/memsafe/reports/quantization.md",
+        "secvul_pair_acc_len_balanced": [0.616, 0.593, 0.637],
+        "secvul_delta_len_balanced_vs_fp32": [-0.0056, -0.0119, 0.0001],
+        "peak_rss_mb_typical_scan": 1145
+      }
     },
     "enc-bal-ctrl-s42": {
       "description": "UniXcoder (125M), PrimeVul, 3 epochs. About 6x faster on CPU and a third of the memory; slightly weaker.",
