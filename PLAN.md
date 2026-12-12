@@ -622,9 +622,15 @@ The original Phase 1 spec:
       on MegaVul's 3,375 pairs ($3.36) confirmed 2,073 (61%), rejected 1,277, 18 too long; no
       run uses them yet. Secondary: the same test on the confirmed
       benchmark pairs (`secvul-verified`).
+      **Result** ([reports/qwen_next.md](tasks/memsafe/reports/qwen_next.md)): **does not help;
+      clearly worse**, −0.044 [−0.069, −0.017] (0.577 vs 0.621); on confirmed pairs −0.052
+      [−0.099, −0.006]. Filtering pairs is the wrong use of the verdicts, so the PrimeVul +
+      MegaVul confirmed-pairs run is dropped as planned.
     - `qwen-long4k-s42` (same notebook): 4,096-token windows, stride 3,584, so most functions are
       read whole. Secondary: the pairs whose longer side is over 6,500 characters (218 pairs,
       where `qwen-ctrl-s42` scores 0.454).
+      **Result:** pending. The job's benchmark scoring ran out of GPU memory (16k-token batch =
+      four 4k windows); `memsafe_score_qwen_long4k.ipynb` re-scores it one window per batch.
     - `qwen17-s42` vs `qwen06-1ep-s42` (notebook `memsafe_qwen_size.ipynb`): Qwen3-1.7B vs
       Qwen3-0.6B, both 1 epoch (2 epochs of 1.7B don't fit a 12 h session), final PrimeVul eval on
       a fixed subset (`--eval-limit 8000`). Here the comparator is the 1-epoch 0.6B run, not

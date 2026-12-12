@@ -1,0 +1,41 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<00:50,  6.09it/s]Loading weights:  44%|████▎     | 135/310 [00:00<00:00, 603.96it/s]Loading weights:  67%|██████▋   | 209/310 [00:00<00:00, 586.71it/s]Loading weights:  89%|████████▊ | 275/310 [00:00<00:00, 592.37it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 549.03it/s]
+[transformers] [1mQwen3ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3-0.6B
+Key            | Status     | 
+---------------+------------+-
+lm_head.weight | UNEXPECTED | 
+score.weight   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  scoring qwen-clean-s42 chunk 1/14: 70% (4,192 tok/s, ETA 0.4 min)
+  chunk 1/14 saved (2.0 min)
+  scoring qwen-clean-s42 chunk 2/14: 100% (4,183 tok/s, ETA 0.0 min)
+  chunk 2/14 saved (3.0 min)
+  scoring qwen-clean-s42 chunk 3/14: 100% (4,306 tok/s, ETA 0.0 min)
+  chunk 3/14 saved (4.1 min)
+  scoring qwen-clean-s42 chunk 4/14: 100% (4,370 tok/s, ETA 0.0 min)
+  chunk 4/14 saved (5.2 min)
+  scoring qwen-clean-s42 chunk 5/14: 74% (3,740 tok/s, ETA 0.4 min)
+  chunk 5/14 saved (6.8 min)
+  scoring qwen-clean-s42 chunk 6/14: 41% (4,084 tok/s, ETA 1.4 min)
+  scoring qwen-clean-s42 chunk 6/14: 66% (3,186 tok/s, ETA 1.1 min)
+  scoring qwen-clean-s42 chunk 6/14: 90% (2,897 tok/s, ETA 0.3 min)
+  chunk 6/14 saved (10.3 min)
+  scoring qwen-clean-s42 chunk 7/14: 55% (4,263 tok/s, ETA 0.9 min)
+  scoring qwen-clean-s42 chunk 7/14: 84% (3,307 tok/s, ETA 0.4 min)
+  chunk 7/14 saved (13.1 min)
+  chunk 8/14 saved (13.9 min)
+  scoring qwen-clean-s42 chunk 9/14: 56% (4,183 tok/s, ETA 0.8 min)
+  scoring qwen-clean-s42 chunk 9/14: 88% (3,248 tok/s, ETA 0.3 min)
+  chunk 9/14 saved (16.4 min)
+  scoring qwen-clean-s42 chunk 10/14: 88% (3,950 tok/s, ETA 0.2 min)
+  chunk 10/14 saved (17.8 min)
+  scoring qwen-clean-s42 chunk 11/14: 48% (4,117 tok/s, ETA 1.1 min)
+  scoring qwen-clean-s42 chunk 11/14: 77% (3,200 tok/s, ETA 0.6 min)
+  chunk 11/14 saved (20.7 min)
+  chunk 12/14 saved (21.2 min)
+  scoring qwen-clean-s42 chunk 13/14: 99% (3,577 tok/s, ETA 0.0 min)
+  chunk 13/14 saved (22.3 min)
+  chunk 14/14 saved (23.2 min)
+scored 5280 rows in 23.2 min -> /kaggle/working/outputs/scores/qwen-clean-s42_secvul.npy
