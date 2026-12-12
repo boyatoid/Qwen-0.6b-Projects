@@ -551,7 +551,7 @@ SCORE_KERNELS = ["memsafe-qwen", "memsafe-encoder", "memsafe-encoder-bases", "me
 
 
 def build_score(commit, runs=None, kernels=None, checks=("qwen-pv", "enc-pv"), line_hits=True,
-                title="score every trained model on the SecVulEval pair benchmark, and the line-hit check"):
+                eval_tokens=None, title="score every trained model on the SecVulEval pair benchmark, and the line-hit check"):
     """GPU notebook: rebuild the SecVulEval benchmark (must match the committed manifest), check
     the GPU scorer against stored valid scores, score the benchmark with every run, line hits."""
     SCORE_RUNS = runs or globals()["SCORE_RUNS"]
@@ -582,6 +582,7 @@ OUT = "/kaggle/working/outputs"
 SCORE_RUNS = {SCORE_RUNS!r}
 CHECKS = {list(checks)!r}
 LINE_HITS = {line_hits!r}
+EVAL_TOKENS = {dict(eval_tokens or {})!r}  # per-run scoring batch (tokens); default 16k Qwen, 32k encoders
 SECVUL_URL = "https://huggingface.co/datasets/arag0rn/SecVulEval/resolve/bde3e7c3225cc61c9ad727133737255428a2ea3d/data/train-00000-of-00001.parquet"
 """)] + base[2:7] + [
              md("## The benchmark, rebuilt and proven identical to the committed one"),
@@ -608,7 +609,7 @@ print(json.dumps(RUN_DIR, indent=1))
 V = "tasks/memsafe/data/processed/primevul/valid.jsonl"
 
 def score(r, data, out, extra=""):
-    et = 16384 if r.startswith("qwen") else 32768
+    et = EVAL_TOKENS.get(r, 16384 if r.startswith("qwen") else 32768)
     return f"python3 {S}/score_model.py --run {RUN_DIR[r]} --data {data} --out {out} --device cuda --eval-tokens {et} {extra}"
 
 sig = lambda r: RUN_DIR[r]
@@ -985,7 +986,7 @@ def main():
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
     ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed",
                                                   "megavul", "mutation", "qwen-mutation", "qwen-next", "qwen-size",
-                                                  "secvul", "score-qwen-mutation", "data", "combined",
+                                                  "secvul", "score-qwen-mutation", "score-qwen-long4k", "data", "combined",
                                                   "mutations", "w8-bench"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
@@ -1025,6 +1026,18 @@ def main():
                       f, indent=1)
             f.write("\n")
         print(f"wrote memsafe_score_qwen_mutation.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
+    if "score-qwen-long4k" in a.only:
+        # qwen-next's own benchmark scoring of qwen-long4k-s42 ran out of GPU memory at a 16k-token
+        # batch (four 4,096-token windows); score one window per batch instead
+        with open(os.path.join(HERE, "memsafe_score_qwen_long4k.ipynb"), "w") as f:
+            json.dump(build_score(commit, runs=["qwen-long4k-s42"],
+                                  kernels=["memsafe-qwen-next", "memsafe-data-raw"],
+                                  checks=("qwen-long4k-s42",), line_hits=False,
+                                  eval_tokens={"qwen-long4k-s42": 4096},
+                                  title="score the 4k-window Qwen run on the SecVulEval pair benchmark"),
+                      f, indent=1)
+            f.write("\n")
+        print(f"wrote memsafe_score_qwen_long4k.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
     for kind in (("raw", "processed") if "data" in a.only else ()) + tuple(
             k for k in ("combined", "mutations") if k in a.only):
         name = f"memsafe_data_{kind}.ipynb"
