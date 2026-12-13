@@ -666,6 +666,27 @@ The original Phase 1 spec:
       [−0.018, +0.079] (0.683 vs 0.653); vs `qwen17-s42` +0.011 [−0.014, +0.034]; ΔAUC −0.002
       [−0.008, +0.005]. Per the rule, distillation from it stops and the 1.7B stays shelved.
       231 min of training, 268 min in all.
+  - **Multi-pass voting** (user, Dec 13: "if it looks at a file 3 times and some of the same
+    functions keep coming up they get ranked higher"). The classifier is deterministic, so each
+    pass scores an equivalent rewrite of the function (`scripts/tta_variants.py`): the original,
+    comments removed (string-aware, line numbers kept), and identifiers renamed (`c_rename`, one
+    mapping per function, seed 0; keywords, macros, allocator/copy APIs and called names kept).
+    `scripts/vote_scores.py` combines them. Model: `qwen-ctrl-s42`.
+    **Screening, PrimeVul valid only** (600 rows, 269 pairs; local fp32 ONNX):
+    pairs whose order flips vs the original: no comments 15.6%, renamed 32.3%, a second renaming
+    31.6%. Length-balanced pair accuracy: original 0.662; no comments 0.635; renamed 0.633;
+    vote original + no comments + renamed 0.686 (raw 0.734 vs 0.699); vote original + two
+    renamings 0.646. The planned set (original + no comments + renamed) is kept.
+    **Pre-registered (Dec 13, before any benchmark score of a rewrite exists):**
+    **Primary:** the vote of those three passes on the 2,640 benchmark pairs: a pair is correct
+    if the buggy side outscores its fix in at least 2 of 3 passes (a 1.5-vote split is a tie,
+    0.5). Endpoint: Δ length-balanced pair accuracy vs single-pass `qwen-ctrl-s42` (0.621),
+    paired bootstrap (`compare_models.py`). **Voting helps iff the CI lower bound > 0.** One
+    model, one renaming seed.
+    **Secondary, reported only:** the soft vote (mean percentile over passes; AUC/AP too); each
+    rewritten pass alone; the 1,159 confirmed pairs; raw pair accuracy. If voting helps, the
+    harness gets `--passes 3` (votes per finding); the default stays 1 pass unless the user picks.
+    GPU: notebook `memsafe_tta.ipynb`, about 1 h (user chose Kaggle GPU).
   - **After the recipe is settled** (user, Dec 12: "we might be able to look at smaller models
     again"): re-test the 125M encoder with the winning recipe (cleaned labels, window length,
     any distilled labels), exported to ONNX to check the 1 GB budget. If a 2-epoch 1.7B clearly

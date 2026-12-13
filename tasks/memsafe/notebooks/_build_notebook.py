@@ -575,7 +575,7 @@ SCORE_KERNELS = ["memsafe-qwen", "memsafe-encoder", "memsafe-encoder-bases", "me
 
 
 def build_score(commit, runs=None, kernels=None, checks=("qwen-pv", "enc-pv"), line_hits=True,
-                eval_tokens=None, title="score every trained model on the SecVulEval pair benchmark, and the line-hit check"):
+                eval_tokens=None, variants=(), title="score every trained model on the SecVulEval pair benchmark, and the line-hit check"):
     """GPU notebook: rebuild the SecVulEval benchmark (must match the committed manifest), check
     the GPU scorer against stored valid scores, score the benchmark with every run, line hits."""
     SCORE_RUNS = runs or globals()["SCORE_RUNS"]
@@ -690,10 +690,43 @@ for f in ("line_hits.json", "line_hits_secvul.json"):
 sh(f"du -sh {OUT}/* | sort -h | tail -8")
 """),
              ]
+    if variants:
+        cells = [_with_variants(c, variants) for c in cells]
     nb = {"cells": cells, "metadata": {
         "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
         "language_info": {"name": "python"}, "accelerator": "GPU"}, "nbformat": 4, "nbformat_minor": 5}
     return nb
+
+
+def _with_variants(cell, variants):
+    """build_score with tta variants: score rewritten copies of the benchmark, not the original.
+    A post-edit, so notebooks built without variants stay byte-identical."""
+    src = "".join(cell["source"])
+    edits = [
+        ("3. Score the benchmark with ",
+         "3. Score rewritten copies of the benchmark (" + ", ".join(f"`{v}` seed {sd}" for v, sd in variants)
+         + "; `tta_variants.py`), not the original text, with "),
+        ("EVAL_TOKENS = ", f"VARIANTS = {list(variants)!r}  # (tta_variants.py variant, seed)\nEVAL_TOKENS = "),
+        ('JOBS += [(f"secvul-{r}", score(r, BENCH, f"{OUT}/scores/{r}_secvul.npy")) for r in SCORE_RUNS]\n',
+         'SCORED = []\n'
+         'for v, sd in VARIANTS:\n'
+         '    vtag = f"{v}{sd or \'\'}"\n'
+         '    vdata = f"/tmp/secvul_{vtag}.jsonl"\n'
+         '    sh(f"python3 {S}/tta_variants.py --data {BENCH} --variant {v} --seed {sd} --out {vdata}")\n'
+         '    for r in SCORE_RUNS:\n'
+         '        JOBS.append((f"secvul-{r}-{vtag}", score(r, vdata, f"{OUT}/scores/{r}-{vtag}_secvul.npy")))\n'
+         '        SCORED.append(f"{r}-{vtag}")\n'),
+        ('" ".join(SCORE_RUNS)', '" ".join(SCORED)'),
+    ]
+    for a, b in edits:
+        if a in src:
+            src = src.replace(a, b, 1)
+    return {**cell, "source": src.splitlines(keepends=True)}
+
+
+# the two extra passes for the voting test (user, Dec 13); fixed in PLAN.md before any benchmark
+# variant score exists
+TTA_VARIANTS = [("nocomment", 0), ("renamed", 0)]
 
 
 W8_PINS = ("torch==2.15.0", "transformers==5.26.0", "peft==0.22.0", "tokenizers==0.23.3", "onnx==1.23.2",
@@ -1018,7 +1051,7 @@ def main():
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
     ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed",
                                                   "megavul", "mutation", "qwen-mutation", "qwen-next", "qwen-size",
-                                                  "qwen17-ep2", "secvul", "score-qwen-mutation", "score-qwen-long4k", "data", "combined",
+                                                  "qwen17-ep2", "secvul", "score-qwen-mutation", "score-qwen-long4k", "tta", "data", "combined",
                                                   "mutations", "w8-bench", "w8-17b"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
@@ -1068,6 +1101,16 @@ def main():
                       f, indent=1)
             f.write("\n")
         print(f"wrote memsafe_score_qwen_mutation.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
+    if "tta" in a.only:
+        # multi-pass voting (user, Dec 13): the best model on rewritten copies of the benchmark
+        with open(os.path.join(HERE, "memsafe_tta.ipynb"), "w") as f:
+            json.dump(build_score(commit, runs=["qwen-ctrl-s42"],
+                                  kernels=["memsafe-qwen-mutation", "memsafe-data-raw"],
+                                  checks=("qwen-ctrl-s42",), line_hits=False, variants=TTA_VARIANTS,
+                                  title="score the best Qwen model on rewritten copies of the SecVulEval benchmark (multi-pass voting)"),
+                      f, indent=1)
+            f.write("\n")
+        print(f"wrote memsafe_tta.ipynb (commit {commit[:12] or 'branch head'}; scoring only)")
     if "score-qwen-long4k" in a.only:
         # qwen-next's own benchmark scoring of qwen-long4k-s42 ran out of GPU memory at a 16k-token
         # batch (four 4,096-token windows); score one window per batch instead
