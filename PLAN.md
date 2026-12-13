@@ -661,6 +661,11 @@ The original Phase 1 spec:
       two changes). It becomes the next single-change test only if `qwen-long4k-s42` passes its
       own rule above; note that at 4k, eager attention needs an estimated +0.8 GB on long
       functions, past the ~2 GB ceiling, so shipping it would also need chunked attention or a cap.
+      **Result** (Dec 13, [reports/qwen_size.md](tasks/memsafe/reports/qwen_size.md)): **does not
+      qualify**, −0.009 [−0.037, +0.019] (0.612 vs 0.621). Secondary: confirmed pairs +0.030
+      [−0.018, +0.079] (0.683 vs 0.653); vs `qwen17-s42` +0.011 [−0.014, +0.034]; ΔAUC −0.002
+      [−0.008, +0.005]. Per the rule, distillation from it stops and the 1.7B stays shelved.
+      231 min of training, 268 min in all.
   - **After the recipe is settled** (user, Dec 12: "we might be able to look at smaller models
     again"): re-test the 125M encoder with the winning recipe (cleaned labels, window length,
     any distilled labels), exported to ONNX to check the 1 GB budget. If a 2-epoch 1.7B clearly

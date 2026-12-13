@@ -75,3 +75,48 @@ fixed 8,550-row subset, so they are not comparable to the baselines table and ar
 - **Smaller models with the winning recipe** (user, Dec 12): once the recipe is settled
   (this test, cleaned labels, longer windows), re-test the 125M encoder with it, exported to ONNX
   to see whether it fits the 1 GB budget.
+
+## Second 1.7B epoch (Dec 13, pre-registered)
+
+`qwen17-ep2-s42` continued `qwen17-s42`'s adapter for one more epoch with the same settings and
+`--epoch-offset 1`, so it drew epoch 2's negatives (log: "first epoch sample: drawn as epoch 2").
+The learning-rate schedule and AdamW state restarted, a stated difference from a true 2-epoch run.
+One seed. Kaggle job `memsafe-qwen17-ep2`: 231 min of training (192 min for the epoch itself),
+268 min in all; data manifests and the input adapter's sha256 checked in the job; all steps `rc=0`;
+benchmark scores 5,280 rows with no gaps.
+
+**Primary (pre-registered): the 2,640 benchmark pairs, length-balanced pair accuracy**
+
+| model | balanced [95% CI] |
+|---|---|
+| `qwen-ctrl-s42` (0.6B, 2 epochs, our best) | 0.621 [0.598, 0.643] |
+| `qwen17-ep2-s42` (1.7B, 2 epochs) | 0.612 [0.588, 0.634] |
+| `qwen17-s42` (1.7B, 1 epoch) | 0.601 [0.579, 0.624] |
+
+Δ vs `qwen-ctrl-s42`: **−0.009 [−0.037, +0.019]**. The CI includes 0, so **the 1.7B does not
+qualify** as a distillation teacher or a ship candidate. Per the rule written before launch,
+distillation from it stops and the 1.7B stays shelved.
+
+**Secondary (reported only)**
+
+| comparison | Δ [95% CI] |
+|---|---|
+| vs `qwen-ctrl-s42`, ΔAUC | −0.002 [−0.008, +0.005] |
+| vs `qwen-ctrl-s42`, raw pair accuracy | +0.001 [−0.020, +0.023] |
+| vs `qwen-ctrl-s42`, 1,159 confirmed pairs, balanced (0.683 vs 0.653) | +0.030 [−0.018, +0.079] |
+| vs `qwen17-s42` (does epoch 2 help?), balanced | +0.011 [−0.014, +0.034] |
+| vs `qwen17-s42`, raw pair accuracy | +0.022 [+0.003, +0.041] |
+| vs `qwen17-s42`, confirmed pairs, balanced | +0.033 [−0.011, +0.074] |
+
+PrimeVul validation (selection set): AUC 0.790, pair 0.731, balanced 0.638 (epoch 1: 0.759,
+0.701, 0.640).
+
+**Reading it.** The second epoch moved the 1.7B up a little, and on the cleaner confirmed pairs it
+leads our best model by about 3 points, but none of that is resolved, and on the full benchmark it
+is level with a 0.6B at a third of the size and half the CPU speed. The 1-epoch result (+0.037 over
+a 1-epoch 0.6B) showed that 1.7B learns faster per epoch; with both at 2 epochs that edge is gone.
+On this data and recipe, model size is not the limit.
+
+The in-job comparison against `qwen17-s42` crashed (no threshold file for it in the job); it was
+run locally from the same score files. The in-job result against `qwen-ctrl-s42` matches the local
+one exactly.

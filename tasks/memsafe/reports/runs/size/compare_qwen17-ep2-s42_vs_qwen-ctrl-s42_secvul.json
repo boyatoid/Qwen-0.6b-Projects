@@ -1,0 +1,47 @@
+[
+ {
+  "a": "qwen-ctrl-s42",
+  "b": "qwen17-ep2-s42",
+  "mcnemar": {
+   "only_a_right": 297,
+   "only_b_right": 285,
+   "p": 0.6484526899812291
+  },
+  "auc": {
+   "diff": -0.0016,
+   "ci95": [
+    -0.0082,
+    0.0049
+   ],
+   "p_diff_le_0": 0.696,
+   "verdict": "not resolved"
+  },
+  "ap": {
+   "diff": -0.0008,
+   "ci95": [
+    -0.0098,
+    0.0084
+   ],
+   "p_diff_le_0": 0.573,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.0011,
+   "ci95": [
+    -0.0201,
+    0.0225
+   ],
+   "p_diff_le_0": 0.4775,
+   "verdict": "not resolved"
+  },
+  "pair_acc_len_balanced": {
+   "diff": -0.0095,
+   "ci95": [
+    -0.0373,
+    0.0192
+   ],
+   "p_diff_le_0": 0.739,
+   "verdict": "not resolved"
+  }
+ }
+]
