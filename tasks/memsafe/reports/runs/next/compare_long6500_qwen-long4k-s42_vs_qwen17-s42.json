@@ -1,0 +1,47 @@
+[
+ {
+  "a": "qwen17-s42",
+  "b": "qwen-long4k-s42",
+  "mcnemar": {
+   "only_a_right": 76,
+   "only_b_right": 82,
+   "p": 0.6909249767024591
+  },
+  "auc": {
+   "diff": 0.0036,
+   "ci95": [
+    -0.0487,
+    0.0566
+   ],
+   "p_diff_le_0": 0.4395,
+   "verdict": "not resolved"
+  },
+  "ap": {
+   "diff": 0.0116,
+   "ci95": [
+    -0.0402,
+    0.0652
+   ],
+   "p_diff_le_0": 0.312,
+   "verdict": "not resolved"
+  },
+  "pair_acc": {
+   "diff": 0.0023,
+   "ci95": [
+    -0.0849,
+    0.0849
+   ],
+   "p_diff_le_0": 0.4995,
+   "verdict": "not resolved"
+  },
+  "pair_acc_len_balanced": {
+   "diff": -0.1078,
+   "ci95": [
+    -0.2291,
+    0.0274
+   ],
+   "p_diff_le_0": 0.938,
+   "verdict": "not resolved"
+  }
+ }
+]

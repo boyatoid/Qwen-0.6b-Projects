@@ -629,8 +629,10 @@ The original Phase 1 spec:
     - `qwen-long4k-s42` (same notebook): 4,096-token windows, stride 3,584, so most functions are
       read whole. Secondary: the pairs whose longer side is over 6,500 characters (218 pairs,
       where `qwen-ctrl-s42` scores 0.454).
-      **Result:** pending. The job's benchmark scoring ran out of GPU memory (16k-token batch =
-      four 4k windows); `memsafe_score_qwen_long4k.ipynb` re-scores it one window per batch.
+      **Result** (Dec 13, [reports/qwen_next.md](tasks/memsafe/reports/qwen_next.md), scored by
+      `memsafe-score-qwen-long4k`): **4k windows do not help**, −0.014 [−0.040, +0.012]. On the
+      218 long pairs +0.023 [−0.050, +0.096] (0.537 vs 0.560, ties as half; the 0.454 above
+      counted the control's 36 ties as wrong). So the 1.7B-at-4k test does not follow.
     - `qwen17-s42` vs `qwen06-1ep-s42` (notebook `memsafe_qwen_size.ipynb`): Qwen3-1.7B vs
       Qwen3-0.6B, both 1 epoch (2 epochs of 1.7B don't fit a 12 h session), final PrimeVul eval on
       a fixed subset (`--eval-limit 8000`). Here the comparator is the 1-epoch 0.6B run, not

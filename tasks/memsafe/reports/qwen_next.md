@@ -50,10 +50,31 @@ again, it should be as weights or as an extra signal, not as a filter. The Prime
 confirmed-pairs run (3,456 pairs), which was waiting on this result, is not worth running as
 planned: it filters the same way.
 
-## 4k windows: pending
+## 4k windows: pre-registered result (Dec 13)
 
-The pre-registered test needs the benchmark scores. Reported only, from the trainer's own
-scores:
+**4k windows do not help.** Benchmark Δ length-balanced pair accuracy, `qwen-long4k-s42` −
+`qwen-ctrl-s42`: **−0.014 [−0.040, +0.012]**, not resolved. ΔAUC −0.001 [−0.008, +0.006], ΔAP
++0.000 [−0.008, +0.009], Δ raw pair accuracy −0.010 [−0.029, +0.011]; McNemar 254 vs 249,
+p = 0.86.
+
+**Secondary, the 218 pairs whose longer side is over 6,500 characters:** pair accuracy 0.537 →
+0.560 (ties count as half), Δ +0.023 [−0.050, +0.096]; length-balanced +0.041 [−0.076,
++0.155]. Not resolved either. The control ties on 36 of these pairs (identical max-window score
+on both sides: the changed lines sit outside its highest-scoring window), 4k on 12. The earlier
+figure of 0.454 for the control counted ties as wrong. Post hoc: the 1-epoch 1.7B scores 0.495
+(strict) on the same pairs; the 1.7B with 2k windows vs the 0.6B with 4k windows is −0.108
+[−0.229, +0.027] balanced, not resolved.
+
+**Scoring job.** Kaggle `memsafe-score-qwen-long4k` v1 (pinned `6cc480b`), 33 min of scoring
+on one T4, one 4,096-token window per batch. The benchmark rebuild matched the committed
+manifest. The GPU re-score of 600 PrimeVul valid rows against the trainer's stored scores:
+max |Δ| 0.0011, mean 0.00013, 5 rows over 0.001, 0 of 269 pairs changed order (half-precision
+batch differences; accepted).
+
+So longer windows are not a lever at this size, and the 1.7B-at-4k test the user asked about
+(PLAN.md) does not follow.
+
+Reported only, from the trainer's own scores:
 
 | | qwen-ctrl-s42 | qwen-long4k-s42 |
 |---|---|---|
