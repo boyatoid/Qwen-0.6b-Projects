@@ -154,6 +154,15 @@ RUNS = {
         ("score-qwen17-s42", "--run {OUT}/qwen17-s42 --data {PROC}/secvul/pairs.jsonl "
                              "--out {OUT}/scores/qwen17-s42_secvul.npy"),
     ],
+    # a second epoch for the 1.7B: continue qwen17-s42's adapter (from dataset memsafe-qwen17) with
+    # its own settings; --epoch-offset 1 draws epoch 2's sample, not a repeat of epoch 1's
+    "qwen17-ep2": [
+        ("qwen17-ep2-s42", "--model Qwen/Qwen3-1.7B --init-adapter /tmp/qwen17-s42/adapter --train primevul "
+                           "--epochs 1 --epoch-offset 1 --select balanced --seed 42 "
+                           "--tokens-per-batch 8192 --tokens-per-step 32768 --eval-tokens-per-batch 8192 --eval-limit 8000"),
+        ("score-qwen17-ep2-s42", "--run {OUT}/qwen17-ep2-s42 --data {PROC}/secvul/pairs.jsonl "
+                                 "--out {OUT}/scores/qwen17-ep2-s42_secvul.npy"),
+    ],
 }
 # paired comparisons run after the full notebook: (A, B) -> "does B beat A?"
 COMPARISONS = {
@@ -181,10 +190,13 @@ COMPARISONS = {
                       ("tfidf", "qwen-ctrl-s42"), ("length", "qwen-mut-cur-s42")],
     "qwen-next": [("tfidf", "qwen-clean-s42"), ("tfidf", "qwen-long4k-s42")],
     "qwen-size": [("qwen06-1ep-s42", "qwen17-s42"), ("tfidf", "qwen17-s42")],
+    "qwen17-ep2": [],  # its test split is eval-limited (8,000 safe): benchmark comparisons only
 }
 # extra data sets a mode needs (memsafe_data_combined / memsafe_data_mutations outputs)
 NEED_EXTRA = {"megavul": ["megavul", "secvul"], "mutation": ["megavul", "secvul", "mutations"],
-              "qwen-mutation": ["secvul", "mutations"], "qwen-next": ["secvul"], "qwen-size": ["secvul"]}
+              "qwen-mutation": ["secvul", "mutations"], "qwen-next": ["secvul"], "qwen-size": ["secvul"],
+              "qwen17-ep2": ["secvul"]}
+QWEN17_ADAPTER_SHA256 = "a75a93f19df73dc4b5760a00102f2174d0c061a2da503ef204232206f1946a1a"
 TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6B memory-bug classifier",
          "encoder": "UniXcoder-base (125M) encoder tier",
          "bases": "encoder bases: ModernBERT-base vs Ettin-150m",
@@ -194,13 +206,14 @@ TITLE = {"probe": "Qwen3-0.6B memory-bug classifier (probe)", "full": "Qwen3-0.6
          "mutation": "UniXcoder on synthetic bug pairs (short first), then PrimeVul; and clean MegaVul pairs, 2 seeds",
          "qwen-mutation": "Qwen3-0.6B on synthetic bug pairs (short first), then PrimeVul, vs a fresh-LoRA control",
          "qwen-next": "Qwen3-0.6B with LLM-checked training pairs, and with 4k-token windows",
-         "qwen-size": "Qwen3-1.7B vs Qwen3-0.6B, 1 epoch each"}
+         "qwen-size": "Qwen3-1.7B vs Qwen3-0.6B, 1 epoch each",
+         "qwen17-ep2": "Qwen3-1.7B, a second epoch from qwen17-s42"}
 NB_NAME = {"probe": "memsafe_qwen_probe.ipynb", "full": "memsafe_qwen.ipynb",
            "encoder": "memsafe_encoder.ipynb", "bases": "memsafe_encoder_bases.ipynb",
            "signal": "memsafe_encoder_signal.ipynb", "mixed": "memsafe_encoder_mixed.ipynb",
            "megavul": "memsafe_encoder_megavul.ipynb", "mutation": "memsafe_encoder_mutation.ipynb",
            "qwen-mutation": "memsafe_qwen_mutation.ipynb", "qwen-next": "memsafe_qwen_next.ipynb",
-           "qwen-size": "memsafe_qwen_size.ipynb"}
+           "qwen-size": "memsafe_qwen_size.ipynb", "qwen17-ep2": "memsafe_qwen17_ep2.ipynb"}
 
 
 def build(mode, commit, extra_args, juliet=True):
@@ -514,9 +527,20 @@ if len(done) == 2:
     sh(f"python3 {S}/compare_models.py --a qwen-ctrl-s42 --b qwen-mut-cur-s42 --data {BENCH} --split secvul "
        f"{X} --out {OUT}/compare_mut-cur_vs_ctrl_secvul.json")
 """)]
-    if mode in ("qwen-next", "qwen-size"):
+    if mode == "qwen17-ep2":  # the first epoch's adapter, from the private dataset memsafe-qwen17
+        at = next(i for i, c in enumerate(cells) if "## Training runs" in "".join(c["source"]))
+        cells.insert(at, code(f"""
+QWEN17_SHA = {QWEN17_ADAPTER_SHA256!r}   # adapter_model.safetensors of qwen17-s42 (reports/qwen_size.md)
+hit = find_input("qwen17-s42/adapter/adapter_model.safetensors")
+assert hit, "attach the dataset boyatoid/memsafe-qwen17"
+got = sha256(f"{{hit}}/adapter_model.safetensors")
+assert got == QWEN17_SHA, f"qwen17-s42 adapter sha256 {{got}} != {{QWEN17_SHA}}"
+sh(f"rm -rf /tmp/qwen17-s42 && cp -r {{os.path.dirname(hit)}} /tmp/qwen17-s42 && ls -la /tmp/qwen17-s42/adapter")
+"""))
+    if mode in ("qwen-next", "qwen-size", "qwen17-ep2"):
         pairs = {"qwen-next": [("qwen-ctrl-s42", "qwen-clean-s42"), ("qwen-ctrl-s42", "qwen-long4k-s42")],
-                 "qwen-size": [("qwen06-1ep-s42", "qwen17-s42")]}[mode]
+                 "qwen-size": [("qwen06-1ep-s42", "qwen17-s42")],
+                 "qwen17-ep2": [("qwen-ctrl-s42", "qwen17-ep2-s42"), ("qwen17-s42", "qwen17-ep2-s42")]}[mode]
         cells += [md("## The pre-registered tests on the SecVulEval benchmark (PLAN.md, next round)"),
                   code("""
 BENCH = f"{PROC}/secvul/pairs.jsonl"
@@ -994,7 +1018,7 @@ def main():
                     help="PrimeVul-only notebooks (no NIST download; Juliet runs dropped)")
     ap.add_argument("--only", nargs="+", choices=["probe", "full", "encoder", "bases", "signal", "mixed",
                                                   "megavul", "mutation", "qwen-mutation", "qwen-next", "qwen-size",
-                                                  "secvul", "score-qwen-mutation", "score-qwen-long4k", "data", "combined",
+                                                  "qwen17-ep2", "secvul", "score-qwen-mutation", "score-qwen-long4k", "data", "combined",
                                                   "mutations", "w8-bench", "w8-17b"],
                     default=["probe", "full", "encoder", "data"],
                     help="notebooks to (re)write; the committed memsafe_qwen.ipynb records a real run, "
@@ -1003,16 +1027,16 @@ def main():
     commit = a.commit if a.commit is not None else subprocess.run(
         ["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     for mode in ("probe", "full", "encoder", "bases", "signal", "mixed", "megavul", "mutation", "qwen-mutation",
-                 "qwen-next", "qwen-size"):
+                 "qwen-next", "qwen-size", "qwen17-ep2"):
         if mode not in a.only:
             continue
         name = NB_NAME[mode]
         with open(os.path.join(HERE, name), "w") as f:
             json.dump(build(mode, commit, a.extra_args,
-                            juliet=not a.no_juliet and mode not in ("megavul", "mutation", "qwen-mutation", "qwen-next", "qwen-size")), f, indent=1)
+                            juliet=not a.no_juliet and mode not in ("megavul", "mutation", "qwen-mutation", "qwen-next", "qwen-size", "qwen17-ep2")), f, indent=1)
             f.write("\n")
         print(f"wrote {name} (commit {commit[:12] or 'branch head'}, "
-              f"juliet={not a.no_juliet and mode not in ('megavul', 'mutation', 'qwen-mutation', 'qwen-next', 'qwen-size')})")
+              f"juliet={not a.no_juliet and mode not in ('megavul', 'mutation', 'qwen-mutation', 'qwen-next', 'qwen-size', 'qwen17-ep2')})")
     if "secvul" in a.only:
         with open(os.path.join(HERE, "memsafe_score_secvul.ipynb"), "w") as f:
             json.dump(build_score(commit), f, indent=1)

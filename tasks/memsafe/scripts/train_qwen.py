@@ -76,6 +76,7 @@ Examples
 import argparse
 import collections
 import json
+import hashlib
 import math
 import os
 import random
@@ -275,6 +276,10 @@ def main():
     ap.add_argument("--init-adapter", default=None, metavar="DIR",
                     help="decoder only: start from a saved LoRA adapter + score head "
                          "(<run>/adapter) instead of a fresh LoRA, e.g. curriculum stage 2")
+    ap.add_argument("--epoch-offset", type=int, default=0, metavar="K",
+                    help="epoch i draws its negatives and batches as epoch i+K would: with "
+                         "--init-adapter, continue a run without repeating its first epochs' sample "
+                         "(the LR schedule and optimizer state still restart)")
     ap.add_argument("--smoke-save", action="store_true",
                     help="with --smoke, still save the adapter/model (to test --init-adapter)")
     ap.add_argument("--device", default=None)
@@ -726,12 +731,12 @@ def main():
         return {**out, "select": 0.5 * ((auc or 0.5) + pa)}
 
     # ------------------------------------------------------------- train
-    plan0 = group_steps(pack(epoch_units(0), a.tokens_per_batch, random.Random(a.seed)), a.tokens_per_step)
+    plan0 = group_steps(pack(epoch_units(a.epoch_offset), a.tokens_per_batch, random.Random(a.seed + a.epoch_offset)), a.tokens_per_step)
     steps_per_epoch = min(len(plan0), a.max_steps or len(plan0))
     ep_steps = [steps_per_epoch] * a.epochs
     plan1 = None
     if a.short_first and a.epochs > 1:  # epoch 1 is the short curriculum: count later epochs apart
-        plan1 = group_steps(pack(epoch_units(1), a.tokens_per_batch, random.Random(a.seed + 1)),
+        plan1 = group_steps(pack(epoch_units(1 + a.epoch_offset), a.tokens_per_batch, random.Random(a.seed + 1 + a.epoch_offset)),
                             a.tokens_per_step)
         ep_steps = [steps_per_epoch] + [min(len(plan1), a.max_steps or len(plan1))] * (a.epochs - 1)
         log(f"short-first: {ep_steps[0]} steps in epoch 1, {ep_steps[1]} in each later epoch")
@@ -747,6 +752,8 @@ def main():
     scaler = torch.amp.GradScaler("cuda", enabled=amp == torch.float16)
     ep_tokens = sum(len(x[0]) for st in plan0 for b in st for u in b for x in u)
     log(f"{steps_per_epoch} optimizer steps/epoch x {a.epochs} epochs; ~{ep_tokens / 1e6:.2f}M tokens/epoch")
+    fp = hashlib.sha256(repr([(len(x[0]), sum(x[0])) for st in plan0 for b in st for u in b for x in u]).encode())
+    log(f"first epoch sample: drawn as epoch {a.epoch_offset + 1}, fingerprint {fp.hexdigest()[:12]}")
     pw = None
     if a.line_loss > 0:
         tl_all = [t for st in plan0 for b in st for u in b for it in u if len(it) > 2 for t in it[2]]
@@ -759,7 +766,7 @@ def main():
     step = 0
     for ep in range(a.epochs):
         plan = plan0 if ep == 0 else plan1 if (ep == 1 and plan1 is not None) else group_steps(
-            pack(epoch_units(ep), a.tokens_per_batch, random.Random(a.seed + ep)), a.tokens_per_step)
+            pack(epoch_units(ep + a.epoch_offset), a.tokens_per_batch, random.Random(a.seed + ep + a.epoch_offset)), a.tokens_per_step)
         plan = plan[:ep_steps[ep]]
         model.train()
         t_ep, seen_tok, ce_sum, pl_sum, last = time.time(), 0, 0.0, 0.0, time.time()

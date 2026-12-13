@@ -645,6 +645,20 @@ The original Phase 1 spec:
       on the first 600 benchmark rows its score drift matches the 0.6B w8's
       ([reports/quantization.md](tasks/memsafe/reports/quantization.md)). So a stronger 1.7B
       could ship at w8 within the user's ~2 GB ceiling for typical scans.
+    - `qwen17-ep2-s42` (notebook `memsafe_qwen17_ep2.ipynb`; pre-registered Dec 13, before
+      launch): a second epoch of the 1.7B, continuing `qwen17-s42`'s adapter with the same
+      settings and `--epoch-offset 1` (epoch 2's negatives, not a repeat of epoch 1's). Stated
+      differences from a true 2-epoch run: the LR schedule restarts (warmup, cosine over one
+      epoch) and AdamW state restarts. One seed.
+      **Primary:** it qualifies as a distillation teacher (and as a ship candidate at w8) iff its
+      benchmark Δ length-balanced pair accuracy vs `qwen-ctrl-s42` has a CI lower bound > 0.
+      **Secondary, reported only:** the same on the 1,159 confirmed pairs; Δ vs `qwen17-s42` (does
+      the second epoch help the 1.7B); ΔAUC. If it does not qualify, distillation from it stops
+      and the 1.7B stays shelved.
+      User asked (Dec 13) whether to give the 1.7B 4k windows too: not in this run (it would mix
+      two changes). It becomes the next single-change test only if `qwen-long4k-s42` passes its
+      own rule above; note that at 4k, eager attention needs an estimated +0.8 GB on long
+      functions, past the ~2 GB ceiling, so shipping it would also need chunked attention or a cap.
   - **After the recipe is settled** (user, Dec 12: "we might be able to look at smaller models
     again"): re-test the 125M encoder with the winning recipe (cleaned labels, window length,
     any distilled labels), exported to ONNX to check the 1 GB budget. If a 2-epoch 1.7B clearly
