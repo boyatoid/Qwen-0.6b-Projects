@@ -692,6 +692,20 @@ The original Phase 1 spec:
     removed alone −0.008 (n.s.); **renamed alone −0.069 [−0.097, −0.042]** (−0.075 on confirmed
     pairs): the model leans on variable names. Not added to the harness. Follow-up candidate:
     Qwen trained with `--rename-ids`, judged on robustness to renaming without losing accuracy.
+  - **Names vs bugs** (user, Dec 14: "the model is learning variable names instead of the actual
+    bug"). Partly: renamed, `qwen-ctrl-s42` still scores 0.552 [0.529, 0.575], above chance, and
+    the 0.069 drop mixes names used as shortcuts with unfamiliarity (training never showed
+    `v0`-style code). `qwen-rename-s42` (notebook `memsafe_qwen_rename.ipynb`): `qwen-ctrl-s42`'s
+    exact recipe plus `--rename-ids 0.5` (half the training units renamed, one mapping per
+    pair, fresh each epoch). Scored on the original benchmark and on the identical renamed copy
+    `qwen-ctrl-s42` was scored on (sha256 `e8424152…`, asserted in the job). One seed.
+    **Pre-registered (Dec 14, before launch):**
+    **Primary (robustness):** on the renamed benchmark, Δ length-balanced pair accuracy
+    `qwen-rename-s42` vs `qwen-ctrl-s42` (0.552); CI lower bound > 0.
+    **Guard (accuracy kept):** on the original benchmark, Δ vs `qwen-ctrl-s42` (0.621); CI lower
+    bound ≥ −0.02. Rename training is adopted only if both hold.
+    **Secondary, reported only:** each model's gap original − renamed; the 1,159 confirmed pairs
+    (both texts); PrimeVul valid; PrimeVul test vs TF-IDF.
   - **After the recipe is settled** (user, Dec 12: "we might be able to look at smaller models
     again"): re-test the 125M encoder with the winning recipe (cleaned labels, window length,
     any distilled labels), exported to ONNX to check the 1 GB budget. If a 2-epoch 1.7B clearly
