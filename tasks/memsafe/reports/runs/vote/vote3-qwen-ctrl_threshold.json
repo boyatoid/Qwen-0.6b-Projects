@@ -1,0 +1,1 @@
+{"vote3-qwen-ctrl": {"threshold": 0.5, "passes": ["qwen-ctrl-s42_secvul.npy", "qwen-ctrl-s42-nocomment_secvul.npy", "qwen-ctrl-s42-renamed_secvul.npy"], "note": "fixed, not tuned: only compare_models.py McNemar uses it"}}

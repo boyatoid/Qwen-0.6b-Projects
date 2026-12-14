@@ -687,6 +687,11 @@ The original Phase 1 spec:
     rewritten pass alone; the 1,159 confirmed pairs; raw pair accuracy. If voting helps, the
     harness gets `--passes 3` (votes per finding); the default stays 1 pass unless the user picks.
     GPU: notebook `memsafe_tta.ipynb`, about 1 h (user chose Kaggle GPU).
+    **Result** (Dec 14, [reports/multipass.md](tasks/memsafe/reports/multipass.md)): **voting does
+    not help**, +0.001 [−0.010, +0.012] (0.623 vs 0.621). Secondary: soft vote −0.034; comments
+    removed alone −0.008 (n.s.); **renamed alone −0.069 [−0.097, −0.042]** (−0.075 on confirmed
+    pairs): the model leans on variable names. Not added to the harness. Follow-up candidate:
+    Qwen trained with `--rename-ids`, judged on robustness to renaming without losing accuracy.
   - **After the recipe is settled** (user, Dec 12: "we might be able to look at smaller models
     again"): re-test the 125M encoder with the winning recipe (cleaned labels, window length,
     any distilled labels), exported to ONNX to check the 1 GB budget. If a 2-epoch 1.7B clearly

@@ -1,0 +1,47 @@
+[
+ {
+  "a": "qwen-ctrl-s42",
+  "b": "vote3-qwen-ctrl",
+  "mcnemar": {
+   "only_a_right": 367,
+   "only_b_right": 741,
+   "p": 1.1031859129637034e-29
+  },
+  "auc": {
+   "diff": 0.1761,
+   "ci95": [
+    0.1457,
+    0.2057
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "ap": {
+   "diff": 0.1219,
+   "ci95": [
+    0.0922,
+    0.1499
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "pair_acc": {
+   "diff": -0.0013,
+   "ci95": [
+    -0.0151,
+    0.0121
+   ],
+   "p_diff_le_0": 0.585,
+   "verdict": "not resolved"
+  },
+  "pair_acc_len_balanced": {
+   "diff": -0.0056,
+   "ci95": [
+    -0.0279,
+    0.0164
+   ],
+   "p_diff_le_0": 0.7045,
+   "verdict": "not resolved"
+  }
+ }
+]
