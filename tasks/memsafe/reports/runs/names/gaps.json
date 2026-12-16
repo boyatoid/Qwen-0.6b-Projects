@@ -1,0 +1,73 @@
+{
+ "note": "post hoc CIs for the pre-registered reported-only gap (original - renamed), length-balanced, resampling each length group (2000 resamples, seed 0)",
+ "secvul": {
+  "gap_ctrl": [
+   0.0694,
+   [
+    0.0435,
+    0.0957
+   ]
+  ],
+  "gap_rename": [
+   0.0306,
+   [
+    0.008,
+    0.0529
+   ]
+  ],
+  "gap_diff": [
+   -0.0388,
+   [
+    -0.0717,
+    -0.0077
+   ]
+  ],
+  "abs_rename_renamed": [
+   0.5788,
+   [
+    0.5568,
+    0.6017
+   ]
+  ],
+  "abs_qwen-ctrl-s42": 0.6213,
+  "abs_qwen-ctrl-s42-renamed": 0.5519,
+  "abs_qwen-rename-s42": 0.6094,
+  "abs_qwen-rename-s42-renamed": 0.5788,
+  "n_pairs": 2640
+ },
+ "confirmed": {
+  "gap_ctrl": [
+   0.0749,
+   [
+    0.0279,
+    0.1197
+   ]
+  ],
+  "gap_rename": [
+   0.0148,
+   [
+    -0.0278,
+    0.0546
+   ]
+  ],
+  "gap_diff": [
+   -0.0601,
+   [
+    -0.1179,
+    -0.0057
+   ]
+  ],
+  "abs_rename_renamed": [
+   0.6262,
+   [
+    0.5869,
+    0.6654
+   ]
+  ],
+  "abs_qwen-ctrl-s42": 0.6532,
+  "abs_qwen-ctrl-s42-renamed": 0.5783,
+  "abs_qwen-rename-s42": 0.641,
+  "abs_qwen-rename-s42-renamed": 0.6262,
+  "n_pairs": 1159
+ }
+}

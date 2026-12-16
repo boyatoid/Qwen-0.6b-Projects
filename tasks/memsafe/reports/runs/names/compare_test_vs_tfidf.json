@@ -1,0 +1,47 @@
+[
+ {
+  "a": "tfidf",
+  "b": "qwen-rename-s42",
+  "mcnemar": {
+   "only_a_right": 590,
+   "only_b_right": 225,
+   "p": 1.6337703036261214e-38
+  },
+  "auc": {
+   "diff": -0.192,
+   "ci95": [
+    -0.2304,
+    -0.1538
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "ap": {
+   "diff": -0.1019,
+   "ci95": [
+    -0.1395,
+    -0.0723
+   ],
+   "p_diff_le_0": 1.0,
+   "verdict": "A better"
+  },
+  "pair_acc": {
+   "diff": 0.1875,
+   "ci95": [
+    0.1042,
+    0.2729
+   ],
+   "p_diff_le_0": 0.0,
+   "verdict": "B better"
+  },
+  "pair_acc_len_balanced": {
+   "diff": 0.1625,
+   "ci95": [
+    -0.0027,
+    0.3253
+   ],
+   "p_diff_le_0": 0.027,
+   "verdict": "not resolved"
+  }
+ }
+]

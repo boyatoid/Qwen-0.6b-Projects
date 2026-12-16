@@ -1,0 +1,10 @@
+{
+ "qwen-ctrl-s42-renamed": {
+  "threshold": 0.2678612470626831,
+  "note": "qwen-ctrl-s42's own valid-tuned threshold, applied to its scores on the renamed benchmark; only McNemar uses it"
+ },
+ "qwen-rename-s42-renamed": {
+  "threshold": 0.49396467208862305,
+  "note": "qwen-rename-s42's own valid-tuned threshold, applied to its scores on the renamed benchmark; only McNemar uses it"
+ }
+}

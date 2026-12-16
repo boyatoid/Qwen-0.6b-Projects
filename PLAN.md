@@ -706,6 +706,12 @@ The original Phase 1 spec:
     bound ≥ −0.02. Rename training is adopted only if both hold.
     **Secondary, reported only:** each model's gap original − renamed; the 1,159 confirmed pairs
     (both texts); PrimeVul valid; PrimeVul test vs TF-IDF.
+    **Result (Dec 16, `reports/names.md`): not adopted.** Primary +0.027 [−0.001, +0.056] (renamed
+    0.552 → 0.579) fails narrowly; guard −0.012 [−0.037, +0.014] fails. Reported only: the
+    original − renamed gap roughly halved, 0.069 → 0.031 (difference −0.039 [−0.072, −0.008], CI
+    computed afterwards); on confirmed pairs 0.075 → 0.015. Caveat: the selection rule kept epoch 1
+    (control: epoch 2), whose ranking is weak: PrimeVul test AUC 0.646 vs 0.824. Layer 2
+    (name-blind harness) doesn't qualify: 0.579 vs the 0.601 bar. One seed.
   - **After the recipe is settled** (user, Dec 12: "we might be able to look at smaller models
     again"): re-test the 125M encoder with the winning recipe (cleaned labels, window length,
     any distilled labels), exported to ONNX to check the 1 GB budget. If a 2-epoch 1.7B clearly
